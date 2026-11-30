@@ -328,7 +328,7 @@ html[data-theme="dark"] .wave-back {
   }
 }
 
-/* Seasonal Decoration: Light Snow (小雪 · 初冬) */
+/* Seasonal Decoration: Heavy Snow (大雪 · 仲冬) */
 .season-badge {
   flex: none;
   font-size: 12.5px;
@@ -358,14 +358,22 @@ html[data-theme="dark"] .wave-back {
   will-change: transform;
 }
 
-.season-snow span:nth-child(1) { left: 6%; animation-duration: 9s; animation-delay: 0s; font-size: 11px; }
-.season-snow span:nth-child(2) { left: 18%; animation-duration: 12s; animation-delay: 2.5s; font-size: 15px; }
-.season-snow span:nth-child(3) { left: 31%; animation-duration: 10s; animation-delay: 1s; opacity: 0.55; }
-.season-snow span:nth-child(4) { left: 44%; animation-duration: 13s; animation-delay: 4s; font-size: 12px; }
-.season-snow span:nth-child(5) { left: 58%; animation-duration: 9.5s; animation-delay: 0.8s; font-size: 16px; opacity: 0.6; }
-.season-snow span:nth-child(6) { left: 71%; animation-duration: 11s; animation-delay: 3.2s; }
-.season-snow span:nth-child(7) { left: 84%; animation-duration: 12.5s; animation-delay: 1.6s; font-size: 11px; opacity: 0.55; }
-.season-snow span:nth-child(8) { left: 94%; animation-duration: 10.5s; animation-delay: 5s; font-size: 14px; }
+.season-snow span:nth-child(1) { left: 3%; animation-duration: 9s; animation-delay: 0s; font-size: 11px; }
+.season-snow span:nth-child(2) { left: 10%; animation-duration: 12s; animation-delay: 2.5s; font-size: 15px; }
+.season-snow span:nth-child(3) { left: 16%; animation-duration: 10s; animation-delay: 1s; opacity: 0.55; }
+.season-snow span:nth-child(4) { left: 23%; animation-duration: 13s; animation-delay: 4s; font-size: 12px; }
+.season-snow span:nth-child(5) { left: 29%; animation-duration: 9.5s; animation-delay: 0.8s; font-size: 16px; opacity: 0.6; }
+.season-snow span:nth-child(6) { left: 36%; animation-duration: 11s; animation-delay: 3.2s; }
+.season-snow span:nth-child(7) { left: 42%; animation-duration: 12.5s; animation-delay: 1.6s; font-size: 11px; opacity: 0.55; }
+.season-snow span:nth-child(8) { left: 48%; animation-duration: 10.5s; animation-delay: 5s; font-size: 14px; }
+.season-snow span:nth-child(9) { left: 54%; animation-duration: 9s; animation-delay: 2.2s; font-size: 13px; opacity: 0.7; }
+.season-snow span:nth-child(10) { left: 60%; animation-duration: 12s; animation-delay: 0.4s; font-size: 17px; }
+.season-snow span:nth-child(11) { left: 66%; animation-duration: 10s; animation-delay: 3.8s; font-size: 11px; opacity: 0.55; }
+.season-snow span:nth-child(12) { left: 72%; animation-duration: 13s; animation-delay: 1.2s; font-size: 14px; opacity: 0.6; }
+.season-snow span:nth-child(13) { left: 78%; animation-duration: 9.5s; animation-delay: 4.6s; font-size: 12px; }
+.season-snow span:nth-child(14) { left: 84%; animation-duration: 11.5s; animation-delay: 0.2s; font-size: 16px; opacity: 0.65; }
+.season-snow span:nth-child(15) { left: 90%; animation-duration: 10s; animation-delay: 2.8s; font-size: 11px; opacity: 0.55; }
+.season-snow span:nth-child(16) { left: 96%; animation-duration: 12.5s; animation-delay: 5.4s; font-size: 15px; }
 
 @keyframes snowFall {
   0% {
