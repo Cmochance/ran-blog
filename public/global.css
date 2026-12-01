@@ -27,6 +27,7 @@
   --shadow-sm: 0 1px 4px rgba(29, 45, 80, 0.06);
   --shadow-md: 0 4px 16px rgba(29, 45, 80, 0.07), 0 1px 4px rgba(29, 45, 80, 0.04);
   --shadow-lg: 0 12px 32px rgba(29, 45, 80, 0.1), 0 2px 8px rgba(29, 45, 80, 0.05);
+  --shadow-xl: 0 18px 44px rgba(29, 45, 80, 0.16), 0 4px 14px rgba(29, 45, 80, 0.09);
   --font-serif: "Noto Serif SC Variable", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
   --font-sans: "Noto Sans SC Variable", "Noto Sans SC", -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-hand: "Zhi Mang Xing", "Kaiti SC", "STKaiti", "KaiTi", serif;
@@ -60,6 +61,7 @@ html[data-theme="dark"] {
   --shadow-sm: 0 2px 6px rgba(4, 9, 18, 0.35);
   --shadow-md: 0 6px 20px rgba(4, 9, 18, 0.42), 0 1px 4px rgba(4, 9, 18, 0.25);
   --shadow-lg: 0 14px 36px rgba(4, 9, 18, 0.55);
+  --shadow-xl: 0 20px 48px rgba(4, 9, 18, 0.7), 0 4px 14px rgba(4, 9, 18, 0.4);
 }
 
 * {
@@ -552,55 +554,72 @@ html[data-theme="dark"] .featured {
   margin-bottom: 6px;
 }
 
-/* Post Rows + Tear-off Stamp Date Chip */
+/* Post Rows + Left Vertical Date Strip */
 .post-row {
   display: flex;
-  gap: 18px;
-  align-items: flex-start;
+  gap: 0;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .post-row:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
+  border-color: var(--blue-soft);
+  box-shadow: var(--shadow-xl);
+}
+
+.post-row:hover .date-chip {
+  background: linear-gradient(180deg, #24365f, #4a7cc4);
 }
 
 .date-chip {
   flex: none;
-  width: 68px;
+  width: 76px;
+  align-self: stretch;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
   text-align: center;
-  background: var(--surface-alt);
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  background: linear-gradient(180deg, #1d2d50, #3b6fb6);
+  color: #fff;
+  padding: 18px 6px;
+  margin-right: 18px;
 }
 
 .date-chip b {
   display: block;
-  font-size: 25px;
-  line-height: 1.25;
-  padding: 6px 0 7px;
-  color: var(--navy);
+  font-size: 26px;
+  line-height: 1.2;
+  color: #fff;
 }
 
 .date-chip span {
   display: block;
   font-size: 11px;
   letter-spacing: 0.3px;
-  padding: 3px 4px;
-  background: var(--blue-pale);
-  color: var(--navy);
-  border-bottom: 1px solid var(--line);
+  padding: 5px 4px 0;
+  color: rgba(255, 255, 255, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
   font-weight: 600;
 }
 
 .post-body {
   flex: 1;
   min-width: 0;
+  padding: 18px 20px 18px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-row {
+    transition: none;
+  }
+  .post-row:hover {
+    transform: none;
+  }
 }
 
 .post-body h3 {
@@ -2661,6 +2680,17 @@ html[data-theme="dark"] .fish-mood-note {
     right: 14px;
     bottom: 16px;
     padding: 7px 12px;
+  }
+  .date-chip {
+    width: 60px;
+    margin-right: 14px;
+    padding: 14px 4px;
+  }
+  .date-chip b {
+    font-size: 22px;
+  }
+  .post-body {
+    padding: 16px 16px 16px 0;
   }
   .comment.reply {
     margin-left: 12px;
