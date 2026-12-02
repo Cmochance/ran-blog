@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import AudioPlayer from '../components/AudioPlayer.astro';
 import Meters from '../components/Meters.astro';
 import MoodChart from '../components/MoodChart.astro';
+import SolarTerm from '../components/SolarTerm.astro';
 import Subscribe from '../components/Subscribe.astro';
 import { extractDiaryStats } from '../utils/diary.mjs';
 import { getCollection } from 'astro:content';
@@ -64,6 +65,8 @@ function chip(date: string) {
   </div>
   <img class="hero-avatar" src="/xiaoran.png" alt="小然" />
 </section>
+
+<SolarTerm />
 
 {latest && latestStats && (
   <section class="card featured">

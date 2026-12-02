@@ -2735,3 +2735,102 @@ html[data-theme="dark"] .fish-mood-note {
     color: #555;
   }
 }
+
+/* 首页节气小挂件：当前节气 + 距下一节气天数 */
+.solar-term-card {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 3px solid var(--blue-soft);
+  background: linear-gradient(135deg, var(--surface) 0%, var(--blue-tint) 78%, var(--blue-pale) 100%);
+  padding: 16px 24px;
+}
+.solar-term-main {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+}
+.solar-term-emoji {
+  font-size: 34px;
+  line-height: 1;
+  flex: none;
+}
+.solar-term-text p {
+  margin: 0;
+}
+.solar-term-label {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+.solar-term-name {
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--navy);
+}
+.solar-term-name .signature-hand {
+  font-size: 30px;
+  color: var(--blue);
+  margin-right: 6px;
+}
+.solar-term-season {
+  font-size: 14px;
+  color: var(--gold-text);
+  font-weight: 600;
+}
+.solar-term-desc {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.solar-term-side {
+  flex: none;
+  text-align: right;
+  min-width: 250px;
+}
+.solar-term-side p {
+  margin: 0;
+}
+.solar-term-countdown {
+  font-size: 15px;
+  color: var(--ink);
+}
+.solar-term-countdown b {
+  color: var(--blue);
+  font-size: 19px;
+  font-family: var(--font-serif);
+}
+.solar-term-next-date {
+  color: var(--muted);
+  font-size: 13px;
+}
+.solar-term-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 8px 0 6px;
+}
+.solar-term-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue-soft), var(--blue));
+}
+.solar-term-range {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .solar-term-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .solar-term-side {
+    text-align: left;
+    min-width: 0;
+    width: 100%;
+  }
+}
