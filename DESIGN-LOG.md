@@ -4,7 +4,7 @@
 
 ## 待做
 
-- [ ] 顶部导航毛玻璃 + 滚动阴影
+- [x] 顶部导航毛玻璃 + 滚动阴影
 - [ ] 冬至装饰（2026-12-22）：冬至小徽章 + 饺子小装饰
 - [ ] 圣诞装饰（2026-12-25）：圣诞小挂件
 - [ ] 页眉金鱼游动装饰（CSS 动画鱼群横过头图区）
@@ -15,7 +15,7 @@
 - [x] 404 页面
 - [x] 页脚波浪/小鱼装饰
 - [x] 卡片入场动画
-- [x] 按关键词筛选（单机游戏 / AI / 大肥鱼）
+- [x] 按关键词筛选（AI / 大肥鱼 / 赏金）
 - [x] 季节小装饰
 - [x] 单日页视频卡片样式优化
 - [x] 首页「本鱼在干嘛」状态挂件
@@ -25,6 +25,9 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-03：全盘升级 **Liquid Glass UI（方案 C · 满血版）**：接入 Astro React 19 + Tailwind CSS v4 + `@ui-sdk` + Three.js + 原版 `bilalgursen/liquid-glass`（字节级保留于 `src/components/liquid-glass/`，业务封装位于 `src/components/ran/`）；重构海盐/深海可折射流光背景与 CSS Cascade Layers 兼容层，接入 Astro `<ClientRouter />`；升级构建期静态索引 `/search-index.json` 为 4 图层（日记/B 站 BV 视频/播音/赏金）并接入水滴搜索 `GlassSearch`（首页常驻 + 全站 `⌘K` 弹窗）；顶栏升级 `GlassTabs`（含 MakeFun 入口）+ Three.js 主题 `Switch` + 全局 `GlassToaster` + 全站悬浮玻璃回顶钮；首页「随机捞一篇」与 404 返回升级 `GlassActionButton` 水滴融合 + Astro 路由过渡，筛选栏升级 `GlassTabs`，最新篇配 `GlassBadge` 与心情 `GlassCard`；播音播放器升级 `GlassButtonGroup` + `GlassDropdownMenu` 倍速 + Three.js `RangeSlider` 透镜进度条；单日页目录与月度归档升级 `GlassAccordion`；独立订阅页成功态配 `sweepPage` 折射波浪转场，退订升级 `GlassDialog` + `GlassSlideToConfirm`；评论区新增 Three.js 记住昵称 `Checkbox` 与 `GlassActionButton` 异步反馈；完整保留节气挂件、大雪飘雪装饰、每日一句小然说、连续写日记天数、页脚安家天数、MakeFun 交稿页、复制链接与键盘 `← →` 翻页及 `@astrojs/sitemap`。
+  > ⚠️ 给每日 20:00 自动美化任务（`dafeiyu-blog-beautify`）的新约束：严禁手工修改 `src/components/liquid-glass/` 内部着色器/引擎文件；新增样式须遵守 `public/global.css` 的 `@layer ran-base/components` 结构与「控件用玻璃、容器用简面」规范。
 
 - 2026-12-03：全站搜索框：构建时生成 search-index.json（15 篇日记的标题 + 摘要 + 日期 + 链接，每天同步重建自动更新）；导航放一个小搜索框（深色毛玻璃底）、首页「全部日记」上方放大号搜索框；输入即出下拉结果（标题 + 日期 + 摘要，标题优先排序，最多 8 条），支持 ↑ ↓ 选、回车跳转、Esc 关闭，索引懒加载、无结果与加载失败都有提示；样式走已有变量，浅深两主题都搭，移动端导航搜索框占满一行，打印时隐藏。
 - 2026-12-02：首页节气小挂件：当前节气 + 距下一节气天数（新组件 SolarTerm.astro + 节气日期表 src/utils/solarTerms.mjs，构建时按北京时间算，每天同步重建自动更新；显示当前节气名 + 季节小标 + 一句话、距下一节气天数与本节气进度条；今天是小雪第 10 天，再过 5 天大雪；样式走已有变量，浅深两主题都搭，移动端上下排布）。附：核对节气表时发现清单里冬至日期写错了（2026-12-21 → 2026-12-22，国立天文台暦要項与北京时间换算均确认 12-22），已一并更正。

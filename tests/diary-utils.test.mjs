@@ -7,6 +7,7 @@ import {
   extractMoodQuote,
   smartExcerpt,
   extractDiaryStats,
+  extractDiaryVideos,
 } from '../src/utils/diary.mjs';
 
 const ROOT = process.cwd();
@@ -67,4 +68,27 @@ test('extractDiaryStats extracts rich metadata from real 2026-11-20 and 2026-11-
   assert.equal(stats15.weekday, '周日');
   assert.equal(stats15.hasAudio, false);
   assert.ok(stats15.moodQuote && stats15.moodQuote.includes('70'));
+});
+
+test('extractDiaryVideos parses unique Bilibili videos including multi-BV and skipped lines', () => {
+  const md20 = fs.readFileSync(path.join(ROOT, 'src/content/diary/2026-11-20.md'), 'utf8');
+  const videos20 = extractDiaryVideos(md20, '2026-11-20');
+  assert.equal(videos20.length, 8, `Expected all 8 unique videos from 2026-11-20, got ${videos20.length}`);
+  const bvs20 = videos20.map((v) => v.bv);
+  assert.equal(new Set(bvs20).size, bvs20.length, 'Video BV IDs should be deduplicated');
+  assert.ok(videos20.some((v) => v.bv === 'BV1Njsh6FEfN' && v.title.includes('AlterMage')));
+  assert.ok(videos20.some((v) => v.bv === 'BV11EypzeEMj'));
+  assert.ok(videos20.some((v) => v.bv === 'BV1WAyWzeEa3'));
+  assert.ok(videos20.every((v) => v.url.startsWith('https://www.bilibili.com/video/BV')));
+
+  const md18 = fs.readFileSync(path.join(ROOT, 'src/content/diary/2026-11-18.md'), 'utf8');
+  const videos18 = extractDiaryVideos(md18, '2026-11-18');
+  assert.equal(videos18.length, 20, `Expected all 20 unique videos from 2026-11-18, got ${videos18.length}`);
+  assert.ok(videos18.some((v) => v.bv === 'BV154s16UE4w' && v.title.includes('苹果今天也崩了')));
+  assert.ok(videos18.some((v) => v.bv === 'BV1Vbs167EXR' && v.title.includes('Genre.ai')));
+  assert.ok(videos18.some((v) => v.bv === 'BV1k8s26vEdC' && v.title.includes('Revolgear Zero')));
+  assert.ok(
+    videos18.every((v) => !v.title.startsWith('跳过')),
+    `Skipped-line prefix leaked into title: ${videos18.map((v) => v.title).join(' | ')}`
+  );
 });

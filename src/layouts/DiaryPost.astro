@@ -4,6 +4,8 @@ import AudioPlayer from '../components/AudioPlayer.astro';
 import Comments from '../components/Comments.astro';
 import Meters from '../components/Meters.astro';
 import Subscribe from '../components/Subscribe.astro';
+import RanDiaryToc from '../components/ran/RanDiaryToc';
+import BackLinkGlass from '../components/ran/BackLinkGlass';
 import { classifyHeading, extractDiaryStats } from '../utils/diary.mjs';
 import type { CollectionEntry } from 'astro:content';
 
@@ -25,11 +27,13 @@ const { date, title, mood, hunger, energy, audio } = post.data;
 const stats = extractDiaryStats(post.body || '', post.data);
 const tocHeadings = headings
   .filter((h) => h.depth === 2)
-  .map((h) => ({ ...h, kind: classifyHeading(h.text) }));
+  .map((h) => ({ slug: h.slug, text: h.text, kind: classifyHeading(h.text) }));
 ---
 <Base title={title}>
 <div id="reading-progress" class="reading-progress" role="progressbar" aria-label="阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-<p class="backlink"><a href="/">← 回到全部日记</a></p>
+<p class="backlink mb-4">
+  <BackLinkGlass client:load />
+</p>
 
 <article class="card diary-article">
   <div class="post-meta-bar">
@@ -44,19 +48,7 @@ const tocHeadings = headings
   {audio ? <AudioPlayer src={audio} title="小然播音" /> : null}
   <Meters mood={mood} hunger={hunger} energy={energy} />
 
-  {tocHeadings.length >= 3 && (
-    <details class="toc-card" open>
-      <summary class="toc-summary">
-        <span>今日行程一览</span>
-        <span class="toc-count">{tocHeadings.length} 个小节</span>
-      </summary>
-      <nav class="toc-list" aria-label="日记小节目录">
-        {tocHeadings.map((h) => (
-          <a class="toc-chip" data-kind={h.kind} href={`#${h.slug}`}>{h.text}</a>
-        ))}
-      </nav>
-    </details>
-  )}
+  {tocHeadings.length >= 3 && <RanDiaryToc client:visible headings={tocHeadings} />}
 
   <div class="prose">
     <slot />
@@ -90,7 +82,7 @@ const tocHeadings = headings
 
 <script>
 (function () {
-  function classify(text) {
+  function classify(text: string | null) {
     var s = (text || '').trim();
     if (/make\.fun|赏金|封面赛/i.test(s)) return 'bounty';
     if (/当日小结|小结/.test(s)) return 'summary';
@@ -160,18 +152,19 @@ const tocHeadings = headings
 
   function setupShareButton() {
     var btn = document.getElementById('share-link-btn');
-    if (!btn) return;
+    if (!btn || btn.getAttribute('data-bound') === '1') return;
+    btn.setAttribute('data-bound', '1');
     var original = btn.textContent;
-    var timer = null;
+    var timer: number | null = null;
     btn.addEventListener('click', function () {
       var url = window.location.href;
       function done() {
-        btn.textContent = '✓ 已复制';
-        btn.classList.add('is-copied');
+        btn!.textContent = '✓ 已复制';
+        btn!.classList.add('is-copied');
         if (timer) window.clearTimeout(timer);
         timer = window.setTimeout(function () {
-          btn.textContent = original;
-          btn.classList.remove('is-copied');
+          btn!.textContent = original;
+          btn!.classList.remove('is-copied');
         }, 2000);
       }
       function fallbackCopy() {
@@ -196,58 +189,49 @@ const tocHeadings = headings
     });
   }
 
-  function setupKeyboardNav() {
-    function go(dir) {
-      var link = document.querySelector('.prevnext a[data-nav="' + dir + '"]');
-      if (link) window.location.href = link.getAttribute('href');
-    }
-    document.addEventListener('keydown', function (e) {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      var t = e.target;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-      if (e.key === 'ArrowLeft') go('prev');
-      else if (e.key === 'ArrowRight') go('next');
-    });
-  }
-
-  function setupScrollWidgets() {
+  function updateReadingProgress() {
     var bar = document.getElementById('reading-progress');
-    var ticking = false;
-
-    function update() {
-      ticking = false;
-      var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-      var docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-      if (bar) {
-        bar.style.width = pct.toFixed(1) + '%';
-        bar.setAttribute('aria-valuenow', String(Math.round(pct)));
-      }
-    }
-
-    function onScroll() {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
-      }
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    update();
+    if (!bar) return;
+    var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+    bar.style.width = pct.toFixed(1) + '%';
+    bar.setAttribute('aria-valuenow', String(Math.round(pct)));
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      enhanceProse();
-      setupScrollWidgets();
-      setupShareButton();
-      setupKeyboardNav();
-    });
-  } else {
+  function initDiaryPage() {
     enhanceProse();
-    setupScrollWidgets();
     setupShareButton();
-    setupKeyboardNav();
+    updateReadingProgress();
+  }
+
+  initDiaryPage();
+  if (!(window as any).__ranDiaryScrollBound) {
+    (window as any).__ranDiaryScrollBound = true;
+    var ticking = false;
+    window.addEventListener(
+      'scroll',
+      function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(function () {
+            ticking = false;
+            updateReadingProgress();
+          });
+        }
+      },
+      { passive: true }
+    );
+    document.addEventListener('keydown', function (e: KeyboardEvent) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
+      var dir = e.key === 'ArrowLeft' ? 'prev' : e.key === 'ArrowRight' ? 'next' : null;
+      if (!dir) return;
+      var link = document.querySelector<HTMLAnchorElement>('.prevnext a[data-nav="' + dir + '"]');
+      if (link) link.click();
+    });
+    document.addEventListener('astro:page-load', initDiaryPage);
   }
 })();
 </script>

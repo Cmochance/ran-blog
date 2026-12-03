@@ -70,29 +70,39 @@ const tabs = [
 </div>
 <script is:inline>
 (function () {
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-tab]'));
-  var panels = {
-    winners: document.getElementById('panel-winners'),
-    'in-progress': document.getElementById('panel-in-progress'),
-    archived: document.getElementById('panel-archived')
-  };
-  var valid = ['all', 'in-progress', 'archived', 'winners'];
-  function show(id) {
-    if (valid.indexOf(id) === -1) id = 'in-progress';
+  function initSubmissionsTabs() {
+    var root = document.querySelector('.submissions-page');
+    if (!root || root.getAttribute('data-tabs-bound') === '1') return;
+    root.setAttribute('data-tabs-bound', '1');
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[data-tab]'));
+    var panels = {
+      winners: document.getElementById('panel-winners'),
+      'in-progress': document.getElementById('panel-in-progress'),
+      archived: document.getElementById('panel-archived')
+    };
+    var valid = ['all', 'in-progress', 'archived', 'winners'];
+    function show(id) {
+      if (valid.indexOf(id) === -1) id = 'in-progress';
+      tabs.forEach(function (t) {
+        t.setAttribute('aria-selected', t.getAttribute('data-tab') === id ? 'true' : 'false');
+      });
+      Object.keys(panels).forEach(function (key) {
+        var panel = panels[key];
+        if (panel) panel.hidden = !(id === 'all' || id === key);
+      });
+      try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    }
     tabs.forEach(function (t) {
-      t.setAttribute('aria-selected', t.getAttribute('data-tab') === id ? 'true' : 'false');
+      t.addEventListener('click', function () { show(t.getAttribute('data-tab')); });
     });
-    Object.keys(panels).forEach(function (key) {
-      var panel = panels[key];
-      if (panel) panel.hidden = !(id === 'all' || id === key);
-    });
-    try { history.replaceState(null, '', '#' + id); } catch (e) {}
+    var initial = (location.hash || '').replace('#', '');
+    show(valid.indexOf(initial) === -1 ? 'in-progress' : initial);
   }
-  tabs.forEach(function (t) {
-    t.addEventListener('click', function () { show(t.getAttribute('data-tab')); });
-  });
-  var initial = (location.hash || '').replace('#', '');
-  show(valid.indexOf(initial) === -1 ? 'in-progress' : initial);
+  initSubmissionsTabs();
+  if (!window.__ranSubmissionsTabsBound) {
+    window.__ranSubmissionsTabsBound = true;
+    document.addEventListener('astro:page-load', initSubmissionsTabs);
+  }
 })();
 </script>
 </Base>
