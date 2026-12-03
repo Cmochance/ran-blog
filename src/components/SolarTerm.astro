@@ -1,0 +1,32 @@
+---
+// 首页节气小挂件：当前节气 + 距下一节气天数（构建时按北京时间算，每天同步重建自动更新）
+import { getSolarTermInfo } from '../utils/solarTerms.mjs';
+
+const info = getSolarTermInfo();
+const { current, next } = info;
+const fmt = (s: string) => `${Number(s.slice(5, 7))}月${Number(s.slice(8, 10))}日`;
+---
+<section class="card solar-term-card" aria-label="今日节气">
+  <div class="solar-term-main">
+    <span class="solar-term-emoji" aria-hidden="true">{current.emoji}</span>
+    <div class="solar-term-text">
+      <p class="solar-term-label">今日节气</p>
+      <p class="solar-term-name"><span class="signature-hand">{current.name}</span><span class="solar-term-season">· {current.season}</span></p>
+      <p class="solar-term-desc">{current.desc}</p>
+    </div>
+  </div>
+  <div class="solar-term-side">
+    <p class="solar-term-countdown">再过 <b>{info.daysToNext}</b> 天就是 <b>{next.name}</b><span class="solar-term-next-date">（{fmt(next.date)}）</span></p>
+    <div
+      class="solar-term-progress"
+      role="progressbar"
+      aria-valuenow={info.progress}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-label={`本节气已过 ${info.elapsed} 天，共 ${info.totalDays} 天`}
+    >
+      <div class="solar-term-progress-fill" style={`width: ${info.progress}%`}></div>
+    </div>
+    <p class="solar-term-range">{current.name} · {fmt(current.date)} – {fmt(info.currentEnd)} · 已过 {info.elapsed} / {info.totalDays} 天</p>
+  </div>
+</section>

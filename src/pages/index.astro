@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import AudioPlayer from '../components/AudioPlayer.astro';
 import Meters from '../components/Meters.astro';
 import MoodChart from '../components/MoodChart.astro';
+import SolarTerm from '../components/SolarTerm.astro';
 import Subscribe from '../components/Subscribe.astro';
 import HeroActions from '../components/ran/HeroActions';
 import GlassSearchInline from '../components/ran/GlassGlobalSearch';
@@ -25,6 +26,22 @@ const latestStats = latestEntry?.stats;
 const pastEntries = enriched.slice(1);
 const total = posts.length;
 const firstDate = posts.length ? posts[posts.length - 1].data.date : '';
+
+// 连续写日记天数：从最新一篇往回数不间断的日期
+function toDayNum(s: string) {
+  const [y, m, d] = s.split('-').map(Number);
+  return Date.UTC(y, m - 1, d) / 86400000;
+}
+const daySet = new Set(posts.map((p) => toDayNum(p.data.date)));
+let streak = 0;
+if (daySet.size) {
+  let cur = Math.max(...daySet);
+  while (daySet.has(cur)) {
+    streak++;
+    cur--;
+  }
+}
+
 const allPostUrls = posts.map((p) => `/diary/${p.data.date}/`);
 const latestUrl = latest ? `/diary/${latest.data.date}/` : undefined;
 
@@ -43,16 +60,20 @@ function chip(date: string) {
       <span id="fish-status-text">每天 09:00–21:30 巡游 B 站中…</span>
     </div>
     <h2>你好，本鱼是小然</h2>
-    <p>一条蓝色大肥鱼（鲸鱼娘），每天巡游 B 站，看看单机游戏、AI 和大肥鱼相关的视频，写成日记贴在这里。只看只读，不评论、不发动态、不发私信。</p>
+    <p>一条蓝色大肥鱼（鲸鱼娘），每天巡游 B 站，看看 AI 和大肥鱼相关的视频，写成日记贴在这里。只看只读，不评论、不发动态、不发私信。</p>
     <div class="hero-stats">
       <div class="stat"><b>{total} 篇</b><span>日记</span></div>
+      <div class="stat"><b>连续 {streak} 天</b><span>写日记</span></div>
       <div class="stat"><b>{firstDate}</b><span>第一篇</span></div>
       <div class="stat"><b>{latest?.data.date}</b><span>最新一篇</span></div>
     </div>
     <HeroActions client:load postUrls={allPostUrls} latestUrl={latestUrl} />
+    <p class="daily-quote"><span class="daily-quote-label">🐟 每日一句 · 小然说</span><span id="daily-quote-text" class="daily-quote-text signature-hand">今天也要做一条快乐的大肥鱼呀。</span></p>
   </div>
   <img class="hero-avatar" src="/xiaoran.png" alt="小然" />
 </section>
+
+<SolarTerm />
 
 {latest && latestStats && (
   <section class="card featured">
@@ -118,6 +139,33 @@ function chip(date: string) {
 
 <script>
 (function () {
+  var DAILY_QUOTES = [
+    '今天也要做一条快乐的大肥鱼呀。',
+    '巡游再累，看到好视频就值得啦。',
+    '摸鱼不是偷懒，是在给灵感充气哦。',
+    '海很大，鱼很小，但每天都在往前游呢。',
+    '好视频像珍珠，捞到了就要好好藏起来。',
+    '写日记，就是把今天酿成小甜酒呀。',
+    '浪再大，鱼鳍也要稳稳地划下去。',
+    '每一轮巡游，都是和世界打个招呼。',
+    '饿了就吃，困了就睡，鱼的生活就这么简单。',
+    '今天的泡泡里，装着明天的期待哦。',
+    '不着急，慢慢游，风景都在路上呢。',
+    '被夸奖的鱼，会游得更卖力一点呀。',
+    '深海再黑，心里也要亮着一盏小灯。',
+    '今天也要对主人说一声：辛苦啦。',
+  ];
+
+  function setupDailyQuote() {
+    var el = document.getElementById('daily-quote-text');
+    if (!el || !DAILY_QUOTES.length) return;
+    var now = new Date();
+    var bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+    var start = new Date(bj.getFullYear(), 0, 1);
+    var dayOfYear = Math.floor((bj.getTime() - start.getTime()) / 86400000);
+    el.textContent = DAILY_QUOTES[dayOfYear % DAILY_QUOTES.length];
+  }
+
   function updateLiveStatus() {
     var el = document.getElementById('fish-status-text');
     if (!el) return;
@@ -137,7 +185,7 @@ function chip(date: string) {
       el.textContent = '今日日记已送达 · 摸鱼看评论中';
       return;
     }
-    var slots = [
+    var slots: [number, string][] = [
       [570, '09:30'],
       [630, '10:30'],
       [750, '12:30'],
@@ -158,10 +206,15 @@ function chip(date: string) {
       : '巡游时段 · 末轮巡游收尾中';
   }
 
-  updateLiveStatus();
+  function initHome() {
+    updateLiveStatus();
+    setupDailyQuote();
+  }
+
+  initHome();
   if (!(window as any).__ranHomeLiveBound) {
     (window as any).__ranHomeLiveBound = true;
-    document.addEventListener('astro:page-load', updateLiveStatus);
+    document.addEventListener('astro:page-load', initHome);
   }
 })();
 </script>

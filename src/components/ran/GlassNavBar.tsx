@@ -9,11 +9,12 @@ import { Switch } from '@/components/liquid-glass/controls/Switch';
 import { useRanTheme } from './useRanTheme';
 import { goTo } from './navigate';
 
-type NavValue = '/' | '/archive' | '/about' | '/subscribe';
+type NavValue = '/' | '/archive' | '/submissions' | '/about' | '/subscribe';
 
 const NAV_OPTIONS: readonly GlassTabOption<NavValue>[] = [
   { value: '/', label: '首页' },
   { value: '/archive', label: '归档' },
+  { value: '/submissions', label: 'MakeFun' },
   { value: '/about', label: '关于小然' },
   { value: '/subscribe', label: '订阅' },
 ];
@@ -22,6 +23,7 @@ function resolveNavValue(pathname: string): NavValue | null {
   const normalized = pathname.replace(/\/+$/, '') || '/';
   if (normalized === '/') return '/';
   if (normalized === '/archive') return '/archive';
+  if (normalized === '/submissions') return '/submissions';
   if (normalized === '/about') return '/about';
   if (normalized === '/subscribe') return '/subscribe';
   return null;
@@ -58,6 +60,7 @@ export function GlassNavBar({ initialPath }: GlassNavBarProps) {
       <span className="site-nav-links-sr" aria-hidden="true">
         <a href="/" tabIndex={-1}>首页</a>
         <a href="/archive" tabIndex={-1}>归档</a>
+        <a href="/submissions" tabIndex={-1}>MakeFun</a>
         <a href="/about" tabIndex={-1}>关于小然</a>
         <a href="/subscribe" tabIndex={-1}>订阅</a>
       </span>

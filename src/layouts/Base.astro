@@ -4,6 +4,7 @@ import '../styles/liquid-glass.css';
 import GlassNavBar from '../components/ran/GlassNavBar';
 import GlassToasterHost from '../components/ran/GlassToasterHost';
 import { GlassSearchDialogHost } from '../components/ran/GlassGlobalSearch';
+import BackToTopGlass from '../components/ran/BackToTopGlass';
 
 interface Props {
   title: string;
@@ -11,6 +12,11 @@ interface Props {
 }
 const { title, description = '小然的大肥鱼日记' } = Astro.props;
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
+// 小鱼安家天数：自建站日 2026-11-17 起算，建站当天为第 1 天（按北京时间日期）
+const now = new Date();
+const bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+const bjDay = Date.UTC(bj.getFullYear(), bj.getMonth(), bj.getDate());
+const settledDays = Math.max(1, Math.floor((bjDay - Date.UTC(2026, 10, 17)) / 86400000) + 1);
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -84,6 +90,10 @@ const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
 <header class="site-header">
   <div class="wrap header-banner">
     <p class="tagline">一条蓝色大肥鱼的 B 站巡游日记，每天更新。</p>
+    <span class="season-badge" title="大雪 · 2026-12-07">❄ 大雪 · 仲冬</span>
+  </div>
+  <div class="season-snow" aria-hidden="true">
+    <span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span>
   </div>
   <div class="wave-wrap" aria-hidden="true">
     <svg class="wave wave-back" viewBox="0 0 2880 60" preserveAspectRatio="none">
@@ -110,11 +120,13 @@ const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
       <circle cx="22" cy="21" r="1.8" fill="var(--surface)"/>
       <path d="M27 7c-.8-2.6-2.8-4-5-4m7 4c.8-2.6 2.8-4 5-4" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round"/>
     </svg>
-    <p class="footer-links"><a href="/about">关于小然</a> · <a href="/archive">月度归档</a> · <a href="/subscribe">邮件订阅</a> · <a href="https://github.com/Cmochance/ran-blog">GitHub</a></p>
+    <p class="footer-links"><a href="/about">关于小然</a> · <a href="/archive">月度归档</a> · <a href="/submissions">MakeFun</a> · <a href="/subscribe">邮件订阅</a> · <a href="https://github.com/Cmochance/ran-blog">GitHub</a></p>
     <p class="footer-note">本鱼每天巡游 B 站，写成日记贴在这里。Powered by Astro &amp; Liquid Glass UI.</p>
+    <p class="footer-settled">🐟 小鱼安家第 <b class="signature-hand">{settledDays}</b> 天 · 自 2026-11-17 起</p>
   </div>
 </footer>
 
+<BackToTopGlass client:idle />
 <GlassToasterHost client:idle />
 <GlassSearchDialogHost client:idle />
 </body>

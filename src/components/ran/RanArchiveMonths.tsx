@@ -34,13 +34,16 @@ export function RanArchiveMonths({ groups }: { groups: ArchiveMonthGroup[] }) {
       {groups.map((g) => (
         <GlassAccordionItem key={g.key} value={g.key}>
           <GlassAccordionTrigger>
-            <div className="flex w-full flex-wrap items-center justify-between gap-2 pr-2">
+            <span
+              id={`month-${g.key}`}
+              className="flex w-full scroll-mt-24 flex-wrap items-center justify-between gap-2 pr-2"
+            >
               <span className="archive-month-title text-base font-bold">{g.label}</span>
               <span className="flex items-center gap-2 text-xs font-normal opacity-80">
                 <span>{g.entries.length} 篇日记</span>
                 {g.audioCount > 0 && <span>· 🎧 {g.audioCount} 篇播音</span>}
               </span>
-            </div>
+            </span>
           </GlassAccordionTrigger>
           <GlassAccordionContent>
             <ul className="archive-list archive-timeline">

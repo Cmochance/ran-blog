@@ -3,12 +3,11 @@
 import { useEffect, useState } from 'react';
 import { GlassTabs, type GlassTabOption } from '@/components/liquid-glass/glass-tabs';
 
-type FilterValue = 'all' | 'audio' | '单机游戏' | 'AI' | '大肥鱼' | '赏金';
+type FilterValue = 'all' | 'audio' | 'AI' | '大肥鱼' | '赏金';
 
 const FILTER_OPTIONS: readonly GlassTabOption<FilterValue>[] = [
   { value: 'all', label: '全部' },
   { value: 'audio', label: '有播音' },
-  { value: '单机游戏', label: '单机游戏' },
   { value: 'AI', label: 'AI' },
   { value: '大肥鱼', label: '大肥鱼' },
   { value: '赏金', label: '赏金' },

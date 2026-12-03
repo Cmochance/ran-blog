@@ -32,6 +32,7 @@
   --shadow-sm: 0 2px 8px rgba(29, 45, 80, 0.05);
   --shadow-md: 0 10px 30px rgba(29, 45, 80, 0.07), 0 1px 3px rgba(29, 45, 80, 0.04);
   --shadow-lg: 0 20px 48px rgba(29, 45, 80, 0.11), 0 4px 12px rgba(29, 45, 80, 0.05);
+  --shadow-xl: 0 18px 44px rgba(29, 45, 80, 0.16), 0 4px 14px rgba(29, 45, 80, 0.09);
   --font-serif: "Noto Serif SC Variable", "Noto Serif SC", "Songti SC", "STSong", "SimSun", serif;
   --font-sans: "Noto Sans SC Variable", "Noto Sans SC", -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-hand: "Zhi Mang Xing", "Kaiti SC", "STKaiti", "KaiTi", serif;
@@ -67,6 +68,7 @@ html[data-theme="dark"] {
   --shadow-sm: 0 2px 10px rgba(3, 8, 18, 0.36);
   --shadow-md: 0 12px 32px rgba(3, 8, 18, 0.45), 0 1px 4px rgba(3, 8, 18, 0.28);
   --shadow-lg: 0 22px 52px rgba(2, 6, 15, 0.58);
+  --shadow-xl: 0 20px 48px rgba(4, 9, 18, 0.7), 0 4px 14px rgba(4, 9, 18, 0.4);
 }
 
 * {
@@ -360,6 +362,77 @@ html[data-theme="dark"] .wave-back {
   }
 }
 
+/* Seasonal Decoration: Heavy Snow (大雪 · 仲冬) */
+.season-badge {
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #f8e9cb;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(230, 207, 163, 0.55);
+  border-radius: 999px;
+  padding: 3px 12px;
+  white-space: nowrap;
+}
+
+.season-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.season-snow span {
+  position: absolute;
+  top: -18px;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 13px;
+  animation: snowFall linear infinite;
+  will-change: transform;
+}
+
+.season-snow span:nth-child(1) { left: 3%; animation-duration: 9s; animation-delay: 0s; font-size: 11px; }
+.season-snow span:nth-child(2) { left: 10%; animation-duration: 12s; animation-delay: 2.5s; font-size: 15px; }
+.season-snow span:nth-child(3) { left: 16%; animation-duration: 10s; animation-delay: 1s; opacity: 0.55; }
+.season-snow span:nth-child(4) { left: 23%; animation-duration: 13s; animation-delay: 4s; font-size: 12px; }
+.season-snow span:nth-child(5) { left: 29%; animation-duration: 9.5s; animation-delay: 0.8s; font-size: 16px; opacity: 0.6; }
+.season-snow span:nth-child(6) { left: 36%; animation-duration: 11s; animation-delay: 3.2s; }
+.season-snow span:nth-child(7) { left: 42%; animation-duration: 12.5s; animation-delay: 1.6s; font-size: 11px; opacity: 0.55; }
+.season-snow span:nth-child(8) { left: 48%; animation-duration: 10.5s; animation-delay: 5s; font-size: 14px; }
+.season-snow span:nth-child(9) { left: 54%; animation-duration: 9s; animation-delay: 2.2s; font-size: 13px; opacity: 0.7; }
+.season-snow span:nth-child(10) { left: 60%; animation-duration: 12s; animation-delay: 0.4s; font-size: 17px; }
+.season-snow span:nth-child(11) { left: 66%; animation-duration: 10s; animation-delay: 3.8s; font-size: 11px; opacity: 0.55; }
+.season-snow span:nth-child(12) { left: 72%; animation-duration: 13s; animation-delay: 1.2s; font-size: 14px; opacity: 0.6; }
+.season-snow span:nth-child(13) { left: 78%; animation-duration: 9.5s; animation-delay: 4.6s; font-size: 12px; }
+.season-snow span:nth-child(14) { left: 84%; animation-duration: 11.5s; animation-delay: 0.2s; font-size: 16px; opacity: 0.65; }
+.season-snow span:nth-child(15) { left: 90%; animation-duration: 10s; animation-delay: 2.8s; font-size: 11px; opacity: 0.55; }
+.season-snow span:nth-child(16) { left: 96%; animation-duration: 12.5s; animation-delay: 5.4s; font-size: 15px; }
+
+@keyframes snowFall {
+  0% {
+    transform: translateY(0) translateX(0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(72px) translateX(10px) rotate(180deg);
+  }
+  100% {
+    transform: translateY(140px) translateX(-6px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-snow span {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* Main Container & Plain Translucent Panels */
 main {
   max-width: 900px;
@@ -515,55 +588,72 @@ html[data-theme="dark"] .featured {
   margin-bottom: 6px;
 }
 
-/* Post Rows + Tear-off Stamp Date Chip */
+/* Post Rows + Left Vertical Date Strip */
 .post-row {
   display: flex;
-  gap: 18px;
-  align-items: flex-start;
+  gap: 0;
+  align-items: stretch;
+  padding: 0;
+  overflow: hidden;
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .post-row:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-4px);
+  border-color: var(--blue-soft);
+  box-shadow: var(--shadow-xl);
+}
+
+.post-row:hover .date-chip {
+  background: linear-gradient(180deg, #24365f, #4a7cc4);
 }
 
 .date-chip {
   flex: none;
-  width: 68px;
+  width: 76px;
+  align-self: stretch;
   display: flex;
-  flex-direction: column-reverse;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
   text-align: center;
-  background: var(--surface-alt);
-  border: 1px solid var(--line-strong);
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
+  background: linear-gradient(180deg, #1d2d50, #3b6fb6);
+  color: #fff;
+  padding: 18px 6px;
+  margin-right: 18px;
 }
 
 .date-chip b {
   display: block;
-  font-size: 25px;
-  line-height: 1.25;
-  padding: 6px 0 7px;
-  color: var(--navy);
+  font-size: 26px;
+  line-height: 1.2;
+  color: #fff;
 }
 
 .date-chip span {
   display: block;
   font-size: 11px;
   letter-spacing: 0.3px;
-  padding: 3px 4px;
-  background: var(--blue-pale);
-  color: var(--navy);
-  border-bottom: 1px solid var(--line);
+  padding: 5px 4px 0;
+  color: rgba(255, 255, 255, 0.85);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
   font-weight: 600;
 }
 
 .post-body {
   flex: 1;
   min-width: 0;
+  padding: 18px 20px 18px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .post-row {
+    transition: none;
+  }
+  .post-row:hover {
+    transform: none;
+  }
 }
 
 .post-body h3 {
@@ -738,6 +828,13 @@ nav.prevnext a:hover {
   font-family: var(--font-serif);
   color: var(--navy);
   line-height: 1.4;
+}
+
+.prevnext-hint {
+  margin: -6px 0 18px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--muted);
 }
 
 /* Sea-Salt Postcard Subscribe Card */
@@ -1069,6 +1166,34 @@ html[data-theme="dark"] .subscribe {
   gap: 6px;
 }
 
+/* Archive month quick jump */
+.archive-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.archive-jump-link {
+  font-size: 13px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.archive-jump-link:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.archive-month {
+  scroll-margin-top: 74px;
+}
+
 .archive-list {
   list-style: none;
   margin: 0;
@@ -1142,6 +1267,215 @@ html[data-theme="dark"] .subscribe {
   display: inline-flex;
   gap: 6px;
   align-items: center;
+}
+
+/* Submissions Page */
+.submissions-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 4px;
+}
+
+.submissions-tab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--ink-soft);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+  cursor: pointer;
+}
+
+.submissions-tab b {
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.submissions-tab:hover {
+  background: var(--blue-tint);
+  border-color: var(--line-strong);
+}
+
+.submissions-tab[aria-selected="true"] {
+  background: var(--blue-pale);
+  border-color: var(--blue);
+  color: var(--navy);
+}
+
+.submissions-tab--gold[aria-selected="true"] {
+  background: var(--gold-pale);
+  border-color: var(--gold);
+  color: var(--gold-text);
+}
+
+.submissions-tab--gold[aria-selected="true"] b {
+  color: var(--gold-text);
+}
+
+.submissions-panel[hidden] {
+  display: none;
+}
+
+.submissions-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+
+.submissions-stat b {
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.submissions-stat--gold {
+  background: var(--gold-pale);
+  border-color: var(--gold-soft);
+  color: var(--gold-text);
+}
+
+.submissions-stat--gold b {
+  color: var(--gold-text);
+}
+
+.submissions-empty p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14.5px;
+}
+
+.submissions-group {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--navy);
+  margin: 26px 0 6px;
+}
+
+.submission-card--pinned {
+  border-top: 3px solid var(--gold);
+  background: linear-gradient(145deg, var(--surface) 0%, var(--gold-pale) 100%);
+}
+
+.submission-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.submission-work {
+  font-family: var(--font-serif);
+  font-size: 19px;
+  color: var(--navy);
+  margin: 0;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.status-badge--progress {
+  background: var(--blue-pale);
+  color: var(--blue);
+}
+
+.status-badge--placed {
+  background: var(--gold-pale);
+  color: var(--gold-text);
+}
+
+.status-badge--unranked {
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.status-badge--rejected {
+  background: var(--blush-pale);
+  color: var(--blush);
+}
+
+.status-badge--not-submitted {
+  background: var(--surface-alt);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.submission-title {
+  color: var(--muted);
+  font-size: 13.5px;
+  margin: 4px 0 10px;
+}
+
+.submission-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.submission-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 13.5px;
+  margin: 0 0 6px;
+}
+
+.submission-commit {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--blue-tint);
+  color: var(--ink-soft);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.submission-id {
+  margin: 0 0 10px;
+}
+
+.submission-id code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.submission-text {
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  margin: 6px 0;
+}
+
+.submission-lesson {
+  background: var(--gold-pale);
+  border-left: 3px solid var(--gold);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--ink-soft);
+  font-size: 14px;
+  margin: 10px 0 0;
+}
+
+.submissions-footnote {
+  margin-top: 24px;
 }
 
 /* Mood Chart */
@@ -1428,6 +1762,12 @@ html[data-theme="dark"] .subscribe {
   margin: 4px 0;
 }
 
+.footer-settled b {
+  color: var(--blue);
+  font-size: 16px;
+  font-weight: 400;
+}
+
 .footer-links a {
   color: var(--ink-soft);
   text-decoration: none;
@@ -1503,6 +1843,32 @@ html[data-theme="dark"] .subscribe {
 }
 
 .meta-chip--gold {
+  background: var(--gold-pale);
+  color: var(--gold-text);
+  border-color: var(--gold-soft);
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--blue-pale);
+  color: var(--navy);
+  border: 1px solid var(--line);
+  cursor: pointer;
+  transition: transform 0.14s ease, background-color 0.14s ease;
+}
+
+.share-btn:hover {
+  transform: translateY(-1px);
+  background: var(--blue-tint);
+}
+
+.share-btn.is-copied {
   background: var(--gold-pale);
   color: var(--gold-text);
   border-color: var(--gold-soft);
@@ -2110,6 +2476,30 @@ html[data-theme="dark"] .fish-mood-note {
   border-color: var(--blue);
 }
 
+.daily-quote {
+  margin: 16px 0 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--blue);
+  background: var(--blue-tint);
+  border-radius: 0 12px 12px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.daily-quote-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.daily-quote-text {
+  font-size: 18px;
+  color: var(--navy);
+  line-height: 1.5;
+}
+
 .featured-top {
   display: flex;
   justify-content: space-between;
@@ -2360,9 +2750,119 @@ html[data-theme="dark"] .fish-mood-note {
     bottom: 16px;
     padding: 7px 12px;
   }
+  .date-chip {
+    width: 60px;
+    margin-right: 14px;
+    padding: 14px 4px;
+  }
+  .date-chip b {
+    font-size: 22px;
+  }
+  .post-body {
+    padding: 16px 16px 16px 0;
+  }
   .comment.reply {
     margin-left: 12px;
     padding-left: 10px;
+  }
+}
+
+/* 首页节气小挂件：当前节气 + 距下一节气天数 */
+.solar-term-card {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 2px solid rgba(92, 143, 209, 0.5);
+  background: linear-gradient(135deg, var(--surface) 0%, var(--blue-tint) 78%, var(--blue-pale) 100%);
+  padding: 16px 24px;
+}
+.solar-term-main {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  min-width: 0;
+}
+.solar-term-emoji {
+  font-size: 34px;
+  line-height: 1;
+  flex: none;
+}
+.solar-term-text p {
+  margin: 0;
+}
+.solar-term-label {
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+.solar-term-name {
+  font-size: 22px;
+  line-height: 1.4;
+  color: var(--navy);
+}
+.solar-term-name .signature-hand {
+  font-size: 30px;
+  color: var(--blue);
+  margin-right: 6px;
+}
+.solar-term-season {
+  font-size: 14px;
+  color: var(--gold-text);
+  font-weight: 600;
+}
+.solar-term-desc {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+.solar-term-side {
+  flex: none;
+  text-align: right;
+  min-width: 250px;
+}
+.solar-term-side p {
+  margin: 0;
+}
+.solar-term-countdown {
+  font-size: 15px;
+  color: var(--ink);
+}
+.solar-term-countdown b {
+  color: var(--blue);
+  font-size: 19px;
+  font-family: var(--font-serif);
+}
+.solar-term-next-date {
+  color: var(--muted);
+  font-size: 13px;
+}
+.solar-term-progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin: 8px 0 6px;
+}
+.solar-term-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue-soft), var(--blue));
+}
+.solar-term-range {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .solar-term-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .solar-term-side {
+    text-align: left;
+    min-width: 0;
+    width: 100%;
   }
 }
 } /* end @layer components */
@@ -2384,6 +2884,8 @@ html[data-theme="dark"] .fish-mood-note {
   .subscribe,
   .comments,
   nav.prevnext,
+  .prevnext-hint,
+  .share-btn,
   .filter-bar {
     display: none !important;
   }
