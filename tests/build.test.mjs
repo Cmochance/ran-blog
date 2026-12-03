@@ -42,6 +42,7 @@ test('dist contains all expected static routes and assets', () => {
     'archive/index.html',
     'subscribe/index.html',
     'rss.xml',
+    'search-index.json',
     'CNAME',
     'global.css',
   ];
@@ -62,6 +63,8 @@ test('homepage retains core branding, navigation, widgets, and diary links', () 
 
   for (const token of [
     '小然的日记',
+    'ran-backdrop',
+    'astro-island',
     'id="theme-toggle"',
     'id="subscribe"',
     'jkcnrgqdiwiggiznbwfu.supabase.co/rest/v1/rpc',
@@ -100,9 +103,13 @@ test('diary post page retains audio, comments, subscribe, and prev/next nav', ()
     'audio-player',
     'toc-card',
     'prose',
+    '播音进度',
+    '切换深色模式',
   ]) {
     assert.ok(html.includes(token), `dist/diary/2026-11-20/index.html missing: ${token}`);
   }
+  assert.ok(!html.includes('<astro-slot>'), 'BackLinkGlass must render real React <a>, not <astro-slot>');
+  assert.ok(!html.includes('text-neutral-500 tabular-nums">0<'), 'RangeSlider must hide numeric showValue label');
 });
 
 test('about, archive, and rss output contain expected content', () => {
@@ -180,8 +187,10 @@ test('all root-relative href and src links in built HTML resolve inside dist/', 
 
 test('built global.css has balanced braces and dual-theme selectors', () => {
   const css = readDist('global.css');
+  assert.ok(css.includes('@layer properties, theme, base, ran-base, components, utilities;'), 'global.css must declare full Tailwind v4 cascade layer order');
   assert.ok(css.includes(':root'), 'global.css must define :root variables');
   assert.ok(css.includes('html[data-theme="dark"]'), 'global.css must define dark theme rules');
+  assert.ok(css.includes('list-style: disc;'), 'global.css must restore .prose ul bullets over Tailwind Preflight');
   assert.ok(css.includes('@media print'), 'global.css must define print styles');
 
   const stripped = css
@@ -196,4 +205,33 @@ test('built global.css has balanced braces and dual-theme selectors', () => {
     assert.ok(depth >= 0, 'global.css has unexpected closing brace "}"');
   }
   assert.equal(depth, 0, 'global.css has unbalanced braces');
+});
+
+test('built search-index.json contains valid multi-layer entries with resolvable hrefs', () => {
+  const raw = readDist('search-index.json');
+  const idx = JSON.parse(raw);
+
+  assert.ok(Array.isArray(idx.diaries) && idx.diaries.length === getDiaryDates().length, 'diaries layer must match diary count');
+  assert.ok(Array.isArray(idx.videos) && idx.videos.length >= 50, `videos layer must include multi-BV entries, got ${idx.videos?.length}`);
+  assert.ok(Array.isArray(idx.audio) && idx.audio.length >= 1, 'audio layer must contain audio diaries');
+  assert.ok(Array.isArray(idx.bounty) && idx.bounty.length >= 1, 'bounty layer must contain bounty diaries');
+  assert.ok(
+    idx.diaries.some((d) => Array.isArray(d.keywords) && d.keywords.some((k) => k.includes('Qwen4'))),
+    'diaries keywords must index summaryExcerpt text for GlassSearch'
+  );
+  assert.ok(
+    idx.videos.some((v) => v.value === 'video:BV154s16UE4w'),
+    'videos layer must include multi-BV entries from skipped lines'
+  );
+
+  for (const layer of [idx.diaries, idx.videos, idx.audio, idx.bounty]) {
+    for (const item of layer) {
+      assert.ok(item.value && item.label && item.href, `Incomplete search entry: ${JSON.stringify(item)}`);
+      const rel = item.href.replace(/^\/+/, '').replace(/\/+$/, '');
+      assert.ok(
+        fs.existsSync(path.join(DIST_DIR, rel, 'index.html')),
+        `Unresolvable search href "${item.href}"`
+      );
+    }
+  }
 });

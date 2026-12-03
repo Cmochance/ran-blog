@@ -4,6 +4,10 @@ import AudioPlayer from '../components/AudioPlayer.astro';
 import Meters from '../components/Meters.astro';
 import MoodChart from '../components/MoodChart.astro';
 import Subscribe from '../components/Subscribe.astro';
+import HeroActions from '../components/ran/HeroActions';
+import GlassSearchInline from '../components/ran/GlassGlobalSearch';
+import DiaryFilterBar from '../components/ran/DiaryFilterBar';
+import { LatestGlassBadge, MoodSpotlightCard } from '../components/ran/MoodSpotlightCard';
 import { extractDiaryStats } from '../utils/diary.mjs';
 import { getCollection } from 'astro:content';
 
@@ -22,6 +26,7 @@ const pastEntries = enriched.slice(1);
 const total = posts.length;
 const firstDate = posts.length ? posts[posts.length - 1].data.date : '';
 const allPostUrls = posts.map((p) => `/diary/${p.data.date}/`);
+const latestUrl = latest ? `/diary/${latest.data.date}/` : undefined;
 
 function chip(date: string) {
   const parts = date.split('-');
@@ -29,6 +34,8 @@ function chip(date: string) {
 }
 ---
 <Base title="首页">
+<GlassSearchInline client:load />
+
 <section class="card hero">
   <div class="hero-text">
     <div class="fish-status" aria-live="polite">
@@ -42,9 +49,7 @@ function chip(date: string) {
       <div class="stat"><b>{firstDate}</b><span>第一篇</span></div>
       <div class="stat"><b>{latest?.data.date}</b><span>最新一篇</span></div>
     </div>
-    <div class="hero-actions">
-      <button id="random-post-btn" class="random-btn" type="button" data-posts={JSON.stringify(allPostUrls)}>🎲 随机捞一篇</button>
-    </div>
+    <HeroActions client:load postUrls={allPostUrls} latestUrl={latestUrl} />
   </div>
   <img class="hero-avatar" src="/xiaoran.png" alt="小然" />
 </section>
@@ -52,7 +57,7 @@ function chip(date: string) {
 {latest && latestStats && (
   <section class="card featured">
     <div class="featured-top">
-      <span class="tag">最新一篇</span>
+      <LatestGlassBadge client:visible />
       <div class="featured-badges">
         <span class="meta-chip meta-chip--date">{latest.data.date}{latestStats.weekday ? ` · ${latestStats.weekday}` : ''}</span>
         {latest.data.audio && <span class="meta-chip">🎧 有播音</span>}
@@ -65,7 +70,7 @@ function chip(date: string) {
     <Meters mood={latest.data.mood} hunger={latest.data.hunger} energy={latest.data.energy} />
     <p class="excerpt">{latestStats.summaryExcerpt}</p>
     {latestStats.moodQuote && latestStats.moodQuote !== latestStats.summaryExcerpt && (
-      <p class="featured-mood"><span class="signature-hand">鱼的心情：</span>{latestStats.moodQuote}</p>
+      <MoodSpotlightCard client:visible quote={latestStats.moodQuote} />
     )}
     <p class="readmore-line"><a class="readmore" href={`/diary/${latest.data.date}/`}>阅读全文 →</a></p>
   </section>
@@ -80,14 +85,7 @@ function chip(date: string) {
   <span id="filter-count" class="filter-count">共 {pastEntries.length} 篇</span>
 </div>
 
-<div class="filter-bar" role="group" aria-label="按关键词筛选往期日记">
-  <button class="filter-chip is-active" type="button" data-filter="all">全部</button>
-  <button class="filter-chip" type="button" data-filter="audio">🎧 有播音</button>
-  <button class="filter-chip" type="button" data-filter="单机游戏">单机游戏</button>
-  <button class="filter-chip" type="button" data-filter="AI">AI</button>
-  <button class="filter-chip" type="button" data-filter="大肥鱼">大肥鱼</button>
-  <button class="filter-chip" type="button" data-filter="赏金">🏆 赏金</button>
-</div>
+<DiaryFilterBar client:visible />
 
 <div id="past-posts">
   {pastEntries.map(({ post, stats }) => {
@@ -160,54 +158,11 @@ function chip(date: string) {
       : '巡游时段 · 末轮巡游收尾中';
   }
 
-  function setupRandomPost() {
-    var btn = document.getElementById('random-post-btn');
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      try {
-        var list = JSON.parse(btn.getAttribute('data-posts') || '[]');
-        if (!list.length) return;
-        var pick = list[Math.floor(Math.random() * list.length)];
-        if (pick) window.location.href = pick;
-      } catch (e) {}
-    });
-  }
-
-  function setupFilters() {
-    var bar = document.querySelector('.filter-bar');
-    var container = document.getElementById('past-posts');
-    var countEl = document.getElementById('filter-count');
-    var emptyEl = document.getElementById('filter-empty');
-    if (!bar || !container) return;
-
-    var cards = Array.prototype.slice.call(container.querySelectorAll('.post-row'));
-    bar.addEventListener('click', function (e) {
-      var target = e.target;
-      if (!target || !target.classList || !target.classList.contains('filter-chip')) return;
-      var filter = target.getAttribute('data-filter') || 'all';
-      bar.querySelectorAll('.filter-chip').forEach(function (chip) {
-        chip.classList.toggle('is-active', chip === target);
-      });
-
-      var shown = 0;
-      cards.forEach(function (card) {
-        var topics = (card.getAttribute('data-topics') || '').split(',').filter(Boolean);
-        var hasAudio = card.getAttribute('data-has-audio') === '1';
-        var match =
-          filter === 'all' ||
-          (filter === 'audio' ? hasAudio : topics.indexOf(filter) !== -1);
-        card.hidden = !match;
-        if (match) shown += 1;
-      });
-
-      if (countEl) countEl.textContent = '共 ' + shown + ' 篇';
-      if (emptyEl) emptyEl.hidden = shown > 0;
-    });
-  }
-
   updateLiveStatus();
-  setupRandomPost();
-  setupFilters();
+  if (!(window as any).__ranHomeLiveBound) {
+    (window as any).__ranHomeLiveBound = true;
+    document.addEventListener('astro:page-load', updateLiveStatus);
+  }
 })();
 </script>
 </Base>

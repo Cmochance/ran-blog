@@ -4,6 +4,9 @@ import AudioPlayer from '../components/AudioPlayer.astro';
 import Comments from '../components/Comments.astro';
 import Meters from '../components/Meters.astro';
 import Subscribe from '../components/Subscribe.astro';
+import RanDiaryToc from '../components/ran/RanDiaryToc';
+import BackToTopGlass from '../components/ran/BackToTopGlass';
+import BackLinkGlass from '../components/ran/BackLinkGlass';
 import { classifyHeading, extractDiaryStats } from '../utils/diary.mjs';
 import type { CollectionEntry } from 'astro:content';
 
@@ -25,11 +28,13 @@ const { date, title, mood, hunger, energy, audio } = post.data;
 const stats = extractDiaryStats(post.body || '', post.data);
 const tocHeadings = headings
   .filter((h) => h.depth === 2)
-  .map((h) => ({ ...h, kind: classifyHeading(h.text) }));
+  .map((h) => ({ slug: h.slug, text: h.text, kind: classifyHeading(h.text) }));
 ---
 <Base title={title}>
 <div id="reading-progress" class="reading-progress" role="progressbar" aria-label="阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-<p class="backlink"><a href="/">← 回到全部日记</a></p>
+<p class="backlink mb-4">
+  <BackLinkGlass client:load />
+</p>
 
 <article class="card diary-article">
   <div class="post-meta-bar">
@@ -43,19 +48,7 @@ const tocHeadings = headings
   {audio ? <AudioPlayer src={audio} title="小然播音" /> : null}
   <Meters mood={mood} hunger={hunger} energy={energy} />
 
-  {tocHeadings.length >= 3 && (
-    <details class="toc-card" open>
-      <summary class="toc-summary">
-        <span>今日行程一览</span>
-        <span class="toc-count">{tocHeadings.length} 个小节</span>
-      </summary>
-      <nav class="toc-list" aria-label="日记小节目录">
-        {tocHeadings.map((h) => (
-          <a class="toc-chip" data-kind={h.kind} href={`#${h.slug}`}>{h.text}</a>
-        ))}
-      </nav>
-    </details>
-  )}
+  {tocHeadings.length >= 3 && <RanDiaryToc client:visible headings={tocHeadings} />}
 
   <div class="prose">
     <slot />
@@ -83,11 +76,11 @@ const tocHeadings = headings
 
 <Comments page={date} />
 
-<button id="back-to-top" class="back-to-top" type="button" aria-label="回到顶部" hidden>↑ 顶部</button>
+<BackToTopGlass client:idle />
 
 <script>
 (function () {
-  function classify(text) {
+  function classify(text: string | null) {
     var s = (text || '').trim();
     if (/make\.fun|赏金|封面赛/i.test(s)) return 'bounty';
     if (/当日小结|小结/.test(s)) return 'summary';
@@ -155,49 +148,39 @@ const tocHeadings = headings
     });
   }
 
-  function setupScrollWidgets() {
+  function updateReadingProgress() {
     var bar = document.getElementById('reading-progress');
-    var topBtn = document.getElementById('back-to-top');
-    var ticking = false;
-
-    function update() {
-      ticking = false;
-      var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-      var docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-      if (bar) {
-        bar.style.width = pct.toFixed(1) + '%';
-        bar.setAttribute('aria-valuenow', String(Math.round(pct)));
-      }
-      if (topBtn) {
-        topBtn.hidden = scrollTop <= 400;
-      }
-    }
-
-    function onScroll() {
-      if (!ticking) {
-        ticking = true;
-        window.requestAnimationFrame(update);
-      }
-    }
-
-    window.addEventListener('scroll', onScroll, { passive: true });
-    if (topBtn) {
-      topBtn.addEventListener('click', function () {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      });
-    }
-    update();
+    if (!bar) return;
+    var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    var docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    var pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+    bar.style.width = pct.toFixed(1) + '%';
+    bar.setAttribute('aria-valuenow', String(Math.round(pct)));
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      enhanceProse();
-      setupScrollWidgets();
-    });
-  } else {
+  function initDiaryPage() {
     enhanceProse();
-    setupScrollWidgets();
+    updateReadingProgress();
+  }
+
+  initDiaryPage();
+  if (!(window as any).__ranDiaryScrollBound) {
+    (window as any).__ranDiaryScrollBound = true;
+    var ticking = false;
+    window.addEventListener(
+      'scroll',
+      function () {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(function () {
+            ticking = false;
+            updateReadingProgress();
+          });
+        }
+      },
+      { passive: true }
+    );
+    document.addEventListener('astro:page-load', initDiaryPage);
   }
 })();
 </script>

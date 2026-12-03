@@ -184,3 +184,92 @@ export function extractDiaryStats(body, data = {}) {
     summaryExcerpt: smartExcerpt(cleanBody),
   };
 }
+
+/**
+ * Extract unique Bilibili video mentions with titles and BV IDs from a diary body.
+ * Handles multiple BV links per line and both pre-BV ("《Title》（[BV...])")
+ * and post-BV ("[BV...]《Title》") diary formats.
+ * @param {string} body
+ * @param {string} date
+ * @returns {Array<{ bv: string, title: string, url: string, date: string, excerpt: string }>}
+ */
+export function extractDiaryVideos(body, date = '') {
+  const cleanBody = stripFrontmatter(body);
+  const lines = cleanBody.split('\n');
+  const seen = new Set();
+  const videos = [];
+  const bvRe = /\[(BV[0-9A-Za-z]{6,})\]\((https?:\/\/(?:www\.)?bilibili\.com\/video\/BV[0-9A-Za-z]+[^)]*)\)/gi;
+
+  function extractPostTitle(afterRaw) {
+    const trimmed = String(afterRaw || '').trim();
+    if (trimmed.startsWith('《')) {
+      let depth = 0;
+      for (let i = 0; i < trimmed.length; i += 1) {
+        if (trimmed[i] === '《') depth += 1;
+        else if (trimmed[i] === '》') {
+          depth -= 1;
+          if (depth === 0) return trimmed.slice(0, i + 1);
+        }
+      }
+    }
+    const bracket = trimmed.match(/^(【[^】]+】(?:[^、；;。——\n]{0,40})?)/);
+    if (bracket) return bracket[1].trim();
+    return '';
+  }
+
+  for (const rawLine of lines) {
+    const matches = Array.from(rawLine.matchAll(bvRe));
+    if (!matches.length) continue;
+
+    for (let idx = 0; idx < matches.length; idx += 1) {
+      const m = matches[idx];
+      const bv = m[1];
+      const url = m[2];
+      if (seen.has(bv)) continue;
+      seen.add(bv);
+
+      const start = m.index ?? 0;
+      const end = start + m[0].length;
+      const prevEnd = idx > 0 ? (matches[idx - 1].index ?? 0) + matches[idx - 1][0].length : 0;
+      const nextStart = idx + 1 < matches.length ? (matches[idx + 1].index ?? rawLine.length) : rawLine.length;
+
+      let localBefore = rawLine.slice(prevEnd, start);
+      if (idx > 0) {
+        // Trim any trailing description belonging to the previous BV up to the last list separator
+        const sepIdx = Math.max(
+          localBefore.lastIndexOf('、'),
+          localBefore.lastIndexOf('；'),
+          localBefore.lastIndexOf(';'),
+          localBefore.lastIndexOf('。')
+        );
+        if (sepIdx !== -1) localBefore = localBefore.slice(sepIdx + 1);
+      }
+
+      const cleanedBefore = stripMarkdown(localBefore)
+        .replace(/^(?:跳过[^：:]*|候选[^：:]*|投币\/收藏[^：:]*|看了[^：:]*)[：:]\s*/, '')
+        .replace(/^[、，,；;。\s]+/, '')
+        .replace(/[（(]\s*$/, '')
+        .trim();
+
+      const localAfter = rawLine.slice(end, nextStart);
+      const postTitle = !cleanedBefore || cleanedBefore.length < 3 ? extractPostTitle(localAfter) : '';
+      const rawTitle = postTitle || (cleanedBefore.length >= 3 ? cleanedBefore : bv);
+      const title = rawTitle.length > 56 ? `${rawTitle.slice(0, 56)}…` : rawTitle;
+
+      const afterWithoutTitle = postTitle ? localAfter.trim().slice(postTitle.length) : localAfter;
+      const excerpt = stripMarkdown(afterWithoutTitle)
+        .replace(/^[，,）)、；;。\s——-]+/, '')
+        .trim();
+
+      videos.push({
+        bv,
+        title,
+        url,
+        date,
+        excerpt: excerpt.length > 72 ? `${excerpt.slice(0, 72)}…` : excerpt,
+      });
+    }
+  }
+
+  return videos;
+}

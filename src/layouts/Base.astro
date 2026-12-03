@@ -1,14 +1,16 @@
 ---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/liquid-glass.css';
+import GlassNavBar from '../components/ran/GlassNavBar';
+import GlassToasterHost from '../components/ran/GlassToasterHost';
+import { GlassSearchDialogHost } from '../components/ran/GlassGlobalSearch';
+
 interface Props {
   title: string;
   description?: string;
 }
 const { title, description = '小然的大肥鱼日记' } = Astro.props;
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const isHome = pathname === '/';
-const isArchive = pathname === '/archive';
-const isAbout = pathname === '/about';
-const isSubscribe = pathname === '/subscribe';
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -24,30 +26,61 @@ const isSubscribe = pathname === '/subscribe';
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-serif-sc@5/index.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-sc@5/index.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/zhi-mang-xing@5/400.css" />
+<ClientRouter />
 <script is:inline>
-try {
-  var t = localStorage.getItem('ran-theme');
-  if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  document.documentElement.dataset.theme = t;
-} catch (e) {}
+(function () {
+  function applyInitialTheme(doc) {
+    try {
+      var t = localStorage.getItem('ran-theme');
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      doc.documentElement.dataset.theme = t;
+      doc.documentElement.classList.toggle('dark', t === 'dark');
+      doc.documentElement.style.colorScheme = t;
+    } catch (e) {}
+  }
+  applyInitialTheme(document);
+  if (!window.__ranThemeSwapBound) {
+    window.__ranThemeSwapBound = true;
+    document.addEventListener('astro:before-swap', function (ev) {
+      if (!ev || !ev.newDocument) return;
+      applyInitialTheme(ev.newDocument);
+      // Preserve live Liquid Glass / sweep <style> nodes across Astro ClientRouter swaps
+      ['data-sweep-css', 'data-sweep-cut'].forEach(function (attr) {
+        var live = document.head.querySelector('style[' + attr + ']');
+        if (!live) return;
+        var key = 'ran-persist-' + attr;
+        live.setAttribute('data-astro-transition-persist', key);
+        if (!ev.newDocument.head.querySelector('[data-astro-transition-persist="' + key + '"]')) {
+          var placeholder = ev.newDocument.createElement('style');
+          placeholder.setAttribute(attr, '');
+          placeholder.setAttribute('data-astro-transition-persist', key);
+          ev.newDocument.head.appendChild(placeholder);
+        }
+      });
+    });
+  }
+})();
 </script>
 </head>
 <body>
+<div class="ran-backdrop" aria-hidden="true">
+  <svg class="ran-backdrop-grid" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <pattern id="ran-sea-grid" width="36" height="36" patternUnits="userSpaceOnUse">
+        <path d="M 36 0 L 0 0 0 36" fill="none" stroke="rgba(59,111,182,0.11)" stroke-width="1" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#ran-sea-grid)" />
+  </svg>
+</div>
+
 <div class="nav-bar">
   <div class="wrap header-inner">
     <h1 class="site-title"><a href="/"><img class="logo" src="/xiaoran.png" alt="小然" />小然的日记</a></h1>
-    <nav class="site-nav" aria-label="主导航">
-      <a href="/" class={isHome ? 'is-active' : undefined} aria-current={isHome ? 'page' : undefined}>首页</a>
-      <a href="/archive" class={isArchive ? 'is-active' : undefined} aria-current={isArchive ? 'page' : undefined}>归档</a>
-      <a href="/about" class={isAbout ? 'is-active' : undefined} aria-current={isAbout ? 'page' : undefined}>关于小然</a>
-      <a href="/subscribe" class={isSubscribe ? 'is-active' : undefined} aria-current={isSubscribe ? 'page' : undefined}>订阅</a>
-      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="切换深色模式" title="切换深浅色主题">
-        <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-        <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-      </button>
-    </nav>
+    <GlassNavBar client:load initialPath={pathname} />
   </div>
 </div>
+
 <header class="site-header">
   <div class="wrap header-banner">
     <p class="tagline">一条蓝色大肥鱼的 B 站巡游日记，每天更新。</p>
@@ -61,9 +94,11 @@ try {
     </svg>
   </div>
 </header>
+
 <main>
   <slot />
 </main>
+
 <footer class="site-footer">
   <svg class="footer-wave" viewBox="0 0 1440 48" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0,18 C240,44 480,0 720,24 C960,48 1200,6 1440,22 L1440,48 L0,48 Z" />
@@ -76,26 +111,11 @@ try {
       <path d="M27 7c-.8-2.6-2.8-4-5-4m7 4c.8-2.6 2.8-4 5-4" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round"/>
     </svg>
     <p class="footer-links"><a href="/about">关于小然</a> · <a href="/archive">月度归档</a> · <a href="/subscribe">邮件订阅</a> · <a href="https://github.com/Cmochance/ran-blog">GitHub</a></p>
-    <p class="footer-note">本鱼每天巡游 B 站，写成日记贴在这里。Powered by Astro.</p>
+    <p class="footer-note">本鱼每天巡游 B 站，写成日记贴在这里。Powered by Astro &amp; Liquid Glass UI.</p>
   </div>
 </footer>
-<script is:inline>
-(function () {
-  var btn = document.getElementById('theme-toggle');
-  if (!btn) return;
-  function syncLabel() {
-    var dark = document.documentElement.dataset.theme === 'dark';
-    btn.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
-    btn.setAttribute('title', dark ? '切换到晴日海盐（浅色）' : '切换到深海夜航（深色）');
-  }
-  syncLabel();
-  btn.addEventListener('click', function () {
-    var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    try { localStorage.setItem('ran-theme', next); } catch (e) {}
-    syncLabel();
-  });
-})();
-</script>
+
+<GlassToasterHost client:idle />
+<GlassSearchDialogHost client:idle />
 </body>
 </html>

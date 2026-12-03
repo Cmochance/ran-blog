@@ -152,37 +152,45 @@ const shortDate = (d: string) => d.slice(5);
 
 <script>
 (function () {
-  document.querySelectorAll('.mood-chart-wrap').forEach(function (wrap) {
-    if (wrap.getAttribute('data-bound') === '1') return;
-    wrap.setAttribute('data-bound', '1');
-    var tip = wrap.querySelector('.mood-tooltip');
-    if (!tip) return;
+  function initMoodCharts() {
+    document.querySelectorAll('.mood-chart-wrap').forEach(function (wrap) {
+      if (wrap.getAttribute('data-bound') === '1') return;
+      wrap.setAttribute('data-bound', '1');
+      var tip = wrap.querySelector('.mood-tooltip') as HTMLElement | null;
+      if (!tip) return;
 
-    function show(link) {
-      var date = link.getAttribute('data-date') || '';
-      var mood = link.getAttribute('data-mood');
-      var energy = link.getAttribute('data-energy');
-      var px = Number(link.getAttribute('data-px') || '50');
-      var py = Number(link.getAttribute('data-py') || '50');
-      var parts = [date];
-      if (mood !== '' && mood !== null) parts.push('心情 ' + mood);
-      if (energy !== '' && energy !== null) parts.push('能量 ' + energy);
-      tip.textContent = parts.join(' · ') + '（点击阅读）';
-      tip.style.left = Math.min(84, Math.max(16, px)) + '%';
-      tip.style.top = Math.max(8, py - 14) + '%';
-      tip.hidden = false;
-    }
+      function show(link: Element) {
+        var date = link.getAttribute('data-date') || '';
+        var mood = link.getAttribute('data-mood');
+        var energy = link.getAttribute('data-energy');
+        var px = Number(link.getAttribute('data-px') || '50');
+        var py = Number(link.getAttribute('data-py') || '50');
+        var parts = [date];
+        if (mood !== '' && mood !== null) parts.push('心情 ' + mood);
+        if (energy !== '' && energy !== null) parts.push('能量 ' + energy);
+        tip!.textContent = parts.join(' · ') + '（点击阅读）';
+        tip!.style.left = Math.min(84, Math.max(16, px)) + '%';
+        tip!.style.top = Math.max(8, py - 14) + '%';
+        tip!.hidden = false;
+      }
 
-    function hide() {
-      tip.hidden = true;
-    }
+      function hide() {
+        tip!.hidden = true;
+      }
 
-    wrap.querySelectorAll('.chart-point-link').forEach(function (link) {
-      link.addEventListener('mouseenter', function () { show(link); });
-      link.addEventListener('focus', function () { show(link); });
-      link.addEventListener('mouseleave', hide);
-      link.addEventListener('blur', hide);
+      wrap.querySelectorAll('.chart-point-link').forEach(function (link) {
+        link.addEventListener('mouseenter', function () { show(link); });
+        link.addEventListener('focus', function () { show(link); });
+        link.addEventListener('mouseleave', hide);
+        link.addEventListener('blur', hide);
+      });
     });
-  });
+  }
+
+  initMoodCharts();
+  if (!(window as any).__ranMoodChartBound) {
+    (window as any).__ranMoodChartBound = true;
+    document.addEventListener('astro:page-load', initMoodCharts);
+  }
 })();
 </script>

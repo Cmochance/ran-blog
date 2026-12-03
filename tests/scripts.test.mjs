@@ -34,7 +34,7 @@ test('JS and MJS source files pass node --check syntax validation', () => {
 });
 
 test('src/ and public/ contain no leaked private keys or secret tokens', () => {
-  const textExts = /\.(astro|js|mjs|ts|css|html|md|txt|json)$/;
+  const textExts = /\.(astro|js|mjs|ts|tsx|jsx|css|html|md|txt|json)$/;
   const files = [
     ...walkFiles(path.join(ROOT, 'src'), (f) => textExts.test(f)),
     ...walkFiles(path.join(ROOT, 'public'), (f) => textExts.test(f)),
