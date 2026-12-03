@@ -2711,6 +2711,7 @@ html[data-theme="dark"] .fish-mood-note {
   .comments,
   nav.prevnext,
   .filter-bar,
+  .search-box,
   .random-btn {
     display: none !important;
   }
@@ -2832,5 +2833,160 @@ html[data-theme="dark"] .fish-mood-note {
     text-align: left;
     min-width: 0;
     width: 100%;
+  }
+}
+
+/* 全站搜索框：导航（小）与首页（大）共用，搜标题 + 摘要 + 日期 */
+.search-box {
+  position: relative;
+}
+
+.search-box-icon {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0.75;
+  z-index: 2;
+}
+
+.search-box-input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px 0 34px;
+  font: inherit;
+  font-size: 14px;
+  border-radius: 999px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.search-box--nav {
+  width: 168px;
+}
+
+.search-box--nav .search-box-input {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(230, 207, 163, 0.35);
+  color: #fff;
+}
+
+.search-box--nav .search-box-input::placeholder {
+  color: rgba(235, 243, 255, 0.6);
+}
+
+.search-box--nav .search-box-input:focus {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--gold-soft);
+  box-shadow: 0 0 0 3px rgba(230, 207, 163, 0.25);
+}
+
+.search-box--page {
+  max-width: 560px;
+  margin: 4px 0 18px;
+}
+
+.search-box--page .search-box-input {
+  height: 44px;
+  font-size: 15px;
+  background: var(--surface);
+  border: 1.5px solid var(--line-strong);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.search-box--page .search-box-input::placeholder {
+  color: var(--muted);
+}
+
+.search-box--page .search-box-input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(59, 111, 182, 0.18), var(--shadow-md);
+}
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: 340px;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  text-align: left;
+}
+
+.search-box--nav .search-results {
+  left: auto;
+  width: 320px;
+}
+
+.search-result {
+  display: block;
+  padding: 10px 14px;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.search-result:last-child {
+  border-bottom: none;
+}
+
+.search-result:hover,
+.search-result.is-active {
+  background: var(--blue-tint);
+}
+
+.search-result-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.search-result-date {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.search-result-excerpt {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.search-results-status {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .search-box--nav {
+    width: 100%;
+    order: 10;
+  }
+  .search-box--nav .search-results {
+    left: 0;
+    right: 0;
+    width: auto;
+  }
+  .search-box--page {
+    max-width: none;
   }
 }
