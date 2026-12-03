@@ -4,6 +4,7 @@ import AudioPlayer from '../components/AudioPlayer.astro';
 import Meters from '../components/Meters.astro';
 import MoodChart from '../components/MoodChart.astro';
 import SolarTerm from '../components/SolarTerm.astro';
+import SearchBox from '../components/SearchBox.astro';
 import Subscribe from '../components/Subscribe.astro';
 import { extractDiaryStats } from '../utils/diary.mjs';
 import { getCollection } from 'astro:content';
@@ -93,6 +94,8 @@ function chip(date: string) {
 <MoodChart posts={posts.map((p) => ({ date: p.data.date, mood: p.data.mood, energy: p.data.energy }))} />
 
 <Subscribe />
+
+<SearchBox variant="page" idSuffix="home" />
 
 <div class="section-header-row">
   <h2 class="section-title">全部日记</h2>
