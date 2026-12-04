@@ -72,6 +72,7 @@ test('homepage retains core branding, navigation, widgets, and diary links', () 
     'mood-tooltip',
     'nav-bar',
     'wave-back',
+    'season-fish',
     'footer-whale',
     'filter-bar',
     'id="random-post-btn"',
