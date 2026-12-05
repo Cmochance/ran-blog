@@ -15,6 +15,21 @@ const FILTER_OPTIONS: readonly GlassTabOption<FilterValue>[] = [
 
 export function DiaryFilterBar() {
   const [filter, setFilter] = useState<FilterValue>('all');
+  const [keyword, setKeyword] = useState('');
+
+  // 关键词云（KeywordCloud.astro）发来的筛选：事件 + #past-posts 的
+  // data-keyword-filter 属性双通道，云先点、栏后水合也不会丢。
+  useEffect(() => {
+    const container = document.getElementById('past-posts');
+    const initial = container?.getAttribute('data-keyword-filter') || '';
+    if (initial) setKeyword(initial);
+    const onKeyword = (e: Event) => {
+      const kw = (e as CustomEvent<{ keyword: string }>).detail?.keyword || '';
+      setKeyword(kw);
+    };
+    window.addEventListener('ran:keyword-filter', onKeyword);
+    return () => window.removeEventListener('ran:keyword-filter', onKeyword);
+  }, []);
 
   useEffect(() => {
     const container = document.getElementById('past-posts');
@@ -27,17 +42,20 @@ export function DiaryFilterBar() {
 
     for (const card of cards) {
       const topics = (card.getAttribute('data-topics') || '').split(',').filter(Boolean);
+      const keywords = (card.getAttribute('data-keywords') || '').split(',').filter(Boolean);
       const hasAudio = card.getAttribute('data-has-audio') === '1';
-      const match =
+      const topicMatch =
         filter === 'all' ||
         (filter === 'audio' ? hasAudio : topics.includes(filter));
+      const keywordMatch = keyword === '' || keywords.includes(keyword);
+      const match = topicMatch && keywordMatch;
       card.hidden = !match;
       if (match) shown += 1;
     }
 
     if (countEl) countEl.textContent = `共 ${shown} 篇`;
     if (emptyEl) emptyEl.hidden = shown > 0;
-  }, [filter]);
+  }, [filter, keyword]);
 
   return (
     <div className="filter-bar mb-4 overflow-x-auto py-1" role="region" aria-label="按关键词筛选往期日记">

@@ -186,6 +186,101 @@ export function extractDiaryStats(body, data = {}) {
 }
 
 /**
+ * Keyword cloud: diary patrol rounds declare their keywords either in the
+ * round heading ("## 10:30 巡游（A+C 组：独立游戏评测、DeepSeek Harness）",
+ * 2026-11-19–11-25) or in a "关键词：" line (before 11-19 and from 11-26).
+ * Both forms are mutually exclusive per post, so counting both never
+ * double-counts a round. Group annotations ("（A+C 组，D 组词在前）"),
+ * time-only headings ("巡游（09:30）") and prose fragments are dropped;
+ * trailing "实测/评测/教程" suffixes are stripped so variants collapse
+ * ("AI编程实测" -> "AI编程", "DeepSeek Harness 教程" -> "DeepSeek Harness").
+ */
+
+const KEYWORD_DENY = new Set(['Harness', '教程', '实测', '评测', 'D', 'B', 'C']);
+const KEYWORD_BAD = /\d|组|今日|补|先占|没读|覆盖|白天|今天|轮|名额/;
+
+function normalizeKeyword(raw) {
+  let k = String(raw || '').trim();
+  for (let i = 0; i < 2; i += 1) k = k.replace(/\s*(实测|评测|教程)$/, '');
+  k = k.replace(/(?<=[A-Za-z])\s+(?=[\u4e00-\u9fff])/g, '');
+  k = k.replace(/(?<=[\u4e00-\u9fff])\s+(?=[A-Za-z])/g, '');
+  k = k.replace(/(?<=[\u4e00-\u9fff])\s+(?=[\u4e00-\u9fff])/g, '');
+  return k.replace(/\s+/g, ' ').trim();
+}
+
+function cleanKeywordParts(parts) {
+  const out = [];
+  for (const part of parts) {
+    const p = String(part || '').trim().replace(/[）)]+$/, '').trim();
+    if (!p || p.length < 2 || KEYWORD_DENY.has(p) || KEYWORD_BAD.test(p)) continue;
+    const n = normalizeKeyword(p);
+    if (n && n.length >= 2 && !KEYWORD_DENY.has(n)) out.push(n);
+  }
+  return out;
+}
+
+/**
+ * Extract one keyword list per patrol round from a diary body.
+ * @param {string} body
+ * @returns {string[][]} keyword lists, one array per round
+ */
+export function extractRoundKeywords(body) {
+  const text = stripFrontmatter(body);
+  const rounds = [];
+
+  const headingRe = /巡游[（(][^）)]*?组[：:]\s*([^）)]+)[）)]/g;
+  for (const m of text.matchAll(headingRe)) {
+    const parts = [];
+    for (const seg of m[1].split(/[；;]/)) {
+      const cut = Math.max(seg.lastIndexOf('：'), seg.lastIndexOf(':'));
+      const clean = cut === -1 ? seg : seg.slice(cut + 1);
+      parts.push(...clean.split(/[、，,]+/));
+    }
+    const kws = cleanKeywordParts(parts);
+    if (kws.length) rounds.push(kws);
+  }
+
+  const lineRe = /关键词[：:]\s*([^\n]+)/g;
+  for (const m of text.matchAll(lineRe)) {
+    let line = m[1];
+    const cut = Math.min(
+      ...['（', '）'].map((ch) => (line.indexOf(ch) === -1 ? line.length : line.indexOf(ch)))
+    );
+    line = line.slice(0, cut);
+    const kws = cleanKeywordParts(line.split(/[、，,；;]+/));
+    if (kws.length) rounds.push(kws);
+  }
+
+  return rounds;
+}
+
+/**
+ * Build the homepage keyword cloud from diary entries.
+ * Count = number of patrol rounds mentioning the keyword.
+ * @param {{ date: string, body: string }[]} entries
+ * @returns {{ cloud: { keyword: string, count: number }[], byDate: Map<string, string[]> }}
+ */
+export function buildKeywordCloud(entries) {
+  const counts = new Map();
+  const byDate = new Map();
+  for (const entry of entries || []) {
+    const rounds = extractRoundKeywords(entry.body || '');
+    const postKeywords = new Set();
+    for (const round of rounds) {
+      for (const kw of new Set(round)) {
+        counts.set(kw, (counts.get(kw) || 0) + 1);
+        postKeywords.add(kw);
+      }
+    }
+    byDate.set(entry.date, [...postKeywords].sort());
+  }
+  const cloud = [...counts.entries()]
+    .map(([keyword, count]) => ({ keyword, count }))
+    .sort((a, b) => b.count - a.count || a.keyword.localeCompare(b.keyword, 'zh-Hans-CN'));
+  return { cloud, byDate };
+}
+
+/**
  * Extract unique Bilibili video mentions with titles and BV IDs from a diary body.
  * Handles multiple BV links per line and both pre-BV ("《Title》（[BV...])")
  * and post-BV ("[BV...]《Title》") diary formats.

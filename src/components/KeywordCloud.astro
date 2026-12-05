@@ -1,0 +1,93 @@
+---
+/**
+ * 首页关键词云：按巡游轮次里关键词出现次数排大小，点一下筛出相关往期日记。
+ * 词频由 buildKeywordCloud() 在构建时从日记正文算出，每天同步重建自动更新。
+ * 点击只发一个 ran:keyword-filter 事件，真正的列表过滤仍由 DiaryFilterBar
+ * 统一做（与分类筛选取交集），本组件只管自己的选中态。
+ */
+const { cloud = [] } = Astro.props;
+
+function tier(count: number) {
+  if (count >= 15) return 5;
+  if (count >= 10) return 4;
+  if (count >= 6) return 3;
+  if (count >= 3) return 2;
+  return 1;
+}
+---
+
+{cloud.length > 0 && (
+  <section class="card keyword-cloud" aria-label="关键词云">
+    <div class="keyword-cloud-head">
+      <h2 class="section-title">关键词云</h2>
+      <span class="keyword-cloud-note">巡游常捞的词 · 字越大出现越多 · 点一下筛出相关日记</span>
+    </div>
+    <div class="keyword-cloud-body" role="group" aria-label="按关键词筛选往期日记">
+      {cloud.map(({ keyword, count }) => (
+        <button
+          type="button"
+          class={`keyword-chip keyword-chip--t${tier(count)}`}
+          data-keyword={keyword}
+          aria-pressed="false"
+          title={`${keyword} · 出现 ${count} 次`}
+        >
+          {keyword}<sup>{count}</sup>
+        </button>
+      ))}
+    </div>
+    <p class="keyword-cloud-active" hidden>
+      正在按「<b id="keyword-cloud-active-name"></b>」筛选往期日记 ·
+      <button type="button" id="keyword-cloud-clear">✕ 清除筛选</button>
+    </p>
+  </section>
+)}
+
+<script>
+(function () {
+  function initKeywordCloud() {
+    var section = document.querySelector('.keyword-cloud');
+    if (!section) return;
+    if (section.dataset.bound === '1') return;
+    section.dataset.bound = '1';
+
+    var chips = Array.prototype.slice.call(section.querySelectorAll('.keyword-chip'));
+    var activeLine = section.querySelector('.keyword-cloud-active');
+    var activeName = section.querySelector('#keyword-cloud-active-name');
+    var clearBtn = section.querySelector('#keyword-cloud-clear');
+    var container = document.getElementById('past-posts');
+
+    function setActive(keyword) {
+      chips.forEach(function (chip) {
+        var on = chip.getAttribute('data-keyword') === keyword;
+        chip.classList.toggle('is-active', on);
+        chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (activeLine) activeLine.hidden = !keyword;
+      if (activeName) activeName.textContent = keyword || '';
+      if (container) {
+        if (keyword) container.setAttribute('data-keyword-filter', keyword);
+        else container.removeAttribute('data-keyword-filter');
+      }
+      window.dispatchEvent(
+        new CustomEvent('ran:keyword-filter', { detail: { keyword: keyword || '' } })
+      );
+    }
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var kw = chip.getAttribute('data-keyword') || '';
+        var current = container ? container.getAttribute('data-keyword-filter') || '' : '';
+        setActive(current === kw ? '' : kw);
+      });
+    });
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        setActive('');
+      });
+    }
+  }
+
+  initKeywordCloud();
+  document.addEventListener('astro:page-load', initKeywordCloud);
+})();
+</script>

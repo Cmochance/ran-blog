@@ -2625,6 +2625,119 @@ html[data-theme="dark"] .fish-mood-note {
   font-size: 14px;
 }
 
+/* 关键词云：字号按出现次数分 5 档，点一下筛出相关往期日记 */
+.keyword-cloud-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.keyword-cloud-head .section-title {
+  margin: 0;
+}
+
+.keyword-cloud-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.keyword-cloud-body {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  align-items: baseline;
+}
+
+.keyword-chip {
+  font: inherit;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.keyword-chip:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+  transform: translateY(-1px);
+}
+
+.keyword-chip sup {
+  font-size: 0.68em;
+  font-family: var(--font-mono);
+  color: var(--muted);
+  margin-left: 3px;
+}
+
+.keyword-chip--t1 {
+  font-size: 12.5px;
+}
+
+.keyword-chip--t2 {
+  font-size: 14px;
+}
+
+.keyword-chip--t3 {
+  font-size: 15.5px;
+  font-weight: 500;
+}
+
+.keyword-chip--t4 {
+  font-size: 17.5px;
+  font-weight: 600;
+  background: var(--blue-tint);
+}
+
+.keyword-chip--t5 {
+  font-size: 20px;
+  font-weight: 700;
+  background: var(--blue-tint);
+}
+
+.keyword-chip.is-active {
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+  border-color: transparent;
+  color: #fff;
+  font-weight: 600;
+}
+
+.keyword-chip.is-active sup {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.keyword-cloud-active {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.keyword-cloud-active b {
+  color: var(--blue);
+}
+
+.keyword-cloud-active button {
+  font: inherit;
+  color: var(--blue);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  .keyword-chip--t5 {
+    font-size: 18px;
+  }
+}
+
 .post-row[hidden] {
   display: none;
 }
@@ -2934,6 +3047,7 @@ html[data-theme="dark"] .fish-mood-note {
   nav.prevnext,
   .prevnext-hint,
   .share-btn,
+  .keyword-cloud,
   .filter-bar {
     display: none !important;
   }
