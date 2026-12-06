@@ -3178,6 +3178,124 @@ html[data-theme="dark"] .fish-mood-note {
     transform: none;
   }
 }
+.diary-heatmap-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.diary-heatmap-head .section-title {
+  margin: 0;
+}
+
+.diary-heatmap-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.diary-heatmap-scroll {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.diary-heatmap-months,
+.diary-heatmap-body {
+  display: flex;
+  gap: 3px;
+  width: max-content;
+}
+
+.diary-heatmap-months {
+  margin-bottom: 4px;
+}
+
+.diary-heatmap-gutter {
+  width: 18px;
+  flex: none;
+}
+
+.diary-heatmap-month {
+  width: 14px;
+  flex: none;
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.diary-heatmap-weekdays {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 18px;
+  flex: none;
+}
+
+.diary-heatmap-weekdays span {
+  height: 14px;
+  font-size: 10.5px;
+  line-height: 14px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.diary-heatmap-week {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.diary-heatmap-cell {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--blue-tint);
+}
+
+a.diary-heatmap-cell:hover {
+  outline: 1px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.diary-heatmap-cell--l1 {
+  background: var(--blue-pale);
+}
+
+.diary-heatmap-cell--l2 {
+  background: var(--blue-soft);
+}
+
+.diary-heatmap-cell--l3 {
+  background: var(--blue);
+}
+
+.diary-heatmap-cell.is-today {
+  box-shadow: 0 0 0 2px var(--gold);
+}
+
+.diary-heatmap-cell.is-future {
+  background: transparent;
+}
+
+.diary-heatmap-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.diary-heatmap-legend .diary-heatmap-cell {
+  width: 11px;
+  height: 11px;
+}
+
 } /* end @layer components */
 
 @media print {
@@ -3200,6 +3318,7 @@ html[data-theme="dark"] .fish-mood-note {
   .prevnext-hint,
   .share-btn,
   .keyword-cloud,
+  .diary-heatmap,
   .filter-bar {
     display: none !important;
   }

@@ -1,0 +1,57 @@
+---
+/**
+ * 首页写日记打卡日历：GitHub 风格周格热力图，构建时由 buildDiaryHeatmap()
+ * 从日记日期与字数算出，每天同步重建自动更新。
+ * 格子颜色只走站内 --blue 系（贴合 heydamir Low tide / Aurora field 冷蓝）；
+ * 已写的日子是链接，点一下跳到那篇日记；今天描金边。
+ */
+const { heatmap } = Astro.props;
+const { weeks = [], total = 0, longestStreak = 0, firstDate = '' } = heatmap || {};
+---
+
+{weeks.length > 0 && (
+  <section class="card diary-heatmap" aria-label="写日记打卡日历">
+    <div class="diary-heatmap-head">
+      <h2 class="section-title">写日记打卡</h2>
+      <span class="diary-heatmap-note">自 {firstDate} 起写了 {total} 篇 · 最长连续 {longestStreak} 天 · 点蓝格子跳到那篇日记</span>
+    </div>
+    <div class="diary-heatmap-scroll">
+      <div class="diary-heatmap-months" aria-hidden="true">
+        <span class="diary-heatmap-gutter"></span>
+        {weeks.map((w) => <span class="diary-heatmap-month">{w.label}</span>)}
+      </div>
+      <div class="diary-heatmap-body">
+        <div class="diary-heatmap-weekdays" aria-hidden="true">
+          <span>一</span><span></span><span>三</span><span></span><span>五</span><span></span><span>日</span>
+        </div>
+        {weeks.map((w) => (
+          <div class="diary-heatmap-week">
+            {w.days.map((d) => d.hasPost ? (
+              <a
+                class={`diary-heatmap-cell diary-heatmap-cell--l${d.level}${d.isToday ? ' is-today' : ''}`}
+                href={`/diary/${d.date}/`}
+                title={`${d.date} · 已写日记（约 ${d.chars} 字）`}
+                aria-label={`${d.date}的日记，约 ${d.chars} 字`}
+              ></a>
+            ) : d.isFuture ? (
+              <span class="diary-heatmap-cell is-future" aria-hidden="true"></span>
+            ) : (
+              <span
+                class={`diary-heatmap-cell${d.isToday ? ' is-today' : ''}`}
+                title={`${d.date} · 没写`}
+              ></span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+    <div class="diary-heatmap-legend" aria-hidden="true">
+      <span>少</span>
+      <i class="diary-heatmap-cell"></i>
+      <i class="diary-heatmap-cell diary-heatmap-cell--l1"></i>
+      <i class="diary-heatmap-cell diary-heatmap-cell--l2"></i>
+      <i class="diary-heatmap-cell diary-heatmap-cell--l3"></i>
+      <span>多</span>
+    </div>
+  </section>
+)}

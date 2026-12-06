@@ -281,6 +281,96 @@ export function buildKeywordCloud(entries) {
 }
 
 /**
+ * Diary heatmap: GitHub-style week grid from the Monday of the first
+ * post's week through today (Beijing). Cell level = post length tier:
+ * 0 = no post, 1 = <3000 chars, 2 = 3000–12000, 3 = >12000.
+ * @param {{ date: string, body: string }[]} entries
+ * @returns {{ weeks: { label: string, days: { date: string, level: number, chars: number, hasPost: boolean, isToday: boolean, isFuture: boolean }[] }[], total: number, longestStreak: number, firstDate: string, today: string }}
+ */
+export function buildDiaryHeatmap(entries) {
+  const now = new Date();
+  const bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
+  const today = `${bj.getUTCFullYear()}-${String(bj.getUTCMonth() + 1).padStart(2, '0')}-${String(
+    bj.getUTCDate()
+  ).padStart(2, '0')}`;
+
+  const dayNum = (s) => {
+    const [y, m, d] = s.split('-').map(Number);
+    return Date.UTC(y, m - 1, d) / 86400000;
+  };
+  const fromDayNum = (n) => {
+    const dt = new Date(n * 86400000);
+    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(
+      dt.getUTCDate()
+    ).padStart(2, '0')}`;
+  };
+  // 1970-01-01 was a Thursday; (n + 3) % 7 gives 0 = Monday.
+  const dowMon0 = (n) => (n + 3) % 7;
+
+  const byDate = new Map();
+  for (const entry of entries || []) {
+    const chars = stripMarkdown(stripFrontmatter(entry.body || ''))
+      .replace(/\s+/g, '')
+      .length;
+    byDate.set(entry.date, chars);
+  }
+  if (!byDate.size) {
+    return { weeks: [], total: 0, longestStreak: 0, firstDate: '', today };
+  }
+
+  const firstDay = Math.min(...[...byDate.keys()].map(dayNum));
+  const todayDay = dayNum(today);
+  const startDay = firstDay - dowMon0(firstDay);
+  const endDay = todayDay + (6 - dowMon0(todayDay));
+
+  let longestStreak = 0;
+  let run = 0;
+  for (let n = firstDay; n <= todayDay; n += 1) {
+    if (byDate.has(fromDayNum(n))) {
+      run += 1;
+      longestStreak = Math.max(longestStreak, run);
+    } else {
+      run = 0;
+    }
+  }
+
+  const weeks = [];
+  const seenMonths = new Set();
+  for (let monday = startDay; monday <= endDay; monday += 7) {
+    const days = [];
+    let label = '';
+    for (let i = 0; i < 7; i += 1) {
+      const n = monday + i;
+      const date = fromDayNum(n);
+      const month = Number(date.split('-')[1]);
+      if (!seenMonths.has(month)) {
+        seenMonths.add(month);
+        if (!label) label = `${month}月`;
+      }
+      const chars = byDate.get(date);
+      const hasPost = chars !== undefined;
+      days.push({
+        date,
+        level: !hasPost ? 0 : chars < 3000 ? 1 : chars <= 12000 ? 2 : 3,
+        chars: chars || 0,
+        hasPost,
+        isToday: date === today,
+        isFuture: n > todayDay,
+      });
+    }
+    weeks.push({ label, days });
+  }
+
+  return {
+    weeks,
+    total: byDate.size,
+    longestStreak,
+    firstDate: fromDayNum(firstDay),
+    today,
+  };
+}
+
+/**
  * Extract unique Bilibili video mentions with titles and BV IDs from a diary body.
  * Handles multiple BV links per line and both pre-BV ("《Title》（[BV...])")
  * and post-BV ("[BV...]《Title》") diary formats.

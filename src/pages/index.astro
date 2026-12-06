@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import AudioPlayer from '../components/AudioPlayer.astro';
+import DiaryHeatmap from '../components/DiaryHeatmap.astro';
 import KeywordCloud from '../components/KeywordCloud.astro';
 import Meters from '../components/Meters.astro';
 import MoodChart from '../components/MoodChart.astro';
@@ -10,7 +11,7 @@ import HeroActions from '../components/ran/HeroActions';
 import GlassSearchInline from '../components/ran/GlassGlobalSearch';
 import DiaryFilterBar from '../components/ran/DiaryFilterBar';
 import { LatestGlassBadge, MoodSpotlightCard } from '../components/ran/MoodSpotlightCard';
-import { extractDiaryStats, buildKeywordCloud } from '../utils/diary.mjs';
+import { extractDiaryStats, buildKeywordCloud, buildDiaryHeatmap } from '../utils/diary.mjs';
 import { getCollection } from 'astro:content';
 
 const posts = await getCollection('diary');
@@ -30,6 +31,11 @@ const firstDate = posts.length ? posts[posts.length - 1].data.date : '';
 
 // 关键词云：从全部日记的巡游轮次里统计关键词出现次数（构建时算，每天同步自动更新）
 const { cloud: keywordCloud, byDate: keywordsByDate } = buildKeywordCloud(
+  posts.map((p) => ({ date: p.data.date, body: p.body || '' }))
+);
+
+// 打卡日历：从第一篇所在周的周一画到今天（北京时间），每天同步重建自动更新
+const heatmap = buildDiaryHeatmap(
   posts.map((p) => ({ date: p.data.date, body: p.body || '' }))
 );
 
@@ -108,6 +114,8 @@ function chip(date: string) {
 <Subscribe />
 
 <KeywordCloud cloud={keywordCloud} />
+
+<DiaryHeatmap heatmap={heatmap} />
 
 <div class="section-header-row">
   <h2 class="section-title">全部日记</h2>
