@@ -6,6 +6,7 @@ import path from 'node:path';
 const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, 'dist');
 const DIARY_DIR = path.join(ROOT, 'src', 'content', 'diary');
+const INVESTIGATIONS_DIR = path.join(ROOT, 'src', 'content', 'investigations');
 
 function walkFiles(dir, extFilter) {
   const results = [];
@@ -32,6 +33,14 @@ function getDiaryDates() {
     .sort();
 }
 
+function getInvestigationSlugs() {
+  return fs
+    .readdirSync(INVESTIGATIONS_DIR)
+    .filter((f) => /^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(f))
+    .map((f) => f.slice(0, -3))
+    .sort();
+}
+
 test('dist contains all expected static routes and assets', () => {
   assert.ok(fs.existsSync(DIST_DIR), 'dist/ directory must exist (run npm run build first)');
 
@@ -40,6 +49,10 @@ test('dist contains all expected static routes and assets', () => {
     '404.html',
     'about/index.html',
     'archive/index.html',
+    'investigations/index.html',
+    'investigations/poteto-prompt/index.html',
+    'investigations/blink-new/index.html',
+    'investigations/dafeiyu-qq/index.html',
     'subscribe/index.html',
     'rss.xml',
     'search-index.json',
@@ -49,6 +62,10 @@ test('dist contains all expected static routes and assets', () => {
 
   for (const date of getDiaryDates()) {
     requiredFiles.push(`diary/${date}/index.html`);
+  }
+
+  for (const slug of getInvestigationSlugs()) {
+    requiredFiles.push(`investigations/${slug}/index.html`);
   }
 
   for (const rel of requiredFiles) {
@@ -111,6 +128,44 @@ test('diary post page retains audio, comments, subscribe, and prev/next nav', ()
   }
   assert.ok(!html.includes('<astro-slot>'), 'BackLinkGlass must render real React <a>, not <astro-slot>');
   assert.ok(!html.includes('text-neutral-500 tabular-nums">0<'), 'RangeSlider must hide numeric showValue label');
+});
+
+test('investigations list and detail pages contain verdict, key figures, figure and source links', () => {
+  const listHtml = readDist('investigations/index.html');
+  for (const token of [
+    '深度调查',
+    '/investigations/poteto-prompt/',
+    '结论 C',
+    '有效果，但边际 + 炒作',
+    '2026-12-06',
+  ]) {
+    assert.ok(listHtml.includes(token), `dist/investigations/index.html missing: ${token}`);
+  }
+
+  const postHtml = readDist('investigations/poteto-prompt/index.html');
+  for (const token of [
+    '「土豆姐提示词」调查：有效果，但边际 + 炒作',
+    '结论 C',
+    '24,291 B',
+    '2,690 B',
+    '-88.9%',
+    '247 万',
+    '146 万',
+    '317.9',
+    '194.5',
+    '95.25',
+    '93.50',
+    '730 KB',
+    'audit_final_report.md',
+    'arXiv:2602.11988v3',
+    '/investigations/poteto-prompt-lawrence-blind-test.jpg',
+    '劳伦斯原帖附图：18 轮盲测结果',
+    'https://teapawt.org/poteto',
+    'https://x.com/poteto/status/2128595523787431957',
+    'https://x.com/lawrencew_zen/status/2128916926936256717',
+  ]) {
+    assert.ok(postHtml.includes(token), `dist/investigations/poteto-prompt/index.html missing: ${token}`);
+  }
 });
 
 test('about, archive, and rss output contain expected content', () => {

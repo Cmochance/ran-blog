@@ -5,6 +5,7 @@ import path from 'node:path';
 
 const ROOT = process.cwd();
 const DIARY_DIR = path.join(ROOT, 'src', 'content', 'diary');
+const INVESTIGATIONS_DIR = path.join(ROOT, 'src', 'content', 'investigations');
 const PUBLIC_DIR = path.join(ROOT, 'public');
 
 function parseFrontmatter(content) {
@@ -62,6 +63,31 @@ test('diary markdown files have valid filenames and frontmatter', () => {
       const audioFile = path.join(PUBLIC_DIR, fm.audio.slice(1));
       assert.ok(fs.existsSync(audioFile), `${file}: missing audio asset ${fm.audio}`);
     }
+  }
+});
+
+test('investigation markdown files have valid slugs and frontmatter', () => {
+  const entries = fs.readdirSync(INVESTIGATIONS_DIR).filter((f) => f.endsWith('.md')).sort();
+  assert.ok(entries.length > 0, 'Expected at least one investigation markdown file');
+
+  for (const file of entries) {
+    const slug = file.slice(0, -3);
+    assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, `Invalid investigation slug: ${file}`);
+    const raw = fs.readFileSync(path.join(INVESTIGATIONS_DIR, file), 'utf8');
+    const fm = parseFrontmatter(raw);
+
+    for (const key of ['title', 'date', 'verdict', 'verdictLabel', 'summary']) {
+      assert.ok(
+        typeof fm[key] === 'string' && fm[key].trim().length > 0,
+        `${file}: ${key} must be a non-empty string`
+      );
+    }
+    assert.match(fm.date, /^\d{4}-\d{2}-\d{2}$/, `${file}: date must be YYYY-MM-DD, got ${fm.date}`);
+    assert.match(
+      fm.verdict,
+      /^(?:[ABC]|偏真实|民间玩法)$/,
+      `${file}: verdict must be A/B/C or a named verdict (偏真实, 民间玩法), got ${fm.verdict}`
+    );
   }
 });
 

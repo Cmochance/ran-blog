@@ -13,4 +13,15 @@ const diary = defineCollection({
   }),
 });
 
-export const collections = { diary };
+const investigations = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/investigations' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.string(),
+    verdict: z.string(),
+    verdictLabel: z.string(),
+    summary: z.string(),
+  }),
+});
+
+export const collections = { diary, investigations };
