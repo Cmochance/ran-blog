@@ -3026,6 +3026,158 @@ html[data-theme="dark"] .fish-mood-note {
     width: 100%;
   }
 }
+
+/* Investigations (深度调查) */
+.verdict-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+
+.verdict-badge--a {
+  background: var(--gold-pale);
+  color: var(--gold-text);
+  border-color: var(--gold-soft);
+}
+
+.verdict-badge--b {
+  background: var(--blue-pale);
+  color: var(--blue);
+}
+
+.verdict-badge--c {
+  background: var(--blush-pale);
+  color: var(--blush);
+  border-color: rgba(229, 115, 153, 0.3);
+}
+
+.verdict-badge--偏真实 {
+  background: var(--blue-pale);
+  color: var(--blue);
+}
+
+.verdict-badge--民间玩法 {
+  background: var(--blush-pale);
+  color: var(--blush);
+  border-color: rgba(229, 115, 153, 0.3);
+}
+
+.investigation-card {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.investigation-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
+  text-decoration: none;
+}
+
+.investigation-card:hover .investigation-title {
+  color: var(--blue);
+}
+
+.investigation-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.investigation-date {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.investigation-title {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--navy);
+  margin: 0 0 6px;
+}
+
+.investigation-summary {
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  margin: 0;
+}
+
+.investigation-more {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--blue);
+}
+
+.investigation-lede {
+  font-size: 15px;
+  color: var(--ink-soft);
+  background: var(--blue-tint);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.prose figure.investigation-figure {
+  margin: 18px 0;
+}
+
+.prose figure.investigation-figure img {
+  width: 100%;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-md);
+}
+
+.prose figure.investigation-figure figcaption {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14px 0;
+  font-size: 14px;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--line);
+  padding: 8px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  background: var(--blue-tint);
+  color: var(--navy);
+  font-weight: 600;
+}
+
+.prose tbody tr:nth-child(even) td {
+  background: var(--surface-alt);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .investigation-card {
+    transition: none;
+  }
+  .investigation-card:hover {
+    transform: none;
+  }
+}
 } /* end @layer components */
 
 @media print {

@@ -1,0 +1,35 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const reports = await getCollection('investigations');
+  reports.sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+  return reports.map((report) => ({
+    params: { slug: report.id },
+    props: { report },
+  }));
+}
+
+const { report } = Astro.props;
+const { title, date, verdict, verdictLabel, summary } = report.data;
+const { Content } = await render(report);
+---
+<Base title={title} description={summary}>
+<p class="backlink mb-4">
+  <a href="/investigations/">← 返回深度调查列表</a>
+</p>
+
+<article class="card investigation-article">
+  <div class="post-meta-bar">
+    <span class="meta-chip meta-chip--date">{date}</span>
+    <span class={`verdict-badge verdict-badge--${verdict.toLowerCase()}`}>结论 {verdict} · {verdictLabel}</span>
+  </div>
+  <h2 class="post-title">{title}</h2>
+  <p class="investigation-lede">{summary}</p>
+
+  <div class="prose">
+    <Content />
+  </div>
+</article>
+</Base>
