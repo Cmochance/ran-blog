@@ -1,23 +1,26 @@
 ---
 import { getCollection, render } from 'astro:content';
 import DiaryPost from '../../layouts/DiaryPost.astro';
+import { buildRelatedPosts } from '../../utils/diary.mjs';
 
 export async function getStaticPaths() {
   const posts = await getCollection('diary');
   posts.sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+  const entries = posts.map((p) => ({ date: p.data.date, title: p.data.title, body: p.body || '' }));
   return posts.map((post, i) => ({
     params: { slug: post.data.date },
     props: {
       post,
       prev: posts[i + 1] ? { date: posts[i + 1].data.date, title: posts[i + 1].data.title } : null,
       next: posts[i - 1] ? { date: posts[i - 1].data.date, title: posts[i - 1].data.title } : null,
+      related: buildRelatedPosts(entries, post.data.date),
     },
   }));
 }
 
-const { post, prev, next } = Astro.props;
+const { post, prev, next, related } = Astro.props;
 const { Content, headings } = await render(post);
 ---
-<DiaryPost post={post} prev={prev} next={next} headings={headings}>
+<DiaryPost post={post} prev={prev} next={next} related={related} headings={headings}>
 <Content />
 </DiaryPost>

@@ -8,6 +8,7 @@ import {
   smartExcerpt,
   extractDiaryStats,
   extractDiaryVideos,
+  buildRelatedPosts,
 } from '../src/utils/diary.mjs';
 
 const ROOT = process.cwd();
@@ -91,4 +92,34 @@ test('extractDiaryVideos parses unique Bilibili videos including multi-BV and sk
     videos18.every((v) => !v.title.startsWith('跳过')),
     `Skipped-line prefix leaked into title: ${videos18.map((v) => v.title).join(' | ')}`
   );
+});
+
+test('buildRelatedPosts ranks by shared keywords then topics, newest on ties', () => {
+  const entries = [
+    {
+      date: '2026-12-01',
+      title: 'A',
+      body: '## 10:30 巡游\n- 关键词：DeepSeek Harness、AI Agent\n- 看了 DeepSeek 的视频，大肥鱼今天也在巡游。\n',
+    },
+    {
+      date: '2026-12-02',
+      title: 'B',
+      body: '## 10:30 巡游\n- 关键词：DeepSeek Harness\n- 大肥鱼今天很开心。\n',
+    },
+    {
+      date: '2026-12-03',
+      title: 'C',
+      body: '## 10:30 巡游\n- 关键词：做饭、园艺\n- 今天没看 AI。\n',
+    },
+  ];
+  const related = buildRelatedPosts(entries, '2026-12-01');
+  assert.equal(related.length, 2, 'only posts sharing a keyword or topic rank');
+  assert.equal(related[0].date, '2026-12-02');
+  assert.ok(related[0].sharedKeywords.includes('DeepSeek Harness'));
+  assert.ok(related[0].sharedTopics.includes('大肥鱼'));
+  assert.equal(related[1].date, '2026-12-03');
+  assert.deepEqual(related[1].sharedKeywords, []);
+  assert.ok(related[1].sharedTopics.includes('AI'));
+  assert.deepEqual(buildRelatedPosts(entries, '2026-12-09'), []);
+  assert.equal(buildRelatedPosts(entries, '2026-12-01', 1).length, 1);
 });

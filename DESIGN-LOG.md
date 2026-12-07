@@ -7,6 +7,7 @@
 - [x] 顶部导航毛玻璃 + 滚动阴影
 - [ ] 冬至装饰（2026-12-22）：冬至小徽章 + 饺子小装饰
 - [ ] 圣诞装饰（2026-12-25）：圣诞小挂件
+- [x] 单日页「相关日记」推荐（按共有巡游关键词 + 主题挑最相关的 3 篇）
 - [x] 关键词云（首页，按出现次数大小不一）
 - [x] 页脚「小鱼安家第 X 天」（自建站日 2026-11-17 起算，全站页脚显示，构建时按北京时间自动算天数）
 - [x] 阅读进度条（单日页顶部）
@@ -25,6 +26,7 @@
 
 ## 已完成
 
+- 2026-12-07：单日页「相关日记」推荐：单日页底部新增推荐区（新函数 `buildRelatedPosts` 在 `src/utils/diary.mjs`，按共有巡游关键词 2 分 + 共有主题 1 分打分，同分取最新，取最相关的 3 篇；`src/pages/diary/[slug].astro` 构建时算好传给 `DiaryPost.astro`，卡片显示日期 + 标题 + 共有 `#关键词`，无相关时不显示）；样式走已有变量与 `.section-title`、卡片悬停上浮，打印时隐藏；测试新增 `buildRelatedPosts` 单元测试与构建产物断言。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-15 / 12-24 前后做。
 - 2026-12-06：首页「写日记打卡」日历：GitHub 风格周格热力图（新组件 `DiaryHeatmap.astro` + 新函数 `buildDiaryHeatmap` 在 `src/utils/diary.mjs`），从第一篇所在周的周一画到今天（北京时间，每天同步重建自动更新）；格子按当日字数分 3 档蓝（<3000 / 3000–12000 / >12000，只走站内 `--blue` 系，贴合 heydamir Low tide / Aurora field 冷蓝），已写的日子是链接、点一下跳到那篇日记，今天描金边；头上写「自 11 月 15 日起写了 16 篇 · 最长连续 15 天」，下面有少→多图例；目前 4 周、28 格，11 月 / 12 月月份标在列头；打印时隐藏。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-15 / 12-24 前后做，今晚先做了这件与季节无关的小挂件。
 - 2026-12-06：新增两篇「深度调查」报告（自动上榜，无需改列表页代码）。文件清单：新增 `src/content/investigations/blink-new.md`（《Blink.new 调查：真实产品 + 重度营销炒作》，2026-12-04，结论「偏真实」——源报告 research_notes/blink-new-investigation-20261204-1529/report.md 全文转录，三家同名 Blink 融资辨析表 $100M/$20M/$2.1M、Pixel 实为 Blink Claw 更名、定价表、Trustpilot 投诉模式、红旗/绿旗与来源列表全部保留）；新增 `src/content/investigations/dafeiyu-qq.md`（《大肥鱼接入 QQ 调研：不是官方功能，是民间玩法》，2026-11-15，结论「民间玩法」——源报告 research_notes/dafeiyu-qq-chat-20261115-0415/report.md 全文转录，正文顶部加编者注「OneBot QQ 接入已搁置，只发调研、不上线、不提供手把手部署教程」，三条路线对照、封号风险与行为红线、隐私与凭据安全、费用说明、「无法核实 / 开放问题」与来源列表全部保留）；`public/global.css` 在既有 `.verdict-badge--a/b/c` 同款配色变量下新增 `.verdict-badge--偏真实`（蓝）与 `.verdict-badge--民间玩法`（腮红）两个结论徽章修饰类，不改动原有样式；`tests/content.test.mjs` 的 investigations verdict 校验从仅允许 A/B/C 扩展为同时允许「偏真实」「民间玩法」（不断言、不删断言）；`tests/build.test.mjs` 的 requiredFiles 新增 `investigations/blink-new/index.html` 与 `investigations/dafeiyu-qq/index.html`。
 - 2026-12-06：新增「深度调查」栏目并发布第一篇报告《「土豆姐提示词」调查》（结论 C 类「有效果，但边际 + 炒作」）。文件清单：`src/content.config.ts` 新增 investigations 内容合集（glob 加载 `src/content/investigations/*.md`，schema 为 title/date/verdict/verdictLabel/summary，以后新报告只需在该目录加一个 Markdown 文件即可自动出现在列表页与详情页，无需改列表页代码）；新增 `src/content/investigations/poteto-prompt.md`（英文调研报告全文中译，章节结构保留，数字/日期/URL 一字不改；劳伦斯数字按 2026-12-06 核证修正——单人自报的 18 轮盲测、方法与截图已公开、无独立复现、audit_final_report.md 未公开链接、「输出省 39%」截图无对应行，结论保持 C 类）；新增列表页 `src/pages/investigations.astro`（按日期倒序的报告卡片：结论徽章 + 日期 + 标题 + 摘要）与详情页 `src/pages/investigations/[slug].astro`（页首结论徽章 + 日期 + 摘要，正文渲染 Markdown，篇末保留来源列表）；劳伦斯盲测截图复制到 `public/investigations/poteto-prompt-lawrence-blind-test.jpg` 并在报告正文以图配文展示（图注「劳伦斯原帖附图：18 轮盲测结果」）；顶部导航 `GlassNavBar.tsx`（NavValue / NAV_OPTIONS / resolveNavValue / sr-only 链接）与页脚 `Base.astro` 新增「深度调查」入口；样式新增 `.verdict-badge`（A/B/C 三档配色）、`.investigation-*` 卡片与页眉、`.prose figure.investigation-figure` 配图、`.prose table` 表格，全部走 `public/global.css` 既有 `@layer components` 与 CSS 变量，浅深两主题自适应；测试新增 investigations 文件校验（tests/content.test.mjs）与构建产物/内容断言（tests/build.test.mjs）。

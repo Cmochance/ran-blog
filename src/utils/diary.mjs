@@ -281,6 +281,47 @@ export function buildKeywordCloud(entries) {
 }
 
 /**
+ * Related diary posts: score other entries by shared patrol keywords
+ * (2 points each) and shared topics (1 point each); ties break newest first.
+ * @param {{ date: string, title: string, body: string }[]} entries
+ * @param {string} date
+ * @param {number} [limit=3]
+ * @returns {{ date: string, title: string, sharedKeywords: string[], sharedTopics: string[], score: number }[]}
+ */
+export function buildRelatedPosts(entries, date, limit = 3) {
+  const target = (entries || []).find((e) => e.date === date);
+  if (!target) return [];
+  const targetKws = new Set(extractRoundKeywords(target.body || '').flat());
+  const targetTopics = new Set(
+    extractDiaryStats(target.body || '', { date }).topics
+  );
+  const scored = [];
+  for (const entry of entries) {
+    if (entry.date === date) continue;
+    const kws = new Set(extractRoundKeywords(entry.body || '').flat());
+    const topics = new Set(
+      extractDiaryStats(entry.body || '', { date: entry.date }).topics
+    );
+    const sharedKeywords = [...kws]
+      .filter((k) => targetKws.has(k))
+      .sort((a, b) => a.localeCompare(b, 'zh-Hans-CN'));
+    const sharedTopics = [...topics].filter((t) => targetTopics.has(t));
+    const score = sharedKeywords.length * 2 + sharedTopics.length;
+    if (score > 0) {
+      scored.push({
+        date: entry.date,
+        title: entry.title,
+        sharedKeywords,
+        sharedTopics,
+        score,
+      });
+    }
+  }
+  scored.sort((a, b) => b.score - a.score || (a.date < b.date ? 1 : -1));
+  return scored.slice(0, limit);
+}
+
+/**
  * Diary heatmap: GitHub-style week grid from the Monday of the first
  * post's week through today (Beijing). Cell level = post length tier:
  * 0 = no post, 1 = <3000 chars, 2 = 3000–12000, 3 = >12000.
