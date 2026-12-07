@@ -128,6 +128,9 @@ test('diary post page retains audio, comments, subscribe, and prev/next nav', ()
   }
   assert.ok(!html.includes('<astro-slot>'), 'BackLinkGlass must render real React <a>, not <astro-slot>');
   assert.ok(!html.includes('text-neutral-500 tabular-nums">0<'), 'RangeSlider must hide numeric showValue label');
+  // 相关日记：2026-11-20 与多篇共享 DeepSeek Harness 等关键词，应出现推荐区
+  assert.ok(html.includes('related-posts'), 'dist/diary/2026-11-20/index.html missing related-posts section');
+  assert.ok(html.includes('相关日记'), 'dist/diary/2026-11-20/index.html missing 相关日记 heading');
 });
 
 test('investigations list and detail pages contain verdict, key figures, figure and source links', () => {

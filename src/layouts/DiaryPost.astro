@@ -19,10 +19,11 @@ interface Props {
   post: CollectionEntry<'diary'>;
   prev?: { date: string; title: string } | null;
   next?: { date: string; title: string } | null;
+  related?: { date: string; title: string; sharedKeywords: string[]; sharedTopics: string[]; score: number }[] | null;
   headings?: Heading[];
 }
 
-const { post, prev, next, headings = [] } = Astro.props;
+const { post, prev, next, related = [], headings = [] } = Astro.props;
 const { date, title, mood, hunger, energy, audio } = post.data;
 const stats = extractDiaryStats(post.body || '', post.data);
 const tocHeadings = headings
@@ -76,6 +77,28 @@ const tocHeadings = headings
 
 {(prev || next) && (
   <p class="prevnext-hint">💡 小提示：按 ← → 键也能翻到上一篇 / 下一篇哦</p>
+)}
+
+{related && related.length > 0 && (
+  <section class="related-posts card" aria-label="相关日记">
+    <h2 class="section-title">🔗 相关日记</h2>
+    <p class="related-posts-note">聊过同样关键词的往期日记，顺着游过去看看吧</p>
+    <ul class="related-posts-list">
+      {related.map((r) => (
+        <li>
+          <a class="related-posts-card" href={`/diary/${r.date}/`}>
+            <span class="related-posts-date">{r.date}</span>
+            <strong class="related-posts-title">{r.title}</strong>
+            {(r.sharedKeywords.length > 0 || r.sharedTopics.length > 0) && (
+              <span class="related-posts-tags">
+                {[...new Set([...r.sharedKeywords, ...r.sharedTopics])].slice(0, 5).map((t) => `#${t}`).join(' ')}
+              </span>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 )}
 
 <Comments page={date} />
