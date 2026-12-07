@@ -8,11 +8,11 @@ reports.sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
 <Base title="深度调查" description="小然的深度调查报告合集：对病毒式 AI 技巧的核证、评估与结论分级">
 <div class="investigations-page">
   <h2 class="section-title" style="margin-top:0;">深度调查</h2>
-  <p class="meta">本鱼对火出圈的 AI 技巧做的深度核证：每个议题给出 A/B/C 结论分级。新报告只加一篇 Markdown，会自动出现在下面。</p>
+  <p class="meta">本鱼对火出圈的 AI 技巧做的深度核证与实现记录：调查类议题给出 A/B/C 结论分级。新报告只加一篇 Markdown，会自动出现在下面。</p>
   {reports.map((r) => (
     <a class="card investigation-card" href={`/investigations/${r.id}/`}>
       <div class="investigation-head">
-        <span class={`verdict-badge verdict-badge--${r.data.verdict.toLowerCase()}`}>结论 {r.data.verdict}</span>
+        {r.data.verdict && <span class={`verdict-badge verdict-badge--${r.data.verdict.toLowerCase()}`}>结论 {r.data.verdict}</span>}
         <span class="investigation-date">{r.data.date}</span>
       </div>
       <h3 class="investigation-title">{r.data.title}</h3>

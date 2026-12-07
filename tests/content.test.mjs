@@ -76,18 +76,33 @@ test('investigation markdown files have valid slugs and frontmatter', () => {
     const raw = fs.readFileSync(path.join(INVESTIGATIONS_DIR, file), 'utf8');
     const fm = parseFrontmatter(raw);
 
-    for (const key of ['title', 'date', 'verdict', 'verdictLabel', 'summary']) {
+    const isGuide = fm.type === 'guide';
+    for (const key of ['title', 'date', 'summary']) {
       assert.ok(
         typeof fm[key] === 'string' && fm[key].trim().length > 0,
         `${file}: ${key} must be a non-empty string`
       );
     }
+    if (fm.type !== undefined) {
+      assert.ok(
+        ['investigation', 'guide'].includes(fm.type),
+        `${file}: type must be investigation or guide, got ${fm.type}`
+      );
+    }
+    if (!isGuide) {
+      for (const key of ['verdict', 'verdictLabel']) {
+        assert.ok(
+          typeof fm[key] === 'string' && fm[key].trim().length > 0,
+          `${file}: ${key} must be a non-empty string`
+        );
+      }
+      assert.match(
+        fm.verdict,
+        /^(?:[ABC]|偏真实|民间玩法)$/,
+        `${file}: verdict must be A/B/C or a named verdict (偏真实, 民间玩法), got ${fm.verdict}`
+      );
+    }
     assert.match(fm.date, /^\d{4}-\d{2}-\d{2}$/, `${file}: date must be YYYY-MM-DD, got ${fm.date}`);
-    assert.match(
-      fm.verdict,
-      /^(?:[ABC]|偏真实|民间玩法)$/,
-      `${file}: verdict must be A/B/C or a named verdict (偏真实, 民间玩法), got ${fm.verdict}`
-    );
   }
 });
 

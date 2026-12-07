@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+<rect x="0" y="0" width="1200" height="400" rx="18" fill="#eef6fd"/>
+<text x="600" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#1d4e6b">四阶段自动化流水线</text>
+<defs>
+<marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10z" fill="#5b8db8"/>
+</marker>
+<marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10z" fill="#e66c27"/>
+</marker>
+</defs>
+<g>
+<rect x="24" y="66" width="272" height="196" rx="14" fill="#ffffff" stroke="#bcd9ef" stroke-width="1.5"/>
+<path d="M24 80 a14 14 0 0 1 14 -14 h244 a14 14 0 0 1 14 14 v14 h-272 z" fill="#2f6da3"/>
+<text x="160" y="89" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Stage 1 · 方案设计</text>
+<text x="160" y="128" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d4e6b">上下文打包 + Gemini 设计</text>
+<text x="160" y="154" text-anchor="middle" font-size="12.5" fill="#44566b">repomix 无损打包 → Drive</text>
+<text x="160" y="174" text-anchor="middle" font-size="12.5" fill="#44566b">网页版 Gemini 出 Spec 与素材清单</text>
+<rect x="100" y="196" width="120" height="26" rx="13" fill="#e6f4ea"/>
+<text x="160" y="214" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e7b34">0 AGY 额度</text>
+</g>
+<g>
+<rect x="318" y="66" width="272" height="196" rx="14" fill="#ffffff" stroke="#bcd9ef" stroke-width="1.5"/>
+<path d="M318 80 a14 14 0 0 1 14 -14 h244 a14 14 0 0 1 14 14 v14 h-272 z" fill="#2f6da3"/>
+<text x="454" y="89" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Stage 2 · 资产生成</text>
+<text x="454" y="128" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d4e6b">Flow 视觉资产生成</text>
+<text x="454" y="154" text-anchor="middle" font-size="12.5" fill="#44566b">orca computer 驱动常规 Chrome</text>
+<text x="454" y="174" text-anchor="middle" font-size="12.5" fill="#44566b">串行操作，3–8 秒随机间隔</text>
+<rect x="394" y="196" width="120" height="26" rx="13" fill="#e6f4ea"/>
+<text x="454" y="214" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e7b34">0 AGY 额度</text>
+</g>
+<g>
+<rect x="612" y="66" width="272" height="196" rx="14" fill="#ffffff" stroke="#e66c27" stroke-width="2"/>
+<path d="M612 80 a14 14 0 0 1 14 -14 h244 a14 14 0 0 1 14 14 v14 h-272 z" fill="#e66c27"/>
+<text x="748" y="89" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Stage 3 · 精准编码</text>
+<text x="748" y="128" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d4e6b">AGY 精准编码</text>
+<text x="748" y="154" text-anchor="middle" font-size="12.5" fill="#44566b">orca terminal 驱动 agy</text>
+<text x="748" y="174" text-anchor="middle" font-size="12.5" fill="#44566b">只按 Spec 改，禁全仓扫描</text>
+<rect x="688" y="196" width="120" height="26" rx="13" fill="#fdf0e3"/>
+<text x="748" y="214" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b25e09">按需消耗</text>
+</g>
+<g>
+<rect x="906" y="66" width="272" height="196" rx="14" fill="#ffffff" stroke="#bcd9ef" stroke-width="1.5"/>
+<path d="M906 80 a14 14 0 0 1 14 -14 h244 a14 14 0 0 1 14 14 v14 h-272 z" fill="#2f6da3"/>
+<text x="1042" y="89" text-anchor="middle" font-size="14" font-weight="700" fill="#ffffff">Stage 4 · 收敛审查</text>
+<text x="1042" y="128" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1d4e6b">Diff 回传 + 收敛审查</text>
+<text x="1042" y="154" text-anchor="middle" font-size="12.5" fill="#44566b">同会话 /adaptive-review</text>
+<text x="1042" y="174" text-anchor="middle" font-size="12.5" fill="#44566b">JSON 判定：收敛 / 修复 / 转人工</text>
+<rect x="982" y="196" width="120" height="26" rx="13" fill="#e6f4ea"/>
+<text x="1042" y="214" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1e7b34">0 AGY 额度</text>
+</g>
+<line x1="298" y1="164" x2="314" y2="164" stroke="#5b8db8" stroke-width="2.5" marker-end="url(#arr)"/>
+<line x1="592" y1="164" x2="608" y2="164" stroke="#5b8db8" stroke-width="2.5" marker-end="url(#arr)"/>
+<line x1="886" y1="164" x2="902" y2="164" stroke="#5b8db8" stroke-width="2.5" marker-end="url(#arr)"/>
+<path d="M 1042 262 L 1042 330 L 748 330 L 748 268" fill="none" stroke="#e66c27" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arr2)"/>
+<text x="895" y="352" text-anchor="middle" font-size="12.5" fill="#b25e09">NEEDS_FIX → 回 Stage 3 定点修复（最多 5 轮熔断）</text>
+<text x="600" y="388" text-anchor="middle" font-size="13" fill="#6b7f92">AGY 额度只花在 Stage 3 精准编码上，其余步骤零额外消耗</text>
+</svg>
