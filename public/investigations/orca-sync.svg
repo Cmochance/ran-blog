@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif">
+<rect x="0" y="0" width="1200" height="470" rx="18" fill="#eef6fd"/>
+<text x="600" y="38" text-anchor="middle" font-size="21" font-weight="700" fill="#1d4e6b">三方同步：本地 Worktree ⇄ Google Drive ⇄ 网页版 Gemini</text>
+<defs>
+<marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+<path d="M0 0L10 5L0 10z" fill="#5b8db8"/>
+</marker>
+</defs>
+<g>
+<rect x="24" y="64" width="360" height="290" rx="14" fill="#ffffff" stroke="#bcd9ef" stroke-width="1.5"/>
+<path d="M24 78 a14 14 0 0 1 14 -14 h308 a14 14 0 0 1 14 14 v14 h-336 z" fill="#2f6da3"/>
+<text x="204" y="87" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">本地 Orca Worktree</text>
+<text x="48" y="128" font-size="13.5" font-weight="700" fill="#1d4e6b">.workflow/ 状态机</text>
+<text x="48" y="154" font-size="13" fill="#44566b">state.json（阶段 / 轮次 / 对话 URL）</text>
+<text x="48" y="178" font-size="13" fill="#44566b">01_context_bundle.md</text>
+<text x="48" y="202" font-size="13" fill="#44566b">02_design_spec.md · assets_prompt.json</text>
+<text x="48" y="226" font-size="13" fill="#44566b">03_assets_manifest.json</text>
+<text x="48" y="250" font-size="13" fill="#44566b">04_diff_bundle.md</text>
+<text x="48" y="274" font-size="13" fill="#44566b">05_review_report.md</text>
+<text x="48" y="308" font-size="13" fill="#44566b">src/assets/generated/（Flow 素材落盘）</text>
+<text x="48" y="332" font-size="12.5" fill="#6b7f92">各阶段唯一的契约接口</text>
+</g>
+<g>
+<rect x="420" y="64" width="360" height="290" rx="14" fill="#ffffff" stroke="#bcd9ef" stroke-width="1.5"/>
+<path d="M420 78 a14 14 0 0 1 14 -14 h308 a14 14 0 0 1 14 14 v14 h-336 z" fill="#2f6da3"/>
+<text x="600" y="87" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">Google Drive for Desktop</text>
+<text x="444" y="128" font-size="13.5" font-weight="700" fill="#1d4e6b">GeminiSkills/adaptive-review/</text>
+<text x="444" y="154" font-size="13" fill="#44566b">adaptive-review-full.md</text>
+<text x="444" y="178" font-size="12.5" fill="#6b7f92">Git Hook 提交后自动合并同步</text>
+<text x="444" y="216" font-size="13.5" font-weight="700" fill="#1d4e6b">OrcaSync/&lt;project&gt;/&lt;task&gt;/</text>
+<text x="444" y="242" font-size="13" fill="#44566b">01_context_bundle.md</text>
+<text x="444" y="266" font-size="13" fill="#44566b">04_diff_bundle.md</text>
+<text x="444" y="300" font-size="13" fill="#44566b">与网页版 Gemini 同一 Google 账号</text>
+<text x="444" y="332" font-size="12.5" fill="#6b7f92">本地同步根目录自动上云</text>
+</g>
+<g>
+<rect x="816" y="64" width="360" height="290" rx="14" fill="#ffffff" stroke="#bcd9ef" stroke-width="1.5"/>
+<path d="M816 78 a14 14 0 0 1 14 -14 h308 a14 14 0 0 1 14 14 v14 h-336 z" fill="#2f6da3"/>
+<text x="996" y="87" text-anchor="middle" font-size="15" font-weight="700" fill="#ffffff">网页版 Gemini</text>
+<text x="840" y="128" font-size="13.5" font-weight="700" fill="#1d4e6b">Skills 挂载 Drive 文件</text>
+<text x="840" y="154" font-size="13" fill="#44566b">实时同步，更新即读到</text>
+<text x="840" y="188" font-size="13.5" font-weight="700" fill="#1d4e6b">同会话继承上下文</text>
+<text x="840" y="214" font-size="13" fill="#44566b">Stage 1 的架构讨论直接沿用</text>
+<text x="840" y="248" font-size="13.5" font-weight="700" fill="#1d4e6b">/adaptive-review 审查</text>
+<text x="840" y="274" font-size="13" fill="#44566b">末尾输出收敛状态 JSON</text>
+<text x="840" y="308" font-size="13" fill="#44566b">CONVERGED / NEEDS_FIX / 转人工</text>
+<text x="840" y="332" font-size="12.5" fill="#6b7f92">1M 上下文，零 agy 额度消耗</text>
+</g>
+<line x1="388" y1="200" x2="416" y2="200" stroke="#5b8db8" stroke-width="2.5" marker-start="url(#arrB)" marker-end="url(#arrB)"/>
+<text x="402" y="178" text-anchor="middle" font-size="12" fill="#5b8db8">拷贝后等 5 秒上云</text>
+<line x1="784" y1="200" x2="812" y2="200" stroke="#5b8db8" stroke-width="2.5" marker-start="url(#arrB)" marker-end="url(#arrB)"/>
+<text x="798" y="178" text-anchor="middle" font-size="12" fill="#5b8db8">实时同步读取</text>
+<text x="600" y="396" text-anchor="middle" font-size="13" fill="#44566b">不写脆弱 DOM 选择器：要求 Gemini 用固定分隔符包裹内容，点「复制」后 pbpaste 正则切分落盘</text>
+<text x="600" y="424" text-anchor="middle" font-size="13" fill="#44566b">风控熔断：Flow 遇验证码或异常提示立刻停，转人工点选，绝不死循环重试</text>
+</svg>

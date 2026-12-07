@@ -18,8 +18,9 @@ const investigations = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.string(),
-    verdict: z.string(),
-    verdictLabel: z.string(),
+    type: z.enum(['investigation', 'guide']).optional(),
+    verdict: z.string().optional(),
+    verdictLabel: z.string().optional(),
     summary: z.string(),
   }),
 });

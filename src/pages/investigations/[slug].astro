@@ -23,7 +23,7 @@ const { Content } = await render(report);
 <article class="card investigation-article">
   <div class="post-meta-bar">
     <span class="meta-chip meta-chip--date">{date}</span>
-    <span class={`verdict-badge verdict-badge--${verdict.toLowerCase()}`}>结论 {verdict} · {verdictLabel}</span>
+    {verdict && <span class={`verdict-badge verdict-badge--${verdict.toLowerCase()}`}>结论 {verdict}{verdictLabel ? ` · ${verdictLabel}` : ''}</span>}
   </div>
   <h2 class="post-title">{title}</h2>
   <p class="investigation-lede">{summary}</p>
