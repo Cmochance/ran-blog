@@ -94,6 +94,7 @@ test('homepage retains core branding, navigation, widgets, and diary links', () 
     'filter-bar',
     'id="random-post-btn"',
     'fish-status',
+    '累计字数',
     '/archive',
     '/about',
     'href="/subscribe"',

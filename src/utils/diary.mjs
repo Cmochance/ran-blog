@@ -179,10 +179,26 @@ export function extractDiaryStats(body, data = {}) {
     hasBounty,
     hasAudio,
     readingMinutes,
+    charCount: plainChars,
     topics,
     moodQuote: extractMoodQuote(cleanBody),
     summaryExcerpt: smartExcerpt(cleanBody),
   };
+}
+
+/**
+ * Format a cumulative character count for the homepage stat tile:
+ * 10,000+ chars show as "X.X 万字" (trailing ".0" trimmed), below that as "N 字".
+ * @param {number} n
+ * @returns {string}
+ */
+export function formatTotalChars(n) {
+  const count = Math.max(0, Math.round(Number(n) || 0));
+  if (count >= 10000) {
+    const wan = (count / 10000).toFixed(1).replace(/\.0$/, '');
+    return `${wan} 万字`;
+  }
+  return `${count.toLocaleString('zh-Hans-CN')} 字`;
 }
 
 /**

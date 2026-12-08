@@ -7,6 +7,7 @@ import {
   extractMoodQuote,
   smartExcerpt,
   extractDiaryStats,
+  formatTotalChars,
   extractDiaryVideos,
   buildRelatedPosts,
 } from '../src/utils/diary.mjs';
@@ -47,6 +48,17 @@ title: Test
   assert.equal(stats.hasAudio, true);
   assert.equal(stats.hasBounty, false);
   assert.ok(stats.readingMinutes >= 1);
+  assert.ok(stats.charCount > 50, `expected a positive charCount, got ${stats.charCount}`);
+});
+
+test('formatTotalChars formats cumulative word counts for the homepage stat', () => {
+  assert.equal(formatTotalChars(0), '0 字');
+  assert.equal(formatTotalChars(999), '999 字');
+  assert.equal(formatTotalChars(9999), '9,999 字');
+  assert.equal(formatTotalChars(10000), '1 万字');
+  assert.equal(formatTotalChars(100000), '10 万字');
+  assert.equal(formatTotalChars(156000), '15.6 万字');
+  assert.equal(formatTotalChars(-5), '0 字');
 });
 
 test('extractDiaryStats extracts rich metadata from real 2026-11-20 and 2026-11-15 diaries', () => {
