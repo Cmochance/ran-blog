@@ -11,7 +11,7 @@ import HeroActions from '../components/ran/HeroActions';
 import GlassSearchInline from '../components/ran/GlassGlobalSearch';
 import DiaryFilterBar from '../components/ran/DiaryFilterBar';
 import { LatestGlassBadge, MoodSpotlightCard } from '../components/ran/MoodSpotlightCard';
-import { extractDiaryStats, buildKeywordCloud, buildDiaryHeatmap } from '../utils/diary.mjs';
+import { extractDiaryStats, buildKeywordCloud, buildDiaryHeatmap, formatTotalChars } from '../utils/diary.mjs';
 import { getCollection } from 'astro:content';
 
 const posts = await getCollection('diary');
@@ -27,6 +27,7 @@ const latest = latestEntry?.post;
 const latestStats = latestEntry?.stats;
 const pastEntries = enriched.slice(1);
 const total = posts.length;
+const totalChars = enriched.reduce((sum, e) => sum + (e.stats.charCount || 0), 0);
 const firstDate = posts.length ? posts[posts.length - 1].data.date : '';
 
 // 关键词云：从全部日记的巡游轮次里统计关键词出现次数（构建时算，每天同步自动更新）
@@ -78,6 +79,7 @@ function chip(date: string) {
       <div class="stat"><b>连续 {streak} 天</b><span>写日记</span></div>
       <div class="stat"><b>{firstDate}</b><span>第一篇</span></div>
       <div class="stat"><b>{latest?.data.date}</b><span>最新一篇</span></div>
+      <div class="stat"><b>{formatTotalChars(totalChars)}</b><span>累计字数</span></div>
     </div>
     <HeroActions client:load postUrls={allPostUrls} latestUrl={latestUrl} />
     <p class="daily-quote"><span class="daily-quote-label">🐟 每日一句 · 小然说</span><span id="daily-quote-text" class="daily-quote-text signature-hand">今天也要做一条快乐的大肥鱼呀。</span></p>
