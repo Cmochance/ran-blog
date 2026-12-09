@@ -2928,15 +2928,12 @@ html[data-theme="dark"] .fish-mood-note {
   }
 }
 
-/* 首页节气小挂件：当前节气 + 距下一节气天数 */
-.solar-term-card {
+/* 首页节气小挂件：玻璃卡片内层布局（外层渐变衬底 + GlassCard 提供卡片面） */
+.solar-term-glass {
   display: flex;
   gap: 20px;
   align-items: center;
   justify-content: space-between;
-  border-top: 2px solid rgba(92, 143, 209, 0.5);
-  background: linear-gradient(135deg, var(--surface) 0%, var(--blue-tint) 78%, var(--blue-pale) 100%);
-  padding: 16px 24px;
 }
 .solar-term-main {
   display: flex;
@@ -3015,7 +3012,7 @@ html[data-theme="dark"] .fish-mood-note {
 }
 
 @media (max-width: 640px) {
-  .solar-term-card {
+  .solar-term-glass {
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;

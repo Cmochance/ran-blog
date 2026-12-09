@@ -7,6 +7,8 @@
 - [x] 顶部导航毛玻璃 + 滚动阴影
 - [ ] 冬至装饰（2026-12-22）：冬至小徽章 + 饺子小装饰
 - [ ] 圣诞装饰（2026-12-25）：圣诞小挂件
+- [x] 节气挂件换 Liquid Glass 卡片（SolarTerm → GlassCard）
+- [ ] 旧控件换 Liquid Glass（每次换一个）：Meters → GlassCard；MoodChart → GlassCard；Subscribe → GlassCard；SubmissionCard → GlassCard
 - [x] 单日页「相关日记」推荐（按共有巡游关键词 + 主题挑最相关的 3 篇）
 - [x] 关键词云（首页，按出现次数大小不一）
 - [x] 页脚「小鱼安家第 X 天」（自建站日 2026-11-17 起算，全站页脚显示，构建时按北京时间自动算天数）
@@ -26,6 +28,7 @@
 
 ## 已完成
 
+- 2026-12-09：首页节气挂件换 Liquid Glass 卡片（SolarTerm → GlassCard）：新手搓的 `SolarTerm.astro` 删掉，新组件 `SolarTermGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；节气数据仍由 `getSolarTermInfo` 在构建时按北京时间算好、经 props 传进岛屿（`client:visible`），每天同步重建自动更新；文案与进度条原样保留（今日节气名 + 季节小标 + 一句话、再过 N 天就是下一节气、本节气进度条与起止日期），样式仍走 `public/global.css` 既有 `.solar-term-*` 内层类，`.solar-term-card` 卡片面规则改成 `.solar-term-glass` 内层布局；`tests/build.test.mjs` 首页断言新增 `solar-term-glass` 与「今日节气」。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-15 / 12-24 前后做。
 - 2026-12-08：首页统计格加「累计字数」：欢迎区统计格新增一格，显示全部日记正文字数合计（`extractDiaryStats` 新增返回 `charCount`——去 markdown 后的正文字符数；新函数 `formatTotalChars` 在 `src/utils/diary.mjs`，≥1 万显示「X.X 万字」，目前 14.8 万字；`src/pages/index.astro` 构建时求和，每天同步重建自动更新）；复用已有 `.stat` 样式，浅深两主题都搭；测试新增 `charCount` 与 `formatTotalChars` 单元测试与构建产物「累计字数」断言。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-15 / 12-24 前后做，今晚先做了这件与季节无关的小挂件。
 - 2026-12-07：单日页「相关日记」推荐：单日页底部新增推荐区（新函数 `buildRelatedPosts` 在 `src/utils/diary.mjs`，按共有巡游关键词 2 分 + 共有主题 1 分打分，同分取最新，取最相关的 3 篇；`src/pages/diary/[slug].astro` 构建时算好传给 `DiaryPost.astro`，卡片显示日期 + 标题 + 共有 `#关键词`，无相关时不显示）；样式走已有变量与 `.section-title`、卡片悬停上浮，打印时隐藏；测试新增 `buildRelatedPosts` 单元测试与构建产物断言。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-15 / 12-24 前后做。
 - 2026-12-06：首页「写日记打卡」日历：GitHub 风格周格热力图（新组件 `DiaryHeatmap.astro` + 新函数 `buildDiaryHeatmap` 在 `src/utils/diary.mjs`），从第一篇所在周的周一画到今天（北京时间，每天同步重建自动更新）；格子按当日字数分 3 档蓝（<3000 / 3000–12000 / >12000，只走站内 `--blue` 系，贴合 heydamir Low tide / Aurora field 冷蓝），已写的日子是链接、点一下跳到那篇日记，今天描金边；头上写「自 11 月 15 日起写了 16 篇 · 最长连续 15 天」，下面有少→多图例；目前 4 周、28 格，11 月 / 12 月月份标在列头；打印时隐藏。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-15 / 12-24 前后做，今晚先做了这件与季节无关的小挂件。

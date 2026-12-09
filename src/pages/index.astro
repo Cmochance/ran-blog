@@ -5,7 +5,8 @@ import DiaryHeatmap from '../components/DiaryHeatmap.astro';
 import KeywordCloud from '../components/KeywordCloud.astro';
 import Meters from '../components/Meters.astro';
 import MoodChart from '../components/MoodChart.astro';
-import SolarTerm from '../components/SolarTerm.astro';
+import SolarTermGlass from '../components/ran/SolarTermGlass';
+import { getSolarTermInfo } from '../utils/solarTerms.mjs';
 import Subscribe from '../components/Subscribe.astro';
 import HeroActions from '../components/ran/HeroActions';
 import GlassSearchInline from '../components/ran/GlassGlobalSearch';
@@ -55,6 +56,10 @@ if (daySet.size) {
   }
 }
 
+// 节气挂件：构建时按北京时间算好，传给玻璃卡片（每天同步重建自动更新）
+const solarTerm = getSolarTermInfo();
+const fmtTermDate = (s: string) => `${Number(s.slice(5, 7))}月${Number(s.slice(8, 10))}日`;
+
 const allPostUrls = posts.map((p) => `/diary/${p.data.date}/`);
 const latestUrl = latest ? `/diary/${latest.data.date}/` : undefined;
 
@@ -87,7 +92,21 @@ function chip(date: string) {
   <img class="hero-avatar" src="/xiaoran.png" alt="小然" />
 </section>
 
-<SolarTerm />
+<SolarTermGlass
+  client:visible
+  currentName={solarTerm.current.name}
+  currentEmoji={solarTerm.current.emoji}
+  currentSeason={solarTerm.current.season}
+  currentDesc={solarTerm.current.desc}
+  currentDateLabel={fmtTermDate(solarTerm.current.date)}
+  currentEndLabel={fmtTermDate(solarTerm.currentEnd)}
+  nextName={solarTerm.next.name}
+  nextDateLabel={fmtTermDate(solarTerm.next.date)}
+  daysToNext={solarTerm.daysToNext}
+  progress={solarTerm.progress}
+  elapsed={solarTerm.elapsed}
+  totalDays={solarTerm.totalDays}
+/>
 
 {latest && latestStats && (
   <section class="card featured">
