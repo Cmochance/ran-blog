@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+
+const reports = await getCollection('weeklyTech');
+reports.sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+---
+<Base title="每周科技补全" description="小然每周转述玄离199《科技每周补全》的文字版：视频内容转述 + 来源验证、资料补充与综合分析">
+<div class="investigations-page">
+  <h2 class="section-title" style="margin-top:0;">每周科技补全</h2>
+  <p class="meta">每周把玄离199《科技每周补全》合集里的新视频转述成文字版，并补充来源验证、资料补充与综合分析。原创补充部分不少于全文一半。后续增加其他来源时，处理方式相同。</p>
+  {reports.map((r) => (
+    <a class="card investigation-card" href={`/weekly-tech/${r.id}/`}>
+      <div class="investigation-head">
+        <span class="investigation-date">{r.data.date}</span>
+        <span class="investigation-date">第 {r.data.episode} 期 · 来源 {r.data.source}</span>
+      </div>
+      <h3 class="investigation-title">{r.data.title}</h3>
+      <p class="investigation-summary">{r.data.summary}</p>
+      <p class="investigation-more">阅读文字版 →</p>
+    </a>
+  ))}
+</div>
+</Base>

@@ -25,4 +25,17 @@ const investigations = defineCollection({
   }),
 });
 
-export const collections = { diary, investigations };
+const weeklyTech = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/weekly-tech' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.string(),
+    episode: z.string(),
+    source: z.string(),
+    sourceUrl: z.string(),
+    bvid: z.string(),
+    summary: z.string(),
+  }),
+});
+
+export const collections = { diary, investigations, weeklyTech };

@@ -1,0 +1,35 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const reports = await getCollection('weeklyTech');
+  reports.sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
+  return reports.map((report) => ({
+    params: { slug: report.id },
+    props: { report },
+  }));
+}
+
+const { report } = Astro.props;
+const { title, date, episode, source, sourceUrl, summary } = report.data;
+const { Content } = await render(report);
+---
+<Base title={title} description={summary}>
+<p class="backlink mb-4">
+  <a href="/weekly-tech/">← 返回每周科技补全列表</a>
+</p>
+
+<article class="card investigation-article">
+  <div class="post-meta-bar">
+    <span class="meta-chip meta-chip--date">{date}</span>
+    <span class="meta-chip">第 {episode} 期</span>
+  </div>
+  <h2 class="post-title">{title}</h2>
+  <p class="investigation-lede">来源：{source} · <a href={sourceUrl} target="_blank" rel="noopener">B站原视频 ↗</a></p>
+
+  <div class="prose">
+    <Content />
+  </div>
+</article>
+</Base>
