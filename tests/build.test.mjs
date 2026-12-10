@@ -132,6 +132,10 @@ test('diary post page retains audio, comments, subscribe, and prev/next nav', ()
   }
   assert.ok(!html.includes('<astro-slot>'), 'BackLinkGlass must render real React <a>, not <astro-slot>');
   assert.ok(!html.includes('text-neutral-500 tabular-nums">0<'), 'RangeSlider must hide numeric showValue label');
+  // Meters 玻璃版：2026-11-21 有心情/饥饿度/能量数值，应出现玻璃卡片
+  const html1121 = readDist('diary/2026-11-21/index.html');
+  assert.ok(html1121.includes('meters-glass'), 'dist/diary/2026-11-21/index.html missing meters-glass');
+  assert.ok(html1121.includes('饥饿度'), 'dist/diary/2026-11-21/index.html missing 饥饿度 meter');
   // 相关日记：2026-11-20 与多篇共享 DeepSeek Harness 等关键词，应出现推荐区
   assert.ok(html.includes('related-posts'), 'dist/diary/2026-11-20/index.html missing related-posts section');
   assert.ok(html.includes('相关日记'), 'dist/diary/2026-11-20/index.html missing 相关日记 heading');
