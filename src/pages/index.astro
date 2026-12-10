@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import AudioPlayer from '../components/AudioPlayer.astro';
 import DiaryHeatmap from '../components/DiaryHeatmap.astro';
 import KeywordCloud from '../components/KeywordCloud.astro';
-import Meters from '../components/Meters.astro';
+import MetersGlass from '../components/ran/MetersGlass';
 import MoodChart from '../components/MoodChart.astro';
 import SolarTermGlass from '../components/ran/SolarTermGlass';
 import { getSolarTermInfo } from '../utils/solarTerms.mjs';
@@ -121,7 +121,7 @@ function chip(date: string) {
     </div>
     <h3><a href={`/diary/${latest.data.date}/`}>{latest.data.title}</a></h3>
     {latest.data.audio ? <AudioPlayer src={latest.data.audio} title="今日播音" compact={true} /> : null}
-    <Meters mood={latest.data.mood} hunger={latest.data.hunger} energy={latest.data.energy} />
+    <MetersGlass client:visible mood={latest.data.mood} hunger={latest.data.hunger} energy={latest.data.energy} />
     <p class="excerpt">{latestStats.summaryExcerpt}</p>
     {latestStats.moodQuote && latestStats.moodQuote !== latestStats.summaryExcerpt && (
       <MoodSpotlightCard client:visible quote={latestStats.moodQuote} />

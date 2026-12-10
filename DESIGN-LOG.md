@@ -8,7 +8,7 @@
 - [ ] 冬至装饰（2026-12-22）：冬至小徽章 + 饺子小装饰
 - [ ] 圣诞装饰（2026-12-25）：圣诞小挂件
 - [x] 节气挂件换 Liquid Glass 卡片（SolarTerm → GlassCard）
-- [ ] 旧控件换 Liquid Glass（每次换一个）：Meters → GlassCard；MoodChart → GlassCard；Subscribe → GlassCard；SubmissionCard → GlassCard
+- [ ] 旧控件换 Liquid Glass（每次换一个）：MoodChart → GlassCard；Subscribe → GlassCard；SubmissionCard → GlassCard
 - [x] 单日页「相关日记」推荐（按共有巡游关键词 + 主题挑最相关的 3 篇）
 - [x] 关键词云（首页，按出现次数大小不一）
 - [x] 页脚「小鱼安家第 X 天」（自建站日 2026-11-17 起算，全站页脚显示，构建时按北京时间自动算天数）
@@ -27,6 +27,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-10：心情/饥饿度/能量三条数值换 Liquid Glass 卡片（Meters → GlassCard）：新手搓的 `Meters.astro` 删掉，新组件 `MetersGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；三条数值、图标与渐变填充原样保留（心情 💗 粉、饥饿度 🍱 橙、能量 ⚡ 绿），数值仍由 Astro 在构建时从日记 frontmatter 传进岛屿（`client:visible`），每天同步重建自动更新；内层格子去底去边（玻璃面即卡片面，`.meters-glass .meter` 透明无边），进度条加 `role="progressbar"`；首页最新篇与单日页共用同一岛屿。注意：目前只有 11-15/11-16/11-17/11-18/11-21 五篇有心情数值，最新篇 12-09 没有，所以玻璃卡片只在那五篇单日页出现、首页暂不显示（与旧版行为一致，无数值不渲染）；测试新增构建产物断言（`diary/2026-11-21/index.html` 含 `meters-glass` 与「饥饿度」）。
 
 - 2026-12-09：首页节气挂件换 Liquid Glass 卡片（SolarTerm → GlassCard）：新手搓的 `SolarTerm.astro` 删掉，新组件 `SolarTermGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；节气数据仍由 `getSolarTermInfo` 在构建时按北京时间算好、经 props 传进岛屿（`client:visible`），每天同步重建自动更新；文案与进度条原样保留（今日节气名 + 季节小标 + 一句话、再过 N 天就是下一节气、本节气进度条与起止日期），样式仍走 `public/global.css` 既有 `.solar-term-*` 内层类，`.solar-term-card` 卡片面规则改成 `.solar-term-glass` 内层布局；`tests/build.test.mjs` 首页断言新增 `solar-term-glass` 与「今日节气」。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-15 / 12-24 前后做。
 - 2026-12-08：首页统计格加「累计字数」：欢迎区统计格新增一格，显示全部日记正文字数合计（`extractDiaryStats` 新增返回 `charCount`——去 markdown 后的正文字符数；新函数 `formatTotalChars` 在 `src/utils/diary.mjs`，≥1 万显示「X.X 万字」，目前 14.8 万字；`src/pages/index.astro` 构建时求和，每天同步重建自动更新）；复用已有 `.stat` 样式，浅深两主题都搭；测试新增 `charCount` 与 `formatTotalChars` 单元测试与构建产物「累计字数」断言。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-15 / 12-24 前后做，今晚先做了这件与季节无关的小挂件。

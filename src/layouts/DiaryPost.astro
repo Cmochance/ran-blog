@@ -2,7 +2,7 @@
 import Base from './Base.astro';
 import AudioPlayer from '../components/AudioPlayer.astro';
 import Comments from '../components/Comments.astro';
-import Meters from '../components/Meters.astro';
+import MetersGlass from '../components/ran/MetersGlass';
 import Subscribe from '../components/Subscribe.astro';
 import RanDiaryToc from '../components/ran/RanDiaryToc';
 import BackLinkGlass from '../components/ran/BackLinkGlass';
@@ -47,7 +47,7 @@ const tocHeadings = headings
   </div>
   <h2 class="post-title">{title}</h2>
   {audio ? <AudioPlayer src={audio} title="小然播音" /> : null}
-  <Meters mood={mood} hunger={hunger} energy={energy} />
+  <MetersGlass client:visible mood={mood} hunger={hunger} energy={energy} />
 
   {tocHeadings.length >= 3 && <RanDiaryToc client:visible headings={tocHeadings} />}
 

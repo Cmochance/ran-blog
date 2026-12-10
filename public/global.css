@@ -803,6 +803,16 @@ html[data-theme="dark"] .featured {
   font-variant-numeric: tabular-nums;
 }
 
+/* Meters 玻璃版：玻璃面即卡片面，内层格子去底去边 */
+.meters-glass {
+  margin: 0;
+}
+
+.meters-glass .meter {
+  background: transparent;
+  border: 0;
+}
+
 /* Article Basics */
 article h2 {
   margin-top: 1.3em;
