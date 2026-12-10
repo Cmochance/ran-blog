@@ -7,6 +7,7 @@ const ROOT = process.cwd();
 const DIST_DIR = path.join(ROOT, 'dist');
 const DIARY_DIR = path.join(ROOT, 'src', 'content', 'diary');
 const INVESTIGATIONS_DIR = path.join(ROOT, 'src', 'content', 'investigations');
+const WEEKLY_TECH_DIR = path.join(ROOT, 'src', 'content', 'weekly-tech');
 
 function walkFiles(dir, extFilter) {
   const results = [];
@@ -41,6 +42,15 @@ function getInvestigationSlugs() {
     .sort();
 }
 
+function getWeeklyTechSlugs() {
+  if (!fs.existsSync(WEEKLY_TECH_DIR)) return [];
+  return fs
+    .readdirSync(WEEKLY_TECH_DIR)
+    .filter((f) => /^[a-z0-9]+(?:-[a-z0-9]+)*\.md$/.test(f))
+    .map((f) => f.slice(0, -3))
+    .sort();
+}
+
 test('dist contains all expected static routes and assets', () => {
   assert.ok(fs.existsSync(DIST_DIR), 'dist/ directory must exist (run npm run build first)');
 
@@ -53,6 +63,7 @@ test('dist contains all expected static routes and assets', () => {
     'investigations/poteto-prompt/index.html',
     'investigations/blink-new/index.html',
     'investigations/dafeiyu-qq/index.html',
+    'weekly-tech/index.html',
     'subscribe/index.html',
     'rss.xml',
     'search-index.json',
@@ -66,6 +77,10 @@ test('dist contains all expected static routes and assets', () => {
 
   for (const slug of getInvestigationSlugs()) {
     requiredFiles.push(`investigations/${slug}/index.html`);
+  }
+
+  for (const slug of getWeeklyTechSlugs()) {
+    requiredFiles.push(`weekly-tech/${slug}/index.html`);
   }
 
   for (const rel of requiredFiles) {
@@ -176,6 +191,32 @@ test('investigations list and detail pages contain verdict, key figures, figure 
     'https://x.com/lawrencew_zen/status/2128916926936256717',
   ]) {
     assert.ok(postHtml.includes(token), `dist/investigations/poteto-prompt/index.html missing: ${token}`);
+  }
+});
+
+test('weekly-tech list and detail pages contain source attribution and episode info', () => {
+  const listHtml = readDist('weekly-tech/index.html');
+  for (const token of [
+    '每周科技补全',
+    '/weekly-tech/131/',
+    '第 131 期',
+    '来源 玄离199',
+    '2026-12-06',
+  ]) {
+    assert.ok(listHtml.includes(token), `dist/weekly-tech/index.html missing: ${token}`);
+  }
+
+  const postHtml = readDist('weekly-tech/131/index.html');
+  for (const token of [
+    '科技补全131',
+    '来源：玄离199',
+    'https://www.bilibili.com/video/BV1HskYzWEUP',
+    '第 131 期',
+    '来源验证',
+    '资料补充',
+    '综合分析',
+  ]) {
+    assert.ok(postHtml.includes(token), `dist/weekly-tech/131/index.html missing: ${token}`);
   }
 });
 
