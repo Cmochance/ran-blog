@@ -102,6 +102,8 @@ test('homepage retains core branding, navigation, widgets, and diary links', () 
     'jkcnrgqdiwiggiznbwfu.supabase.co/rest/v1/rpc',
     'mood-chart',
     'mood-tooltip',
+    'mood-chart-glass',
+    '心情 · 能量小曲线',
     'solar-term-glass',
     '今日节气',
     '再过',
