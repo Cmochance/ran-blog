@@ -4,7 +4,7 @@ import AudioPlayer from '../components/AudioPlayer.astro';
 import DiaryHeatmap from '../components/DiaryHeatmap.astro';
 import KeywordCloud from '../components/KeywordCloud.astro';
 import MetersGlass from '../components/ran/MetersGlass';
-import MoodChart from '../components/MoodChart.astro';
+import MoodChartGlass from '../components/ran/MoodChartGlass';
 import SolarTermGlass from '../components/ran/SolarTermGlass';
 import { getSolarTermInfo } from '../utils/solarTerms.mjs';
 import Subscribe from '../components/Subscribe.astro';
@@ -130,7 +130,7 @@ function chip(date: string) {
   </section>
 )}
 
-<MoodChart posts={posts.map((p) => ({ date: p.data.date, mood: p.data.mood, energy: p.data.energy }))} />
+<MoodChartGlass client:visible posts={posts.map((p) => ({ date: p.data.date, mood: p.data.mood, energy: p.data.energy }))} />
 
 <Subscribe />
 
