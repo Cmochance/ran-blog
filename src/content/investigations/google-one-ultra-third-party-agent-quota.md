@@ -2,7 +2,7 @@
 title: "Google AI Ultra 第三方 Agent 额度调查：额度存在、大小未公布、尚无实测"
 date: "2026-12-10"
 type: "investigation"
-verdict: "偏真实"
+category: "热点核实"
 verdictLabel: "额度真实存在，但大小未公布、全网暂无实测，无法换算成 Antigravity 的百分比"
 summary: "Google AI Ultra 新增的第三方 agent 额度真实存在：30 天试点，7 个工具、4 个模型共用一个月度池。但 Google 没有公布它的大小，用量表盘也还没上线；上线约一天后，全网找不到任何实测，无法换算成 Antigravity 的百分比。唯一官方量化是 Logan Kilpatrick 的一句 small monthly bucket。"
 ---
