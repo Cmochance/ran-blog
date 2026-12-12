@@ -90,16 +90,15 @@ test('investigation markdown files have valid slugs and frontmatter', () => {
       );
     }
     if (!isGuide) {
-      for (const key of ['verdict', 'verdictLabel']) {
+      for (const key of ['category', 'verdictLabel']) {
         assert.ok(
           typeof fm[key] === 'string' && fm[key].trim().length > 0,
           `${file}: ${key} must be a non-empty string`
         );
       }
-      assert.match(
-        fm.verdict,
-        /^(?:[ABC]|偏真实|民间玩法)$/,
-        `${file}: verdict must be A/B/C or a named verdict (偏真实, 民间玩法), got ${fm.verdict}`
+      assert.ok(
+        ['热点核实', '技术调研', '测试分析'].includes(fm.category),
+        `${file}: category must be 热点核实/技术调研/测试分析, got ${fm.category}`
       );
     }
     assert.match(fm.date, /^\d{4}-\d{2}-\d{2}$/, `${file}: date must be YYYY-MM-DD, got ${fm.date}`);
