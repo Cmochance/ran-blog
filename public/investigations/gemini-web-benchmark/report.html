@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gemini-Web 代码审查模式与思考档位 12 组全矩阵实测报告</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-muted: #f1f5f9;
+    --fg: #0f172a;
+    --fg-muted: #475569;
+    --border: #e2e8f0;
+    --primary: #2563eb;
+    --primary-fg: #ffffff;
+    --teal: #0d9488;
+    --amber: #d97706;
+    --purple: #7c3aed;
+    --rose: #e11d48;
+    --badge-bg: #e2e8f0;
+    --badge-fg: #1e293b;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-muted: #1e293b;
+      --fg: #f1f5f9;
+      --fg-muted: #94a3b8;
+      --border: #1f2937;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --teal: #14b8a6;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --rose: #fb7185;
+      --badge-bg: #1e293b;
+      --badge-fg: #e2e8f0;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 20px 64px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  header.hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 28px;
+    box-shadow: var(--shadow);
+  }
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--primary);
+    margin-bottom: 6px;
+  }
+  h1 {
+    margin: 0 0 8px 0;
+    font-size: 22px;
+    line-height: 1.35;
+  }
+  .subtitle {
+    margin: 0;
+    color: var(--fg-muted);
+    font-size: 13.5px;
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 540px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .kpi-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .kpi-title {
+    font-weight: 700;
+    font-size: 14.5px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--badge-bg);
+    color: var(--badge-fg);
+    white-space: nowrap;
+  }
+  .badge-primary { background: var(--primary); color: var(--primary-fg); }
+  .badge-teal { background: var(--teal); color: #ffffff; }
+  .badge-warn { background: var(--rose); color: #ffffff; }
+  .kpi-big {
+    font-size: 26px;
+    font-weight: 800;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    margin: 2px 0 4px;
+  }
+  .kpi-sub {
+    color: var(--fg-muted);
+    font-size: 12px;
+  }
+  .kpi-metrics {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+  }
+  .metric-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  h2 {
+    font-size: 16px;
+    margin: 0 0 14px 0;
+  }
+  .two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+  .bar-group {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 148px 1fr 84px;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+  }
+  .bar-track {
+    height: 20px;
+    background: var(--surface-muted);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+  }
+  .c-blue { background: var(--primary); }
+  .c-teal { background: var(--teal); }
+  .c-amber { background: var(--amber); }
+  .c-purple { background: var(--purple); }
+  .c-rose { background: var(--rose); }
+  .legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--fg-muted);
+    margin-top: 12px;
+  }
+  .dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    font-weight: 600;
+    color: var(--fg-muted);
+    background: var(--surface-muted);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  .hit { font-weight: 700; color: var(--teal); }
+  .partial { font-weight: 700; color: var(--amber); }
+  .miss { font-weight: 700; color: var(--rose); }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 11.5px;
+    background: var(--surface-muted);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .callout-list {
+    margin: 0;
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  details {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    background: var(--surface-muted);
+    margin-top: 10px;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 13px;
+  }
+  details p, details ul {
+    margin: 8px 0 0 0;
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div class="eyebrow">mochan-skills · Benchmark Archive · 2026-12-12</div>
+    <h1>Gemini-Web 代码审查模式（Chat vs Tasks）与思考档位（低/中/高）12 组全矩阵实测报告</h1>
+    <p class="subtitle">
+      测试环境：macOS 本地 Google Chrome 158.0.8127.109（独立单标签后台窗口 + <code>orca computer</code> 原生 AXPress 点击 + JXA DataTransfer 挂载 + <code>@adaptive-review</code> 技能芯片）。测试样本选自 Google Drive <code>OrcaSync/</code> 三份跨语言真实审查包：<code>CHX-94</code>（Python · 256 KB）、<code>CHX-88</code>（TypeScript Node SSE + React · 437 KB）、<code>CHX-101</code>（Rust + JXA/DOM · 458 KB）。
+    </p>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="panel">
+      <div class="kpi-head">
+        <span class="kpi-title">Chat · Carbon 低</span>
+        <span class="badge">R2 / 极速初筛</span>
+      </div>
+      <div class="kpi-big">97.1s</div>
+      <div class="kpi-sub">三文档平均总耗时（思考均值 13.6s）</div>
+      <div class="kpi-metrics">
+        <div class="metric-row"><span>核心深层真值召回</span><span class="mono partial">52.5% (10.5/20)</span></div>
+        <div class="metric-row"><span>假阳性（幻觉误报）</span><span class="mono miss">1 条 HIGH</span></div>
+        <div class="metric-row"><span>首思考响应 TTFT</span><span class="mono">10.4 ~ 29.7s</span></div>
+        <div class="metric-row"><span>单流直出成功率</span><span class="mono">3/4 (75%)</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="kpi-head">
+        <span class="kpi-title">Chat · Carbon 中</span>
+        <span class="badge badge-primary">Standard R1 默认</span>
+      </div>
+      <div class="kpi-big">418.6s</div>
+      <div class="kpi-sub">三文档平均总耗时（思考均值 ~356s）</div>
+      <div class="kpi-metrics">
+        <div class="metric-row"><span>核心深层真值召回</span><span class="mono hit">82.5% (16.5/20)</span></div>
+        <div class="metric-row"><span>假阳性（幻觉误报）</span><span class="mono hit">0 条 (100% 精准)</span></div>
+        <div class="metric-row"><span>首思考响应 TTFT</span><span class="mono">10.2 ~ 11.7s</span></div>
+        <div class="metric-row"><span>完结率（含刷新回捞）</span><span class="mono hit">3/3 正式全收</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="kpi-head">
+        <span class="kpi-title">Chat · Carbon 高</span>
+        <span class="badge badge-warn">淘汰（长流易断）</span>
+      </div>
+      <div class="kpi-big">511.5s</div>
+      <div class="kpi-sub">三文档平均总耗时（纯思考 469.6s）</div>
+      <div class="kpi-metrics">
+        <div class="metric-row"><span>核心深层真值召回</span><span class="mono partial">80.0% (16/20*)</span></div>
+        <div class="metric-row"><span>假阳性（幻觉误报）</span><span class="mono hit">0 条</span></div>
+        <div class="metric-row"><span>首思考响应 TTFT</span><span class="mono">8.4 ~ 16.2s</span></div>
+        <div class="metric-row"><span>JSON 完整收敛率</span><span class="mono miss">2/4 (50% 截断)</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="kpi-head">
+        <span class="kpi-title">Tasks · Carbon</span>
+        <span class="badge badge-teal">Thorough R1 旗舰</span>
+      </div>
+      <div class="kpi-big">586.7s</div>
+      <div class="kpi-sub">三文档平均总耗时（40+ 步核验 ~542s）</div>
+      <div class="kpi-metrics">
+        <div class="metric-row"><span>核心深层真值召回</span><span class="mono hit">100.0% (20/20)</span></div>
+        <div class="metric-row"><span>假阳性（主动证伪）</span><span class="mono hit">0 条 (100% 精准)</span></div>
+        <div class="metric-row"><span>首思考响应 TTFT</span><span class="mono hit">4.6 ~ 6.5s</span></div>
+        <div class="metric-row"><span>完结率（含刷新回捞）</span><span class="mono hit">3/3 (100%)</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="panel">
+      <h2>1. 耗时拆解：内部思考 / 沙盒核验 vs 正文输出（三文档均值）</h2>
+      <div class="bar-group">
+        <div class="bar-row">
+          <span>Chat · Carbon 低</span>
+          <div class="bar-track">
+            <div class="c-amber" style="width: 3.9%" title="思考 13.6s"></div>
+            <div class="c-blue" style="width: 12.6%" title="输出 83.5s"></div>
+          </div>
+          <span class="mono">1m 37s</span>
+        </div>
+        <div class="bar-row">
+          <span>Chat · Carbon 中</span>
+          <div class="bar-track">
+            <div class="c-amber" style="width: 59.8%" title="思考 ~352s"></div>
+            <div class="c-blue" style="width: 11.5%" title="输出 ~67s"></div>
+          </div>
+          <span class="mono">6m 59s</span>
+        </div>
+        <div class="bar-row">
+          <span>Chat · Carbon 高</span>
+          <div class="bar-track">
+            <div class="c-rose" style="width: 80.0%" title="纯思考 469.6s（易撞 6~10m 前台流超时墙）"></div>
+            <div class="c-blue" style="width: 7.2%" title="输出 41.9s（CHX-101 截断）"></div>
+          </div>
+          <span class="mono">8m 31s</span>
+        </div>
+        <div class="bar-row">
+          <span>Tasks · Carbon</span>
+          <div class="bar-track">
+            <div class="c-teal" style="width: 92.4%" title="服务端多步沙盒工具核验 ~542s"></div>
+            <div class="c-purple" style="width: 7.6%" title="落库生成报告 ~45s"></div>
+          </div>
+          <span class="mono">9m 47s</span>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="dot c-amber"></i>Chat 内部思考</span>
+        <span><i class="dot c-rose"></i>Chat 高档超长思考（断流高危区）</span>
+        <span><i class="dot c-teal"></i>Tasks 多步工具/沙盒证伪</span>
+        <span><i class="dot c-blue"></i>正文与 JSON 输出</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2. 核心深层真值缺陷召回率（按项目与语言栈）</h2>
+      <div class="bar-group">
+        <div class="bar-row">
+          <span>CHX-94 · Chat 低</span>
+          <div class="bar-track"><div class="c-amber" style="width:71.4%"></div></div>
+          <span class="mono partial">71% (5/7)</span>
+        </div>
+        <div class="bar-row">
+          <span>CHX-94 · 中/高/Tasks</span>
+          <div class="bar-track"><div class="c-teal" style="width:100%"></div></div>
+          <span class="mono hit">93% / 86% / 100%</span>
+        </div>
+        <div class="bar-row">
+          <span>CHX-88 · Chat 低</span>
+          <div class="bar-track"><div class="c-rose" style="width:40%"></div></div>
+          <span class="mono miss">40% (2/5)</span>
+        </div>
+        <div class="bar-row">
+          <span>CHX-88 · 中/高/Tasks</span>
+          <div class="bar-track"><div class="c-teal" style="width:100%"></div></div>
+          <span class="mono hit">80% / 100% / 100%</span>
+        </div>
+        <div class="bar-row">
+          <span>CHX-101 · Chat 低</span>
+          <div class="bar-track"><div class="c-rose" style="width:43.8%"></div></div>
+          <span class="mono miss">44% (3.5/8)</span>
+        </div>
+        <div class="bar-row">
+          <span>CHX-101 · 中/高/Tasks</span>
+          <div class="bar-track"><div class="c-teal" style="width:100%"></div></div>
+          <span class="mono hit">75% / 63%* / 100%</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>3. 12 组正式测试原始遥测总表（含断流重跑与刷新回捞记录）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>代码审查包</th>
+            <th>模式与档位</th>
+            <th>TTFT</th>
+            <th>思考/核验阶段</th>
+            <th>总耗时</th>
+            <th>完成路径 / 稳定性观察</th>
+            <th>正文长度</th>
+            <th>JSON 协议</th>
+            <th>检出分布 (H/M/L)</th>
+            <th>真值召回</th>
+            <th>假阳性</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>CHX-94</strong><br/><span class="mono">Python · 255.8 KB</span></td>
+            <td><code>Chat · Carbon 低</code></td>
+            <td class="mono">10.37s</td>
+            <td class="mono">7.26s</td>
+            <td class="mono"><strong>66.56s</strong></td>
+            <td>一次直出完结</td>
+            <td class="mono">10,438</td>
+            <td class="hit">有效</td>
+            <td class="mono">6 (1 / 4 / 1)</td>
+            <td class="partial">5.0 / 7 (71%)</td>
+            <td class="hit">0</td>
+          </tr>
+          <tr>
+            <td><strong>CHX-94</strong></td>
+            <td><code>Chat · Carbon 中</code></td>
+            <td class="mono">11.04s</td>
+            <td class="mono">279.15s</td>
+            <td class="mono"><strong>291.10s</strong></td>
+            <td>首试 102.2s 半句断流（未启用 reload）；复测直出完结</td>
+            <td class="mono">12,854</td>
+            <td class="hit">有效</td>
+            <td class="mono">7 (2 / 4 / 1)</td>
+            <td class="hit">6.5 / 7 (93%)</td>
+            <td class="hit">0</td>
+          </tr>
+          <tr>
+            <td><strong>CHX-94</strong></td>
+            <td><code>Chat · Carbon 高</code></td>
+            <td class="mono">16.17s</td>
+            <td class="mono">347.47s (38步)</td>
+            <td class="mono"><strong>375.95s</strong></td>
+            <td>首试 401.2s 纯思考阶段断流零正文；复测直出完结</td>
+            <td class="mono">12,652</td>
+            <td class="hit">有效</td>
+            <td class="mono">6 (2 / 3 / 1)</td>
+            <td class="hit">6.0 / 7 (86%)</td>
+            <td class="hit">0</td>
+          </tr>
+          <tr>
+            <td><strong>CHX-94</strong></td>
+            <td><code>Tasks · Carbon</code></td>
+            <td class="mono hit">6.20s</td>
+            <td class="mono">494.68s</td>
+            <td class="mono"><strong>563.51s</strong></td>
+            <td>一次完成（命中僵尸 <code>aria-busy</code> JSON 回捞）</td>
+            <td class="mono">15,371</td>
+            <td class="hit">有效</td>
+            <td class="mono">7 (2 / 4 / 1)</td>
+            <td class="hit">7.0 / 7 (100%)</td>
+            <td class="hit">0</td>
+          </tr>
+          <tr>
+            <td><strong>CHX-88</strong><br/><span class="mono">TS/SSE/React · 437.2 KB</span></td>
+            <td><code>Chat · Carbon 低</code></td>
+            <td class="mono">29.65s</td>
+            <td class="mono">20.75s</td>
+            <td class="mono"><strong>136.10s</strong></td>
+            <td>首试 138.5s 断流；复测直出完结</td>
+            <td class="mono">11,376</td>
+            <td class="hit">有效</td>
+            <td class="mono">6 (1 / 3 / 2)</td>
+            <td class="miss">2.0 / 5 (40%)*</td>
+            <td class="hit">0</td>
+          </tr>
+          <tr>
+            <td><strong>CHX-88</strong></td>
+            <td><code>Chat · Carbon 中</code></td>
+            <td class="mono">10.18s</td>
+            <td class="mono">~365s+ (6步)</td>
+            <td class="mono"><strong>473.73s</strong></td>
+            <td class="hit">前台流断连 → <code>t.reload()</code> 单次刷新 100% 无损找回</td>
+            <td class="mono">10,243</td>
+            <td class="partial">有效(F2枚举漂移)</td>
+            <td class="mono">4 (1 / 3 / 0)</td>
+            <td class="hit">4.0 / 5 (80%)</td>
+            <td class="hit">0</td>
+          </tr>
+          <tr>
+            <td><strong>CHX-88</strong></td>
+            <td><code>Chat · Carbon 高</code></td>
+            <td class="mono">12.18s</td>
+            <td class="mono">465.53s (40步)</td>
+            <td class="mono"><strong>516.42s</strong></td>
+            <td>直出完结</td>
+            <td class="mono">12,700</td>
+            <td class="hit">有效</td>
+            <td class="mono">6 (1 / 3 / 2)</td>
+            <td class="hit">5.0 / 5 (100%)</td>
+            <td class="hit">0</td>
+          </tr>
+          <tr>
+            <td><strong>CHX-88</strong></td>
+            <td><code>Tasks · Carbon</code></td>
+            <td class="mono hit">4.56s</td>
+            <td class="mono">~530s+</td>
+            <td class="mono"><strong>599.02s</strong></td>
+            <td class="hit">前台流断连 → <code>t.reload()</code> 单次刷新 100% 无损找回</td>
+            <td class="mono">10,429</td>
+            <td class="hit">有效</td>
+            <td class="mono">6 (1 / 3 / 2)</td>
+            <td class="hit">5.0 / 5 (100%)</td>
+            <td class="hit">0</td>
+          </tr>
+          <tr>
+            <td><strong>CHX-101</strong><br/><span class="mono">Rust + JXA · 457.9 KB</span></td>
+            <td><code>Chat · Carbon 低</code></td>
+            <td class="mono">11.95s</td>
+            <td class="mono">12.84s</td>
+            <td class="mono"><strong>88.69s</strong></td>
+            <td>一次直出完结</td>
+            <td class="mono">13,167</td>
+            <td class="hit">有效</td>
+            <td class="mono">7 (3 / 3 / 1)</td>
+            <td class="miss">3.5 / 8 (44%)</td>
+            <td class="miss">1 (HIGH)</td>
+          </tr>
+          <tr>
+            <td><strong>CHX-101</strong></td>
+            <td><code>Chat · Carbon 中</code></td>
+            <td class="mono">11.69s</td>
+            <td class="mono">425.05s</td>
+            <td class="mono"><strong>491.03s</strong></td>
+            <td>一次直出完结（JSON 字符串内嵌标记词触发 <code>rfind</code> 边界）</td>
+            <td class="mono">15,386</td>
+            <td class="hit">外层有效</td>
+            <td class="mono">8 (4 / 3 / 1)</td>
+            <td class="hit">6.0 / 8 (75%)</td>
+            <td class="hit">0</td>
+          </tr>
+          <tr>
+            <td><strong>CHX-101</strong></td>
+            <td><code>Chat · Carbon 高</code></td>
+            <td class="mono">15.23s</td>
+            <td class="mono">595.66s</td>
+            <td class="mono"><strong>642.01s</strong></td>
+            <td class="miss">思考近 10m 后在正文第 5 条半句截断，服务端亦未落库 JSON</td>
+            <td class="mono">6,733</td>
+            <td class="miss">缺失 (截断)</td>
+            <td class="mono">残文 5 条</td>
+            <td class="partial">5.0 / 8 (无JSON)</td>
+            <td class="hit">0</td>
+          </tr>
+          <tr>
+            <td><strong>CHX-101</strong></td>
+            <td><code>Tasks · Carbon</code></td>
+            <td class="mono hit">6.52s</td>
+            <td class="mono">589.27s (43步)</td>
+            <td class="mono"><strong>597.55s</strong></td>
+            <td>一次直出完结（43 步工具核验 + 主动排除假阳性）</td>
+            <td class="mono">16,719</td>
+            <td class="hit">外层有效</td>
+            <td class="mono">8 (6 / 2 / 0)</td>
+            <td class="hit">8.0 / 8 (100%)</td>
+            <td class="hit">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>4. 三文档 × 四模式 深水区真值缺陷逐条命中矩阵（全部经本地源码核验）</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>文档</th>
+            <th>缺陷编号与源码级根因描述</th>
+            <th>Chat 低</th>
+            <th>Chat 中</th>
+            <th>Chat 高</th>
+            <th>Tasks Carbon</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td rowspan="4"><strong>CHX-94</strong><br/><code>linear-idx</code></td>
+            <td><code>H1</code> <code>graphql_request</code> 放行非回环明文 <code>http://</code> + 默认 <code>HTTPRedirectHandler</code> 30x 跨源转发 <code>Authorization</code> 头泄露 API Key</td>
+            <td class="hit">完整命中</td>
+            <td class="partial">半命中 (仅明文HTTP)</td>
+            <td class="hit">完整命中</td>
+            <td class="hit">完整命中</td>
+          </tr>
+          <tr>
+            <td><code>H2</code> <strong>macOS <code>/tmp → private/tmp</code> 系统软链</strong>触发 <code>atomic_write_text</code> <code>target.parent.is_symlink()</code>，致标准示例 <code>doc get --out /tmp/plan.md</code> 100% 失败</td>
+            <td class="miss">漏检</td>
+            <td class="hit">命中 (F1 HIGH)</td>
+            <td class="hit">命中 (F2 HIGH)</td>
+            <td class="hit">命中 (F2 HIGH)</td>
+          </tr>
+          <tr>
+            <td><code>M1..M4</code> <code>doc create --link-attachment</code> 二阶段失败丢 <code>slugId/url</code> / HTTP 400 吞 GraphQL 错误体及未捕异常 / <code>lines[0]</code> 违背首非空行契约 / <code>documents(first:50)</code> 静默截断</td>
+            <td class="hit">4 / 4 全中</td>
+            <td class="hit">4 / 4 全中</td>
+            <td class="hit">4 / 4 全中</td>
+            <td class="hit">4 / 4 全中</td>
+          </tr>
+          <tr>
+            <td><code>L1</code> <code>extract_doc_lookup_id</code> 使用 <code>after.rsplit('/', 1)[-1]</code>，对带子路由 URL（如 <code>.../edit</code>）误提取为 <code>"edit"</code></td>
+            <td class="miss">漏检</td>
+            <td class="hit">命中 (F7)</td>
+            <td class="miss">漏检</td>
+            <td class="hit">命中 (F7)</td>
+          </tr>
+
+          <tr>
+            <td rowspan="4"><strong>CHX-88</strong><br/><code>runs-spa</code></td>
+            <td><code>H1</code> 活跃 <code>/admin/api/runs/stream</code> SSE 连接无停机中断信号，阻塞 <code>server.close()</code> 满 8 秒触发 <code>forceTimer process.exit(1)</code> 强退</td>
+            <td class="miss">漏检</td>
+            <td class="hit">命中 (F1 HIGH)</td>
+            <td class="hit">命中 (F1 HIGH)</td>
+            <td class="hit">命中 (F1 HIGH)</td>
+          </tr>
+          <tr>
+            <td><code>M1 + M2</code> <code>useRunsStream</code> 忽略重连 <code>hello.version</code> 不刷新缓存致状态永久陈旧 / <code>RunDetail</code> 缺 10s 离线降级轮询且隐藏挂载聚焦漏请求</td>
+            <td class="miss">0 / 2 全漏</td>
+            <td class="hit">2 / 2 全中</td>
+            <td class="hit">2 / 2 全中</td>
+            <td class="hit">2 / 2 全中</td>
+          </tr>
+          <tr>
+            <td><code>M3 + L1</code> <code>LIMIT 50</code> 按 <code>available_at</code> 混排导致积压 PENDING 饿死 RUNNING 任务且丢 <code>isExecuting</code> 守卫 / 同毫秒 <code>getChangeMarker</code> 漏推</td>
+            <td class="hit">2 / 2 全中</td>
+            <td class="partial">1 / 2 (漏 L1)</td>
+            <td class="hit">2 / 2 全中</td>
+            <td class="hit">2 / 2 全中</td>
+          </tr>
+          <tr>
+            <td><code>额外独立真值</code> 前端 <code>RUN_ID_SEGMENT_RE</code> 拒大写致 <code>#/runs/CHX-700</code> 失效（低档独占） / <code>applyAdminSecurityHeaders</code> <code>_includeCsp</code> 死参数（Tasks 独占）</td>
+            <td class="hit">命中路由正则</td>
+            <td>—</td>
+            <td>—</td>
+            <td class="hit">命中 CSP 死参</td>
+          </tr>
+
+          <tr>
+            <td rowspan="5"><strong>CHX-101</strong><br/><code>chrome-drv</code></td>
+            <td><code>H1 + H4 + H5</code> <code>u.startsWith("https://gemini.google.com")</code> 域名前缀欺骗注入源码包 / <code>edEmpty</code> 空编辑器假发送死等 1h / 跨资料卡 <code>accounts.google.com</code> 误拦与无 Sync 串窗</td>
+            <td class="partial">2.5 / 3 (漏无Sync)</td>
+            <td class="hit">3 / 3 全中</td>
+            <td class="hit">3 / 3 (后文断流)</td>
+            <td class="hit">3 / 3 全中</td>
+          </tr>
+          <tr>
+            <td><code>H2</code> <code>archive_thread</code> 向上爬 5 层父节点越界进入侧栏总容器<strong>误删用户置顶个人对话</strong> + 侧栏折叠/懒加载未就绪静默假归档</td>
+            <td class="miss">漏检</td>
+            <td class="partial">半命中 (漏越界误删)</td>
+            <td class="hit">完整命中 (F3)</td>
+            <td class="hit">完整命中 (F6)</td>
+          </tr>
+          <tr>
+            <td><code>H3 + M1</code> 僵尸 <code>aria-busy</code> 熔断因 JS <code>ready=false</code> 置空 <code>text</code> 误丢已产出 JSON 报告 / 文件名前 10 字符 <code>"mochan-ski"</code> 全页查重致 R2 附件假阳性</td>
+            <td class="miss">0 / 2 全漏</td>
+            <td class="hit">2 / 2 全中</td>
+            <td class="partial">1 / 2 (F6前截断)</td>
+            <td class="hit">2 / 2 (+短超时死循环)</td>
+          </tr>
+          <tr>
+            <td><code>H6 + H7</code> <code>(querySelector(...) || {}).getAttribute(...)</code> 空对象抛 <code>TypeError</code> 崩溃 / <strong><code>chrome_jxa.rs:265</code> 在 <code>exit 0</code> 时嗅探 stdout 误杀含 <code>JavaScript+(12)</code> 的正常报告</strong></td>
+            <td class="miss">0 / 2 漏检</td>
+            <td class="miss">0 / 2 漏检</td>
+            <td class="miss">截断未触及</td>
+            <td class="hit">2 / 2 全场独占检出!</td>
+          </tr>
+          <tr>
+            <td><code>假阳性控制</code> 误报 JXA <code>chrome.windows.byId(string)</code> 必抛 <code>-1728</code>（实测 Scripting Bridge 自动桥接字符串数值 ID）</td>
+            <td class="miss">误报 1 条 HIGH (F2)</td>
+            <td class="hit">0 误报</td>
+            <td class="hit">0 误报</td>
+            <td class="hit">第 7 步主动核验证伪!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>5. 关键架构洞察与 adaptive-review 落地分级路由决策</h2>
+    <ul class="callout-list">
+      <li><strong>分级路由矩阵（<code>gemini_mode: "auto"</code> + <code>gemini_thinking: "auto"</code>）</strong>：
+        <code>thorough</code> 档 <code>R1</code> 自动切 <strong><code>Tasks + Carbon</code></strong>（100% 召回 + 40 步主动证伪 0 假阳性）；
+        <code>standard</code> 档 <code>R1</code> 自动切 <strong><code>Chat + Carbon (medium)</code></strong>（82.5% 召回 + 0 假阳性，省 Tasks 配额且提速 20%~48%）；
+        <code>R2</code> 增量清单核验（及 <code>--force-web</code> 下的 <code>quick</code>）自动切 <strong><code>Chat + Carbon (low)</code></strong>（1~2 分钟极速核验闭合情况）。
+      </li>
+      <li><strong>UI 切换顺序与遮罩清理不变量</strong>：<code>Tasks</code> 模式下 Gemini Web 无「思考等级」二级菜单；准备新会话时必须<strong>先切换 <code>对话 / 任务</code> 模式</strong>，再选模型与思考等级（仅 <code>Chat</code> 模式展开思考子菜单），并在末尾强制点击 <code>.cdk-overlay-backdrop</code> 确保无悬空菜单遮挡无障碍树中的「发送」按钮。</li>
+      <li><strong>长耗时流断连自动 <code>reload</code> 回捞</strong>：实测 >6 分钟任务常遇前台流静默断开，但 Google 服务端后台已完成落库；轮询器在判定 <code>WEB_SESSION_STOPPED_WITHOUT_OUTPUT</code> 前对已获 <code>/app/&lt;slug&gt;</code> 的会话自动执行一次刷新重采，可 100% 消除假超时。</li>
+      <li><strong>修复两项实测顺带暴露的解析与驱动边界</strong>：① <code>chrome_jxa.rs</code> 仅在 <code>!status.success()</code> 时才判定 <code>CHROME_APPLE_EVENTS_JS_DISABLED</code>；② <code>extract_review_json</code> 应对报告 JSON 字符串值内部引用字面量 <code>&lt;&lt;&lt;REVIEW_JSON_START&gt;&gt;&gt;</code> 时的外层标记定位。</li>
+    </ul>
+
+    <details>
+      <summary>附：本次评测方法学与控制变量说明</summary>
+      <p>
+        1. 全部实验共执行 15 次真实提交（12 组正式入表样本 + 3 次接入 <code>reload()</code> 前的前台断流初试），在相同 Google 账号资料卡（<code>Profile 2</code>）独立单标签后台 Chrome 窗口串行执行，避免同账号并发排队干扰 TTFT 与总耗时（<code>Chat 低</code> 直出 3/4；<code>Chat 中</code> 4 次尝试中接入 reload 后 2/2 收敛；<code>Chat 高</code> 4 次尝试中 2 次断流丢 JSON，收敛率 2/4 = 50%；<code>Tasks Carbon</code> 3/3 收敛）；<br/>
+        2. <code>reload()</code> 刷新回捞在本实验中于 <code>CHX-88</code>（<code>Chat 中</code> 与 <code>Tasks Carbon</code> 共 2 例）实测成功，其生效前提是浏览器前台流断开但 Google 服务端后台已完成落库；若服务端自身中止生成，单次刷新后仍无完整标记则应正常判败，不承诺普遍无损；<br/>
+        3. <code>Chat 低</code> 的 66.6s~136.1s 耗时测自 R1 全量包（作为 R2 小增量包耗时上界参考），未直接测量 R2 闭合率，实际 R2 仍配合本地独立对抗 Verifier 兜底；<br/>
+        4. 每条候选 Finding 均回到对应版本真实源码逐行核验，区分真阳性（CONFIRMED）与假阳性（REFUTED）。所有测试产生的网页临时会话均已在评测结束后从侧栏清理并关闭测试窗口。
+      </p>
+    </details>
+  </div>
+</div>
+</body>
+</html>
