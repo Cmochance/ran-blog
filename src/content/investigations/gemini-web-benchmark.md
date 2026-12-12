@@ -13,6 +13,31 @@ summary: "用三份跨语言真实代码审查包（Python / TypeScript / Rust�
 
 **结论先行：审查深度要拉满，用 Tasks 模式；日常审查用 Chat 中档；低档只做增量初筛；高档淘汰。** 三份跨语言真实审查包、12 组正式样本实测下来：Tasks 模式把 20 条经源码核验的深层真值缺陷全部检出（100%），且 0 假阳性，代价是平均 586.7 秒；Chat 中档召回 82.5%、同样 0 假阳性，耗时少约三成；Chat 低档快是真快（97.1 秒），但召回只有 52.5%，还误报了 1 条 HIGH；Chat 高档思考最久（纯思考均值 469.6 秒），召回却只有 80.0%，4 次尝试里 2 次断流丢 JSON——多想的那些时间没有换来质量，只换来了断流风险。
 
+<div class="bench-kpi-grid">
+<div class="bench-kpi"><div class="bench-kpi-head"><span class="bench-kpi-title">Chat · Carbon 低</span><span class="bench-badge">R2 / 极速初筛</span></div><div class="bench-kpi-big">97.1s</div><div class="bench-kpi-sub">三文档平均总耗时（思考均值 13.6s）</div><div class="bench-kpi-metrics"><div class="bench-metric"><span>核心深层真值召回</span><b>52.5% (10.5/20)</b></div><div class="bench-metric"><span>假阳性（幻觉误报）</span><b>1 条 HIGH</b></div><div class="bench-metric"><span>首思考响应 TTFT</span><b>10.4 ~ 29.7s</b></div><div class="bench-metric"><span>单流直出成功率</span><b>3/4 (75%)</b></div></div></div>
+<div class="bench-kpi"><div class="bench-kpi-head"><span class="bench-kpi-title">Chat · Carbon 中</span><span class="bench-badge">Standard R1 默认</span></div><div class="bench-kpi-big">418.6s</div><div class="bench-kpi-sub">三文档平均总耗时（思考均值 ~356s）</div><div class="bench-kpi-metrics"><div class="bench-metric"><span>核心深层真值召回</span><b>82.5% (16.5/20)</b></div><div class="bench-metric"><span>假阳性（幻觉误报）</span><b>0 条 (100% 精准)</b></div><div class="bench-metric"><span>首思考响应 TTFT</span><b>10.2 ~ 11.7s</b></div><div class="bench-metric"><span>完结率（含刷新回捞）</span><b>3/3 正式全收</b></div></div></div>
+<div class="bench-kpi"><div class="bench-kpi-head"><span class="bench-kpi-title">Chat · Carbon 高</span><span class="bench-badge bench-badge--warn">淘汰（长流易断）</span></div><div class="bench-kpi-big">511.5s</div><div class="bench-kpi-sub">三文档平均总耗时（纯思考 469.6s）</div><div class="bench-kpi-metrics"><div class="bench-metric"><span>核心深层真值召回</span><b>80.0% (16/20*)</b></div><div class="bench-metric"><span>假阳性（幻觉误报）</span><b>0 条</b></div><div class="bench-metric"><span>首思考响应 TTFT</span><b>8.4 ~ 16.2s</b></div><div class="bench-metric"><span>JSON 完整收敛率</span><b>2/4 (50% 截断)</b></div></div></div>
+<div class="bench-kpi"><div class="bench-kpi-head"><span class="bench-kpi-title">Tasks · Carbon</span><span class="bench-badge bench-badge--teal">Thorough R1 旗舰</span></div><div class="bench-kpi-big">586.7s</div><div class="bench-kpi-sub">三文档平均总耗时（40+ 步核验 ~542s）</div><div class="bench-kpi-metrics"><div class="bench-metric"><span>核心深层真值召回</span><b>100.0% (20/20)</b></div><div class="bench-metric"><span>假阳性（主动证伪）</span><b>0 条 (100% 精准)</b></div><div class="bench-metric"><span>首思考响应 TTFT</span><b>4.6 ~ 6.5s</b></div><div class="bench-metric"><span>完结率（含刷新回捞）</span><b>3/3 (100%)</b></div></div></div>
+</div>
+
+<div class="bench-two-col">
+<div class="bench-panel"><h3>耗时拆解：内部思考 / 沙盒核验 vs 正文输出（三文档均值）</h3>
+<div class="bench-bar-row"><span>Chat · Carbon 低</span><div class="bench-track"><div class="bench-seg bench-seg--think" style="width:3.9%"></div><div class="bench-seg bench-seg--output" style="width:12.6%"></div></div><b>1m 37s</b></div>
+<div class="bench-bar-row"><span>Chat · Carbon 中</span><div class="bench-track"><div class="bench-seg bench-seg--think" style="width:59.8%"></div><div class="bench-seg bench-seg--output" style="width:11.5%"></div></div><b>6m 59s</b></div>
+<div class="bench-bar-row"><span>Chat · Carbon 高</span><div class="bench-track"><div class="bench-seg bench-seg--danger" style="width:80.0%"></div><div class="bench-seg bench-seg--output" style="width:7.2%"></div></div><b>8m 31s</b></div>
+<div class="bench-bar-row"><span>Tasks · Carbon</span><div class="bench-track"><div class="bench-seg bench-seg--verify" style="width:92.4%"></div><div class="bench-seg bench-seg--output" style="width:7.6%"></div></div><b>9m 47s</b></div>
+<div class="bench-legend"><span><span class="bench-dot" style="background:#3b82f6"></span>Chat 内部思考</span><span><span class="bench-dot" style="background:#e11d48"></span>Chat 高档超长思考（断流高危区）</span><span><span class="bench-dot" style="background:#0d9488"></span>Tasks 多步工具/沙盒证伪</span><span><span class="bench-dot" style="background:#94a3b8"></span>正文与 JSON 输出</span></div></div>
+<div class="bench-panel"><h3>核心深层真值缺陷召回率（按项目与语言栈）</h3>
+<div class="bench-bar-row"><span>CHX-94 · Chat 低</span><div class="bench-track"><div class="bench-seg bench-seg--recall-low" style="width:71.4%"></div></div><b>71% (5/7)</b></div>
+<div class="bench-bar-row"><span>CHX-94 · 中/高/Tasks</span><div class="bench-track"><div class="bench-seg bench-seg--recall" style="width:100%"></div></div><b>93% / 86% / 100%</b></div>
+<div class="bench-bar-row"><span>CHX-88 · Chat 低</span><div class="bench-track"><div class="bench-seg bench-seg--recall-low" style="width:40%"></div></div><b>40% (2/5)</b></div>
+<div class="bench-bar-row"><span>CHX-88 · 中/高/Tasks</span><div class="bench-track"><div class="bench-seg bench-seg--recall" style="width:100%"></div></div><b>80% / 100% / 100%</b></div>
+<div class="bench-bar-row"><span>CHX-101 · Chat 低</span><div class="bench-track"><div class="bench-seg bench-seg--recall-low" style="width:43.8%"></div></div><b>44% (3.5/8)</b></div>
+<div class="bench-bar-row"><span>CHX-101 · 中/高/Tasks</span><div class="bench-track"><div class="bench-seg bench-seg--recall" style="width:100%"></div></div><b>75% / 63%* / 100%</b></div>
+<div class="bench-legend"><span><span class="bench-dot" style="background:#f59e0b"></span>Chat 低档召回</span><span><span class="bench-dot" style="background:#3b82f6"></span>中/高/Tasks 区间（条长按最高档）</span></div></div>
+</div>
+
+
 ## 1. 四种配置总览
 
 | 配置 | 平均总耗时 | 核心深层真值召回 | 假阳性 | 首思考响应 TTFT | 完结情况 | 定位 |
