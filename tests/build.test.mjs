@@ -105,6 +105,7 @@ test('homepage retains core branding, navigation, widgets, and diary links', () 
     'mood-chart-glass',
     '心情 · 能量小曲线',
     'solar-term-glass',
+    'subscribe-glass',
     '今日节气',
     '再过',
     'nav-bar',
@@ -241,7 +242,7 @@ test('about, archive, and rss output contain expected content', () => {
   assert.ok(!rssXml.includes('<html'), 'rss.xml must stay a feed, not an HTML page');
 
   const subscribeHtml = readDist('subscribe/index.html');
-  for (const token of ['id="subscribe"', 'subscribe_email', 'unsubscribe_email', '你的邮箱', '确认退订']) {
+  for (const token of ['id="subscribe"', 'subscribe-glass', 'subscribe_email', 'unsubscribe_email', '你的邮箱', '确认退订']) {
     assert.ok(subscribeHtml.includes(token), `dist/subscribe/index.html missing: ${token}`);
   }
   assert.ok(!subscribeHtml.includes('rss-ticket'), 'subscribe page must not show the RSS ticket');

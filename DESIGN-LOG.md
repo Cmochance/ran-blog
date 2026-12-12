@@ -8,7 +8,7 @@
 - [ ] 冬至装饰（2026-12-22）：冬至小徽章 + 饺子小装饰
 - [ ] 圣诞装饰（2026-12-25）：圣诞小挂件
 - [x] 节气挂件换 Liquid Glass 卡片（SolarTerm → GlassCard）
-- [ ] 旧控件换 Liquid Glass（每次换一个）：Subscribe → GlassCard；SubmissionCard → GlassCard
+- [ ] 旧控件换 Liquid Glass（每次换一个）：SubmissionCard → GlassCard
 - [x] 单日页「相关日记」推荐（按共有巡游关键词 + 主题挑最相关的 3 篇）
 - [x] 关键词云（首页，按出现次数大小不一）
 - [x] 页脚「小鱼安家第 X 天」（自建站日 2026-11-17 起算，全站页脚显示，构建时按北京时间自动算天数）
@@ -27,6 +27,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-12：邮件订阅卡换 Liquid Glass 卡片（Subscribe → GlassCard）：旧手搓的 `.card.subscribe` 明信片卡面（虚线金边 + 渐变底）去掉，`RanSubscribe.tsx` 外层加冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72，Hold 动词）；订阅/退订逻辑、Supabase RPC、成功 sweep、退订 Dialog 与滑动确认原样保留，明信片感只留标题旁的金色邮戳小标；外层特意不加 `overflow-hidden`，免得裁掉退订 Dialog 的 fixed 定位层；首页、单日页与独立订阅页共用同一岛屿，打印时整卡隐藏（新增 `.subscribe-glass-wrap` 到打印隐藏名单）；测试首页与订阅页断言新增 `subscribe-glass`。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-15 / 12-24 前后做。
 
 - 2026-12-11：首页心情·能量曲线换 Liquid Glass 卡片（MoodChart → GlassCard）：旧手搓的 `MoodChart.astro` 删掉，新组件 `MoodChartGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；平滑曲线、面积渐变、数值点、悬停浮窗与点击直达当日原样保留（浮窗改 React state，仍带 `mood-tooltip` 与 aria-live），数据仍由 Astro 在构建时从日记 frontmatter 传进岛屿（`client:visible`），每天同步重建自动更新；目前 5 篇含状态记录（11-15/11-16/11-17/11-18/11-21），不足 2 篇时不渲染（与旧版一致）；样式仍走 `public/global.css` 既有 `.mood-chart-*` 内层类；测试首页断言新增 `mood-chart-glass` 与「心情 · 能量小曲线」。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-15 / 12-24 前后做。
 
