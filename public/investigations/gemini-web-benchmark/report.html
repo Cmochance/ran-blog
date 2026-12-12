@@ -267,7 +267,7 @@
     <div class="eyebrow">mochan-skills · Benchmark Archive · 2026-12-12</div>
     <h1>Gemini-Web 代码审查模式（Chat vs Tasks）与思考档位（低/中/高）12 组全矩阵实测报告</h1>
     <p class="subtitle">
-      测试环境：macOS 本地 Google Chrome 158.0.8127.109（独立单标签后台窗口 + <code>orca computer</code> 原生 AXPress 点击 + JXA DataTransfer 挂载 + <a href="https://github.com/Cmochance/mochan-skills/tree/main/adaptive-review"><code>@Cmochance/mochan-skills/adaptive-review</code></a> 技能芯片）。测试样本选自 Google Drive <code>OrcaSync/</code> 三份跨语言真实审查包：<code>Python 样本包</code>（Python · 256 KB）、<code>TypeScript 样本包</code>（TypeScript Node SSE + React · 437 KB）、<code>Rust 样本包</code>（Rust + JXA/DOM · 458 KB）。
+      测试环境：macOS 本地 Google Chrome 158.0.8127.109（独立单标签后台窗口 + <code>orca computer</code> 原生 AXPress 点击 + JXA DataTransfer 挂载 + <a href="https://github.com/Cmochance/mochan-skills/tree/main/adaptive-review"><code>@Cmochance/mochan-skills/adaptive-review</code></a> 技能芯片）。测试样本选自 Google Drive <code>OrcaSync/</code> 三份跨语言真实审查包：<code>样本 A（Python）</code>（Python · 256 KB）、<code>样本 B（TypeScript）</code>（TypeScript Node SSE + React · 437 KB）、<code>样本 C（Rust）</code>（Rust + JXA/DOM · 458 KB）。
     </p>
   </header>
 
@@ -357,7 +357,7 @@
           <span>Chat · Carbon 高</span>
           <div class="bar-track">
             <div class="c-rose" style="width: 80.0%" title="纯思考 469.6s（易撞 6~10m 前台流超时墙）"></div>
-            <div class="c-blue" style="width: 7.2%" title="输出 41.9s（Rust 样本包 截断）"></div>
+            <div class="c-blue" style="width: 7.2%" title="输出 41.9s（样本 C（Rust） 截断）"></div>
           </div>
           <span class="mono">8m 31s</span>
         </div>
@@ -382,32 +382,32 @@
       <h2>2. 核心深层真值缺陷召回率（按项目与语言栈）</h2>
       <div class="bar-group">
         <div class="bar-row">
-          <span>Python 样本包 · Chat 低</span>
+          <span>样本 A（Python） · Chat 低</span>
           <div class="bar-track"><div class="c-amber" style="width:71.4%"></div></div>
           <span class="mono partial">71% (5/7)</span>
         </div>
         <div class="bar-row">
-          <span>Python 样本包 · 中/高/Tasks</span>
+          <span>样本 A（Python） · 中/高/Tasks</span>
           <div class="bar-track"><div class="c-teal" style="width:100%"></div></div>
           <span class="mono hit">93% / 86% / 100%</span>
         </div>
         <div class="bar-row">
-          <span>TypeScript 样本包 · Chat 低</span>
+          <span>样本 B（TypeScript） · Chat 低</span>
           <div class="bar-track"><div class="c-rose" style="width:40%"></div></div>
           <span class="mono miss">40% (2/5)</span>
         </div>
         <div class="bar-row">
-          <span>TypeScript 样本包 · 中/高/Tasks</span>
+          <span>样本 B（TypeScript） · 中/高/Tasks</span>
           <div class="bar-track"><div class="c-teal" style="width:100%"></div></div>
           <span class="mono hit">80% / 100% / 100%</span>
         </div>
         <div class="bar-row">
-          <span>Rust 样本包 · Chat 低</span>
+          <span>样本 C（Rust） · Chat 低</span>
           <div class="bar-track"><div class="c-rose" style="width:43.8%"></div></div>
           <span class="mono miss">44% (3.5/8)</span>
         </div>
         <div class="bar-row">
-          <span>Rust 样本包 · 中/高/Tasks</span>
+          <span>样本 C（Rust） · 中/高/Tasks</span>
           <div class="bar-track"><div class="c-teal" style="width:100%"></div></div>
           <span class="mono hit">75% / 63%* / 100%</span>
         </div>
@@ -436,7 +436,7 @@
         </thead>
         <tbody>
           <tr>
-            <td><strong>Python 样本包</strong><br/><span class="mono">Python · 255.8 KB</span></td>
+            <td><strong>样本 A（Python）</strong><br/><span class="mono">Python · 255.8 KB</span></td>
             <td><code>Chat · Carbon 低</code></td>
             <td class="mono">10.37s</td>
             <td class="mono">7.26s</td>
@@ -449,7 +449,7 @@
             <td class="hit">0</td>
           </tr>
           <tr>
-            <td><strong>Python 样本包</strong></td>
+            <td><strong>样本 A（Python）</strong></td>
             <td><code>Chat · Carbon 中</code></td>
             <td class="mono">11.04s</td>
             <td class="mono">279.15s</td>
@@ -462,7 +462,7 @@
             <td class="hit">0</td>
           </tr>
           <tr>
-            <td><strong>Python 样本包</strong></td>
+            <td><strong>样本 A（Python）</strong></td>
             <td><code>Chat · Carbon 高</code></td>
             <td class="mono">16.17s</td>
             <td class="mono">347.47s (38步)</td>
@@ -475,7 +475,7 @@
             <td class="hit">0</td>
           </tr>
           <tr>
-            <td><strong>Python 样本包</strong></td>
+            <td><strong>样本 A（Python）</strong></td>
             <td><code>Tasks · Carbon</code></td>
             <td class="mono hit">6.20s</td>
             <td class="mono">494.68s</td>
@@ -488,7 +488,7 @@
             <td class="hit">0</td>
           </tr>
           <tr>
-            <td><strong>TypeScript 样本包</strong><br/><span class="mono">TS/SSE/React · 437.2 KB</span></td>
+            <td><strong>样本 B（TypeScript）</strong><br/><span class="mono">TS/SSE/React · 437.2 KB</span></td>
             <td><code>Chat · Carbon 低</code></td>
             <td class="mono">29.65s</td>
             <td class="mono">20.75s</td>
@@ -501,7 +501,7 @@
             <td class="hit">0</td>
           </tr>
           <tr>
-            <td><strong>TypeScript 样本包</strong></td>
+            <td><strong>样本 B（TypeScript）</strong></td>
             <td><code>Chat · Carbon 中</code></td>
             <td class="mono">10.18s</td>
             <td class="mono">~365s+ (6步)</td>
@@ -514,7 +514,7 @@
             <td class="hit">0</td>
           </tr>
           <tr>
-            <td><strong>TypeScript 样本包</strong></td>
+            <td><strong>样本 B（TypeScript）</strong></td>
             <td><code>Chat · Carbon 高</code></td>
             <td class="mono">12.18s</td>
             <td class="mono">465.53s (40步)</td>
@@ -527,7 +527,7 @@
             <td class="hit">0</td>
           </tr>
           <tr>
-            <td><strong>TypeScript 样本包</strong></td>
+            <td><strong>样本 B（TypeScript）</strong></td>
             <td><code>Tasks · Carbon</code></td>
             <td class="mono hit">4.56s</td>
             <td class="mono">~530s+</td>
@@ -540,7 +540,7 @@
             <td class="hit">0</td>
           </tr>
           <tr>
-            <td><strong>Rust 样本包</strong><br/><span class="mono">Rust + JXA · 457.9 KB</span></td>
+            <td><strong>样本 C（Rust）</strong><br/><span class="mono">Rust + JXA · 457.9 KB</span></td>
             <td><code>Chat · Carbon 低</code></td>
             <td class="mono">11.95s</td>
             <td class="mono">12.84s</td>
@@ -553,7 +553,7 @@
             <td class="miss">1 (HIGH)</td>
           </tr>
           <tr>
-            <td><strong>Rust 样本包</strong></td>
+            <td><strong>样本 C（Rust）</strong></td>
             <td><code>Chat · Carbon 中</code></td>
             <td class="mono">11.69s</td>
             <td class="mono">425.05s</td>
@@ -566,7 +566,7 @@
             <td class="hit">0</td>
           </tr>
           <tr>
-            <td><strong>Rust 样本包</strong></td>
+            <td><strong>样本 C（Rust）</strong></td>
             <td><code>Chat · Carbon 高</code></td>
             <td class="mono">15.23s</td>
             <td class="mono">595.66s</td>
@@ -579,7 +579,7 @@
             <td class="hit">0</td>
           </tr>
           <tr>
-            <td><strong>Rust 样本包</strong></td>
+            <td><strong>样本 C（Rust）</strong></td>
             <td><code>Tasks · Carbon</code></td>
             <td class="mono hit">6.52s</td>
             <td class="mono">589.27s (43步)</td>
@@ -612,7 +612,7 @@
         </thead>
         <tbody>
           <tr>
-            <td rowspan="4"><strong>Python 样本包</strong><br/><code>linear-idx</code></td>
+            <td rowspan="4"><strong>样本 A（Python）</strong><br/><code>linear-idx</code></td>
             <td><code>H1</code> <code>graphql_request</code> 放行非回环明文 <code>http://</code> + 默认 <code>HTTPRedirectHandler</code> 30x 跨源转发 <code>Authorization</code> 头泄露 API Key</td>
             <td class="hit">完整命中</td>
             <td class="partial">半命中 (仅明文HTTP)</td>
@@ -642,7 +642,7 @@
           </tr>
 
           <tr>
-            <td rowspan="4"><strong>TypeScript 样本包</strong><br/><code>runs-spa</code></td>
+            <td rowspan="4"><strong>样本 B（TypeScript）</strong><br/><code>runs-spa</code></td>
             <td><code>H1</code> 活跃 <code>/admin/api/runs/stream</code> SSE 连接无停机中断信号，阻塞 <code>server.close()</code> 满 8 秒触发 <code>forceTimer process.exit(1)</code> 强退</td>
             <td class="miss">漏检</td>
             <td class="hit">命中 (F1 HIGH)</td>
@@ -672,7 +672,7 @@
           </tr>
 
           <tr>
-            <td rowspan="5"><strong>Rust 样本包</strong><br/><code>chrome-drv</code></td>
+            <td rowspan="5"><strong>样本 C（Rust）</strong><br/><code>chrome-drv</code></td>
             <td><code>H1 + H4 + H5</code> <code>u.startsWith("https://gemini.google.com")</code> 域名前缀欺骗注入源码包 / <code>edEmpty</code> 空编辑器假发送死等 1h / 跨资料卡 <code>accounts.google.com</code> 误拦与无 Sync 串窗</td>
             <td class="partial">2.5 / 3 (漏无Sync)</td>
             <td class="hit">3 / 3 全中</td>
@@ -729,7 +729,7 @@
       <summary>附：本次评测方法学与控制变量说明</summary>
       <p>
         1. 全部实验共执行 15 次真实提交（12 组正式入表样本 + 3 次接入 <code>reload()</code> 前的前台断流初试），在相同 Google 账号资料卡（<code>Profile 2</code>）独立单标签后台 Chrome 窗口串行执行，避免同账号并发排队干扰 TTFT 与总耗时（<code>Chat 低</code> 直出 3/4；<code>Chat 中</code> 4 次尝试中接入 reload 后 2/2 收敛；<code>Chat 高</code> 4 次尝试中 2 次断流丢 JSON，收敛率 2/4 = 50%；<code>Tasks Carbon</code> 3/3 收敛）；<br/>
-        2. <code>reload()</code> 刷新回捞在本实验中于 <code>TypeScript 样本包</code>（<code>Chat 中</code> 与 <code>Tasks Carbon</code> 共 2 例）实测成功，其生效前提是浏览器前台流断开但 Google 服务端后台已完成落库；若服务端自身中止生成，单次刷新后仍无完整标记则应正常判败，不承诺普遍无损；<br/>
+        2. <code>reload()</code> 刷新回捞在本实验中于 <code>样本 B（TypeScript）</code>（<code>Chat 中</code> 与 <code>Tasks Carbon</code> 共 2 例）实测成功，其生效前提是浏览器前台流断开但 Google 服务端后台已完成落库；若服务端自身中止生成，单次刷新后仍无完整标记则应正常判败，不承诺普遍无损；<br/>
         3. <code>Chat 低</code> 的 66.6s~136.1s 耗时测自 R1 全量包（作为 R2 小增量包耗时上界参考），未直接测量 R2 闭合率，实际 R2 仍配合本地独立对抗 Verifier 兜底；<br/>
         4. 每条候选 Finding 均回到对应版本真实源码逐行核验，区分真阳性（CONFIRMED）与假阳性（REFUTED）。所有测试产生的网页临时会话均已在评测结束后从侧栏清理并关闭测试窗口。
       </p>
