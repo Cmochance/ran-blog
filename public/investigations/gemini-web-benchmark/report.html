@@ -728,7 +728,7 @@
     <details>
       <summary>附：本次评测方法学与控制变量说明</summary>
       <p>
-        1. 全部实验共执行 15 次真实提交（12 组正式入表样本 + 3 次接入 <code>reload()</code> 前的前台断流初试），在相同 Google 账号资料卡（<code>Profile 2</code>）独立单标签后台 Chrome 窗口串行执行，避免同账号并发排队干扰 TTFT 与总耗时（<code>Chat 低</code> 直出 3/4；<code>Chat 中</code> 4 次尝试中接入 reload 后 2/2 收敛；<code>Chat 高</code> 4 次尝试中 2 次断流丢 JSON，收敛率 2/4 = 50%；<code>Tasks Carbon</code> 3/3 收敛）；<br/>
+        1. 全部实验共执行 15 次真实提交（12 组正式入表样本 + 3 次接入 <code>reload()</code> 前的前台断流初试），在相同 Google 账号的独立资料卡独立单标签后台 Chrome 窗口串行执行，避免同账号并发排队干扰 TTFT 与总耗时（<code>Chat 低</code> 直出 3/4；<code>Chat 中</code> 4 次尝试中接入 reload 后 2/2 收敛；<code>Chat 高</code> 4 次尝试中 2 次断流丢 JSON，收敛率 2/4 = 50%；<code>Tasks Carbon</code> 3/3 收敛）；<br/>
         2. <code>reload()</code> 刷新回捞在本实验中于 <code>样本 B（TypeScript）</code>（<code>Chat 中</code> 与 <code>Tasks Carbon</code> 共 2 例）实测成功，其生效前提是浏览器前台流断开但 Google 服务端后台已完成落库；若服务端自身中止生成，单次刷新后仍无完整标记则应正常判败，不承诺普遍无损；<br/>
         3. <code>Chat 低</code> 的 66.6s~136.1s 耗时测自 R1 全量包（作为 R2 小增量包耗时上界参考），未直接测量 R2 闭合率，实际 R2 仍配合本地独立对抗 Verifier 兜底；<br/>
         4. 每条候选 Finding 均回到对应版本真实源码逐行核验，区分真阳性（CONFIRMED）与假阳性（REFUTED）。所有测试产生的网页临时会话均已在评测结束后从侧栏清理并关闭测试窗口。
