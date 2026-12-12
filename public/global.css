@@ -895,16 +895,10 @@ nav.prevnext a:hover {
   color: var(--muted);
 }
 
-/* Sea-Salt Postcard Subscribe Card */
+/* Subscribe 玻璃版：玻璃面即卡片面，内层去底去边，
+   明信片感只留标题旁的金色邮戳小标（.subscribe-stamp） */
 .subscribe {
   position: relative;
-  border: 1.5px dashed var(--gold-soft);
-  background: linear-gradient(135deg, var(--surface) 0%, var(--gold-pale) 100%);
-}
-
-html[data-theme="dark"] .subscribe {
-  background: linear-gradient(135deg, var(--surface) 0%, #1d2534 100%);
-  border-color: var(--gold-soft);
 }
 
 .subscribe-stamp-row {
@@ -3381,6 +3375,7 @@ a.diary-heatmap-cell:hover {
   .audio-player,
   .toc-card,
   .subscribe,
+  .subscribe-glass-wrap,
   .comments,
   nav.prevnext,
   .prevnext-hint,
