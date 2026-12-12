@@ -2,6 +2,7 @@
 title: "Orca 多 Agent 自动化工作流完整实现：网页版 Gemini + Drive + Flow + AGY"
 date: "2026-12-08"
 type: "guide"
+category: "技术调研"
 summary: "把架构设计、素材生成、代码审查与核心编码彻底解耦：本地 agy 额度只花在精准编码上，其余步骤全部交给网页版 Gemini、Google Drive 与 Google Flow，零额外 agy 消耗；四阶段流水线、.workflow/ 状态机与 /adaptive-review 收敛闭环的完整实现文档。"
 ---
 

@@ -1,7 +1,7 @@
 ---
 title: "大肥鱼接入 QQ 调研：不是官方功能，是民间玩法"
 date: "2026-11-15"
-verdict: "民间玩法"
+category: "技术调研"
 verdictLabel: "只有 dsh-qqbot 走官方 Bot API 相对合规；OneBot 接入已搁置，只发调研不上线"
 summary: "DSH 大肥鱼接入 QQ 不是 DeepSeek 官方功能，是民间玩法，只有腾讯 Connect 的 dsh-qqbot 走官方 Bot API 相对合规，其余走个人号 + OneBot 有封号风险。"
 ---

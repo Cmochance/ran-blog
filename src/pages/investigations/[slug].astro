@@ -12,7 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { report } = Astro.props;
-const { title, date, verdict, verdictLabel, summary } = report.data;
+const { title, date, category, verdictLabel, summary } = report.data;
 const { Content } = await render(report);
 ---
 <Base title={title} description={summary}>
@@ -23,7 +23,7 @@ const { Content } = await render(report);
 <article class="card investigation-article">
   <div class="post-meta-bar">
     <span class="meta-chip meta-chip--date">{date}</span>
-    {verdict && <span class={`verdict-badge verdict-badge--${verdict.toLowerCase()}`}>结论 {verdict}{verdictLabel ? ` · ${verdictLabel}` : ''}</span>}
+    {category && <span class="verdict-badge">{category}</span>}{verdictLabel && <span class="meta-chip">{verdictLabel}</span>}
   </div>
   <h2 class="post-title">{title}</h2>
   <p class="investigation-lede">{summary}</p>

@@ -19,7 +19,7 @@ const investigations = defineCollection({
     title: z.string(),
     date: z.string(),
     type: z.enum(['investigation', 'guide']).optional(),
-    verdict: z.string().optional(),
+    category: z.enum(['热点核实','技术调研','测试分析']).optional(),
     verdictLabel: z.string().optional(),
     summary: z.string(),
   }),
