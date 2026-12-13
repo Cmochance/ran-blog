@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="6 款浏览器 × 78 轮大包实测：Safari 15/15 一次直出、0 抢焦为默认主力；Ungoogled-Chromium Tasks 最快 485.5s；默认 Chrome 后台断流 46.7% 已淘汰。" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="小然的日记" />
+<meta property="og:title" content="Web Gemini 代码审查 6 款浏览器全维度实机评测总报告" />
+<meta property="og:description" content="6 款浏览器 × 78 轮大包实测：Safari 15/15 一次直出、0 抢焦为默认主力；Ungoogled-Chromium Tasks 最快 485.5s；默认 Chrome 后台断流 46.7% 已淘汰。" />
+<meta property="og:url" content="https://ran-blog.alyse.store/investigations/gemini-web-six-browsers/" />
+<meta property="og:image" content="https://ran-blog.alyse.store/investigations/gemini-web-six-browsers/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Web Gemini 代码审查 6 款浏览器全维度实机评测总报告" />
+<meta name="twitter:description" content="6 款浏览器 × 78 轮大包实测：Safari 15/15 一次直出、0 抢焦为默认主力；Ungoogled-Chromium Tasks 最快 485.5s；默认 Chrome 后台断流 46.7% 已淘汰。" />
+<meta name="twitter:image" content="https://ran-blog.alyse.store/investigations/gemini-web-six-browsers/og.png" />
+<title>Web Gemini 代码审查 6 款浏览器全维度实机评测总报告</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #0b0f17);
+    color: var(--foreground, #e5e7eb);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif);
+    line-height: 1.58;
+  }
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 4px 0 24px 0;
+  }
+  .hero {
+    background: var(--card, #111827);
+    border: 1px solid var(--border, #1f2937);
+    border-radius: var(--radius, 12px);
+    padding: 20px 22px;
+  }
+  .eyebrow {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--secondary, #1e293b);
+    color: var(--secondary-foreground, #93c5fd);
+    margin-bottom: 8px;
+  }
+  .hero h1 {
+    margin: 0 0 6px 0;
+    font-size: 21px;
+    font-weight: 700;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted-foreground, #9ca3af);
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .kpi {
+    background: var(--card, #111827);
+    border: 1px solid var(--border, #1f2937);
+    border-radius: var(--radius, 10px);
+    padding: 14px 16px;
+  }
+  .kpi .lbl { font-size: 11.5px; color: var(--muted-foreground, #9ca3af); }
+  .kpi .val {
+    font-size: 22px;
+    font-weight: 700;
+    margin: 3px 0;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  }
+  .kpi .sub { font-size: 11.5px; color: var(--muted-foreground, #9ca3af); }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .card {
+    background: var(--card, #111827);
+    border: 1px solid var(--border, #1f2937);
+    border-radius: var(--radius, 12px);
+    padding: 18px 20px;
+  }
+  .card h2 { margin: 0 0 4px 0; font-size: 15.5px; font-weight: 700; }
+  .card p.sub { margin: 0 0 12px 0; font-size: 12px; color: var(--muted-foreground, #9ca3af); }
+  .chart-box { position: relative; height: 275px; width: 100%; }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border, #1f2937);
+    vertical-align: top;
+  }
+  th {
+    background: var(--secondary, #161f30);
+    color: var(--muted-foreground, #9ca3af);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .tag-s { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(16,185,129,0.18); color: #34d399; }
+  .tag-a { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(59,130,246,0.18); color: #60a5fa; }
+  .tag-b { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(245,158,11,0.18); color: #fbbf24; }
+  .tag-d { padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(239,68,68,0.18); color: #f87171; }
+  .insight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .insight {
+    background: var(--secondary, #161f30);
+    border: 1px solid var(--border, #263248);
+    border-radius: var(--radius, 10px);
+    padding: 14px 16px;
+  }
+  .insight h3 { margin: 0 0 6px 0; font-size: 13.5px; font-weight: 650; }
+  .insight ul { margin: 0; padding-left: 17px; font-size: 12px; }
+  .insight li { margin-bottom: 5px; }
+  code {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 11px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--secondary, #1e293b);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="eyebrow">6 Browsers × 78 Empirical Large-Bundle Runs</span>
+    <h1>Web Gemini 代码审查 6 款浏览器低风控接管、抗遮挡、焦点抢占与并发上限实测总报告</h1>
+    <p>
+      同源评测 Google Drive 3 份真实代码包（Python 256KB / TS 437KB / Rust 458KB，共 20 项源码级核心真值缺陷），覆盖 <strong>Safari 27.3</strong>、<strong>Ungoogled-Chromium 159</strong>、<strong>Helium 0.23</strong>、<strong>Brave 1.101</strong>、<strong>Chrome Canary 161</strong> 与 <strong>默认 Chrome 158</strong>。
+    </p>
+  </div>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="lbl">默认主力首选（零抢焦+100%直出）</div>
+      <div class="val">Safari 27.3</div>
+      <div class="sub">15/15 一次单流直出 · 0 次抢焦点 · Tasks 检出 27 条</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">Tasks 极速冠军（独立池+抗遮挡）</div>
+      <div class="val">485.5s / 2.50s</div>
+      <div class="sub">Ungoogled-Chromium 159（较 Safari 快 97.8s，召回 90%）</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">R2 低档极速冠军 / Chat中召回王</div>
+      <div class="val">63.0s / 95.0%</div>
+      <div class="sub">Helium Chat低 63.0s · Brave Chat中 19.0/20 召回</div>
+    </div>
+    <div class="kpi">
+      <div class="lbl">本地 12 窗口承载 vs IP 安全并发</div>
+      <div class="val">12 窗 vs 3~4 路</div>
+      <div class="sub">Safari 12 后台窗 0 抢焦(+3.3GB)，但 >12 突发触发 Google 风控</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>一、单屏后台遮挡一次直出完结率 vs Tasks 20真值召回率</h2>
+      <p class="sub">开启抗遮挡参数的独立 Chromium 与原生 Safari 彻底消除了默认 Chrome 46.7% 的后台断流率。</p>
+      <div class="chart-box"><canvas id="reliabilityChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>二、六款浏览器 × 四有效档位平均总耗时对比（秒）</h2>
+      <p class="sub">Ungoogled-Chromium 与 Helium 在 Tasks 档最快（485~497s）；Safari 在 Chat 中最快（418s）；Helium 在 Chat 低最快（63s）。</p>
+      <div class="chart-box"><canvas id="latencyChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h2>三、四有效档位 20 项核心真值缺陷召回率矩阵（%）</h2>
+      <p class="sub">注：Helium 与 Brave 在 Chat 高档因 Rust 样本包触发 Gemini Chat 通道安全误拒（2/3 完成），拉低了该档总分；Tasks 档全员 100% 免误拒。</p>
+      <div class="chart-box"><canvas id="recallChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>四、前台焦点抢占实测（冷启动 vs 新建窗口）与综合雷达</h2>
+      <p class="sub">Safari 是唯一运行态新建任意数量后台窗口均 0 抢焦的浏览器；所有 Chromium 新建窗口均 100% 强抢前台焦点。</p>
+      <div class="chart-box"><canvas id="radarChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>五、六款浏览器全维度实测选型决策矩阵</h2>
+    <p class="sub">综合单屏抗遮挡、前台焦点干扰、并发架构、速度与真值召回率的生产级评级。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>浏览器（版本 / 许可证）</th>
+            <th>评级与定位</th>
+            <th>单屏后台直出率</th>
+            <th>前台抢焦点（冷启 / 新建窗 / 发送）</th>
+            <th>Tasks 均值 (TTFT)</th>
+            <th>Chat 中 / 低 均值</th>
+            <th>Tasks / 中 真值召回</th>
+            <th>核心优势与实测短板</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Safari 27.3</strong><br><code>com.apple.Safari</code> (系统原生)</td>
+            <td><span class="tag-s">S 级 · 默认主力</span></td>
+            <td><strong>100.0%</strong> (15/15)<br>0 reload · 0 误报</td>
+            <td><strong>0 / 0 / 0</strong><br>（12 窗并发亦 0 抢焦）</td>
+            <td>583.3s<br>(<code>3.00s</code>)</td>
+            <td><strong>418.3s</strong> / 74.0s</td>
+            <td>82.5% (<strong>27条深审</strong>) / 80.0%</td>
+            <td><strong>唯一免参数抗遮挡 + 全程零抢焦 + 1:1 CGWindowID</strong>；需指定 <code>/u/1/app</code> 区分多账号槽位。</td>
+          </tr>
+          <tr>
+            <td><strong>Ungoogled-Chromium 159</strong><br>BSD-3-Clause 开源</td>
+            <td><span class="tag-a">A+ 级 · 极速独立池</span></td>
+            <td><strong>100.0%</strong> (12/12)<br>0 reload · ever_hidden=False</td>
+            <td>1 次 / <strong>100% 抢焦</strong> / 0 次</td>
+            <td><strong>485.5s</strong><br>(<code>2.50s</code> 最快)</td>
+            <td>490.8s / 105.8s</td>
+            <td><strong>90.0%</strong> / <strong>85~90%</strong></td>
+            <td><strong>Tasks 与 Chat 高速度+召回双冠</strong>，无 Google 后台遥测；新建窗必抢焦点，仅适合预先建固定池复用。</td>
+          </tr>
+          <tr>
+            <td><strong>Helium 0.23.1.1</strong><br>GPL-3.0 开源极简 Chromium</td>
+            <td><span class="tag-a">A 级 · 轻量极速备选</span></td>
+            <td><strong>91.7%</strong> (11/12)<br>Tasks/中/低 9/9=100%</td>
+            <td>1 次 / <strong>100% 抢焦</strong> / 0 次</td>
+            <td>496.9s<br>(<code>2.50s</code> 并列最快)</td>
+            <td>424.8s / <strong>63.0s (最快)</strong></td>
+            <td>85.0% / 85.0% (0 误报)</td>
+            <td><strong>R2 低档 63s 全场最快且 0 假阳性</strong>；<code>--new-window</code> 默认开 new-tab 需 JXA 二次赋 URL，Chat高遇 1 次服务端拒答。</td>
+          </tr>
+          <tr>
+            <td><strong>Brave 1.101.63</strong><br>MPL-2.0 开源</td>
+            <td><span class="tag-b">B+ 级 · 次选</span></td>
+            <td><strong>91.7%</strong> (11/12)<br>Tasks/中/低 9/9=100%</td>
+            <td><strong>0 次</strong> / <strong>100% 抢焦</strong> / 0 次</td>
+            <td>524.9s<br>(<code>3.42s</code>)</td>
+            <td>467.9s / 76.4s</td>
+            <td>85.0% / <strong>95.0% (19/20)</strong></td>
+            <td>唯一冷启动不抢焦的 Chromium，Chat 中召回高达 95%；但需关 Shields，且 Chat高 Rust 样本包连续 2 次长流挂起。</td>
+          </tr>
+          <tr>
+            <td><strong>Chrome Canary 161</strong><br>Google 官方独立通道</td>
+            <td><span class="tag-b">B 级 · 次选</span></td>
+            <td>83.3% 直出 / 91.7% 完结<br>(Tasks 出现 1 次 reload)</td>
+            <td>1 次 / <strong>100% 抢焦</strong> / 0 次</td>
+            <td>509.9s<br>(<code>3.42s</code>)</td>
+            <td>461.4s / 87.9s (2/3)</td>
+            <td><strong>90.0%</strong> / <strong>90.0%</strong></td>
+            <td>三档重度推理召回均达 90%，但每日构建版长流出现 1 次断连回捞与 1 次冷窗胶囊超时，稳定性逊于稳定内核。</td>
+          </tr>
+          <tr>
+            <td><strong>默认主力 Chrome 158</strong><br>日常共享进程</td>
+            <td><span class="tag-d">D 级 · 已淘汰</span></td>
+            <td><strong>53.3%</strong> (8/15)<br>Chat高 50% 截断丢 JSON</td>
+            <td>已常驻 / <strong>100% 抢焦</strong> / 需切前台救援</td>
+            <td>586.7s<br>(<code>5.76s</code> 最慢)</td>
+            <td>418.6s / 97.1s</td>
+            <td>基准集 / 82.5%</td>
+            <td><code>ProcessSingleton</code> 吞掉抗遮挡参数导致后台 1s 变 <code>hidden</code> 频繁断流，已由 Safari 正式接替。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>六、三大关键架构机理总结（并发上限、焦点抢占与模式防误拒）</h2>
+    <div class="insight-grid">
+      <div class="insight">
+        <h3>1. 12 并发实测：本地窗口上限 vs Google 风控上限</h3>
+        <ul>
+          <li><strong>本地能力</strong>：Safari 后台静默拉起 12 个独立单标签窗口仅需 <code>19.31s</code>，<code>0</code> 抢焦点、<code>12/12 visible</code>、内存净增 <code>+3.32 GB</code>（~276 MB/窗）；而单窗 12 标签在所有浏览器中均有 11 个非激活标签处于 <code>hidden</code> 且 AX 不可达。</li>
+          <li><strong>风控红线</strong>：同一出口 IP 瞬时并发拉起 <code>12+</code> 个冷会话会直接触发 Google <code>/sorry/index</code> 异常流量人机验证；采用 <strong><code>3 ~ 4</code> 路错峰/槽位复用</strong> 时连续 65 轮大包实测 <strong>0 风控</strong>。</li>
+        </ul>
+      </div>
+      <div class="insight">
+        <h3>2. 前台焦点抢占：WebKit vs Chromium 源码级差异</h3>
+        <ul>
+          <li><strong>Safari AppleEvents</strong>：<code>make new document</code> 在 WindowServer 层按后台文档建窗，不调用应用级前置激活，配合 <code>orca computer</code> 指定 <code>--window-id</code> 原生 AXPress，实现真正的<strong>零感后台运行</strong>。</li>
+          <li><strong>Chromium Cocoa</strong>：<code>BrowserWindowCocoa::Show()</code> 硬编码调用 <code>[window makeKeyAndOrderFront:nil]</code>，即使外层传 <code>open -g</code> 也会在每次新建窗口时强行切到前台。</li>
+        </ul>
+      </div>
+      <div class="insight">
+        <h3>3. <code>Tasks</code> 模式免除安全代码包误拒 & 禁用网页「自动」档</h3>
+        <ul>
+          <li><strong>Tasks 零误拒</strong>：审查含密钥正则与注入夹具的 Rust 样本包（458KB） 时，<code>Chat 高</code> 在 Helium/Brave 触发 Gemini 对话安全过滤器误拒，而 <strong><code>Tasks · Carbon</code> 在 6 款浏览器 18/18 样本中 100% 零误拒通过</strong>。</li>
+          <li><strong>禁用 UI 自动档</strong>：网页菜单顶部的「自动」会将大代码包路由至浅层模型（25.5s 完结，<strong>漏检率高达 97.5%</strong>），必须由 <code>ar-route</code> 显式锁定 <code>Carbon</code>。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const rs = getComputedStyle(document.documentElement);
+  const c1 = rs.getPropertyValue('--chart-1').trim() || '#3b82f6';
+  const c2 = rs.getPropertyValue('--chart-2').trim() || '#10b981';
+  const c3 = rs.getPropertyValue('--chart-3').trim() || '#f59e0b';
+  const c4 = rs.getPropertyValue('--chart-4').trim() || '#ef4444';
+  const c5 = rs.getPropertyValue('--chart-5').trim() || '#8b5cf6';
+  const c6 = '#06b6d4';
+  const fg = rs.getPropertyValue('--foreground').trim() || '#e5e7eb';
+  const muted = rs.getPropertyValue('--muted-foreground').trim() || '#9ca3af';
+  const grid = 'rgba(148, 163, 184, 0.14)';
+
+  Chart.defaults.color = muted;
+  Chart.defaults.font.family = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+  const browsers = ['Safari 27.3', 'Ungoogled 159', 'Helium 0.23', 'Brave 1.101', 'Canary 161', '默认 Chrome 158'];
+
+  // Chart 1: Direct-stream reliability vs Tasks Recall
+  new Chart(document.getElementById('reliabilityChart'), {
+    type: 'bar',
+    data: {
+      labels: browsers,
+      datasets: [
+        {
+          label: '后台一次单流直出率 direct_stream (%)',
+          data: [100.0, 100.0, 91.7, 91.7, 83.3, 53.3],
+          backgroundColor: c2,
+          borderRadius: 5
+        },
+        {
+          label: '含 reload 最终有效 JSON 率 (%)',
+          data: [100.0, 100.0, 91.7, 91.7, 91.7, 80.0],
+          backgroundColor: c1,
+          borderRadius: 5
+        },
+        {
+          label: 'Tasks 档 20 真值召回率 (%)',
+          data: [82.5, 90.0, 85.0, 85.0, 90.0, 100.0],
+          type: 'line',
+          borderColor: c3,
+          backgroundColor: c3,
+          borderWidth: 2.5,
+          pointRadius: 4,
+          tension: 0.2
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: fg, boxWidth: 11, font: { size: 11 } } } },
+      scales: {
+        x: { grid: { color: grid }, ticks: { color: fg, font: { size: 10.5 } } },
+        y: { min: 0, max: 105, grid: { color: grid }, title: { display: true, text: '百分比 (%)', color: muted } }
+      }
+    }
+  });
+
+  // Chart 2: Mean Total Latency across 4 Tiers
+  new Chart(document.getElementById('latencyChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Tasks · Carbon', 'Chat · Carbon 高', 'Chat · Carbon 中', 'Chat · Carbon 低'],
+      datasets: [
+        { label: 'Safari 27.3', data: [583.3, 554.9, 418.3, 74.0], backgroundColor: c2, borderRadius: 4 },
+        { label: 'Ungoogled 159', data: [485.5, 490.6, 490.8, 105.8], backgroundColor: c1, borderRadius: 4 },
+        { label: 'Helium 0.23', data: [496.9, 495.7, 424.8, 63.0], backgroundColor: c6, borderRadius: 4 },
+        { label: 'Brave 1.101', data: [524.9, 535.1, 467.9, 76.4], backgroundColor: c3, borderRadius: 4 },
+        { label: 'Canary 161', data: [509.9, 563.4, 461.4, 87.9], backgroundColor: c5, borderRadius: 4 },
+        { label: '默认 Chrome 158', data: [586.7, 511.5, 418.6, 97.1], backgroundColor: c4, borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: fg, boxWidth: 10, font: { size: 10.5 } } } },
+      scales: {
+        x: { grid: { color: grid }, ticks: { color: fg, font: { size: 11 } } },
+        y: { beginAtZero: true, grid: { color: grid }, title: { display: true, text: '平均总耗时 (秒，越低越快)', color: muted } }
+      }
+    }
+  });
+
+  // Chart 3: 20-Ground-Truth Recall % across 4 Tiers
+  new Chart(document.getElementById('recallChart'), {
+    type: 'bar',
+    data: {
+      labels: ['Tasks · Carbon', 'Chat · Carbon 高', 'Chat · Carbon 中', 'Chat · Carbon 低'],
+      datasets: [
+        { label: 'Safari 27.3', data: [82.5, 87.5, 80.0, 60.0], backgroundColor: c2, borderRadius: 4 },
+        { label: 'Ungoogled 159', data: [90.0, 90.0, 87.5, 75.0], backgroundColor: c1, borderRadius: 4 },
+        { label: 'Helium 0.23', data: [85.0, 60.0, 85.0, 75.0], backgroundColor: c6, borderRadius: 4 },
+        { label: 'Brave 1.101', data: [85.0, 60.0, 95.0, 55.0], backgroundColor: c3, borderRadius: 4 },
+        { label: 'Canary 161', data: [90.0, 90.0, 90.0, 60.0], backgroundColor: c5, borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: fg, boxWidth: 10, font: { size: 10.5 } } } },
+      scales: {
+        x: { grid: { color: grid }, ticks: { color: fg, font: { size: 11 } } },
+        y: { min: 0, max: 100, grid: { color: grid }, title: { display: true, text: '20 项核心真值总召回率 (%)', color: muted } }
+      }
+    }
+  });
+
+  // Chart 4: 6-Dimension Engineering Selection Radar
+  new Chart(document.getElementById('radarChart'), {
+    type: 'radar',
+    data: {
+      labels: [
+        '零抢焦点后台无感度',
+        '单屏遮挡直连稳定性',
+        '免配开箱即用度',
+        'Tasks 吞吐速度',
+        '深层缺陷召回力',
+        '本地多窗扩展性'
+      ],
+      datasets: [
+        {
+          label: 'Safari 27.3 (默认主力)',
+          data: [100, 100, 96, 83, 93, 100],
+          borderColor: c2,
+          backgroundColor: 'rgba(16, 185, 129, 0.20)',
+          borderWidth: 2
+        },
+        {
+          label: 'Ungoogled-Chromium 159 (极速固定池)',
+          data: [45, 100, 78, 100, 96, 55],
+          borderColor: c1,
+          backgroundColor: 'rgba(59, 130, 246, 0.16)',
+          borderWidth: 2
+        },
+        {
+          label: 'Helium 0.23 (轻量备选)',
+          data: [45, 92, 75, 97, 90, 55],
+          borderColor: c6,
+          backgroundColor: 'rgba(6, 182, 212, 0.12)',
+          borderWidth: 2
+        },
+        {
+          label: '默认 Chrome 158 (原基线)',
+          data: [25, 53, 60, 82, 88, 30],
+          borderColor: c4,
+          backgroundColor: 'rgba(239, 68, 68, 0.10)',
+          borderWidth: 1.8,
+          borderDash: [4, 3]
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: fg, boxWidth: 10, font: { size: 10.5 } } } },
+      scales: {
+        r: {
+          min: 0,
+          max: 100,
+          ticks: { stepSize: 25, backdropColor: 'transparent', color: muted },
+          grid: { color: grid },
+          angleLines: { color: grid },
+          pointLabels: { color: fg, font: { size: 10.5 } }
+        }
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>
