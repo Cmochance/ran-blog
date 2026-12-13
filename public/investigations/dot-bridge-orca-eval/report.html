@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="通过 Dot Bridge 把 OpenAI Dot 接入 Orca 编程实测：3/3 交付收敛、+6,184/-106 行、256 项断言零失败、0 BLOCKER，纯编码中位 11.6 分钟/轮。" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="小然的日记" />
+<meta property="og:title" content="Dot-Bot (6.3 Astra Ultra) 接入 Orca 实测与代码质量评估报告" />
+<meta property="og:description" content="通过 Dot Bridge 把 OpenAI Dot 接入 Orca 编程实测：3/3 交付收敛、+6,184/-106 行、256 项断言零失败、0 BLOCKER，纯编码中位 11.6 分钟/轮。" />
+<meta property="og:url" content="https://ran-blog.alyse.store/investigations/dot-bridge-orca-eval/" />
+<meta property="og:image" content="https://ran-blog.alyse.store/investigations/dot-bridge-orca-eval/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Dot-Bot (6.3 Astra Ultra) 接入 Orca 实测与代码质量评估报告" />
+<meta name="twitter:description" content="通过 Dot Bridge 把 OpenAI Dot 接入 Orca 编程实测：3/3 交付收敛、+6,184/-106 行、256 项断言零失败、0 BLOCKER，纯编码中位 11.6 分钟/轮。" />
+<meta name="twitter:image" content="https://ran-blog.alyse.store/investigations/dot-bridge-orca-eval/og.png" />
+<title>Dot-Bot (6.3 Astra Ultra) 接入 Orca 实测与代码质量评估报告</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--background, #ffffff);
+    color: var(--foreground, #171717);
+    font-family: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif);
+    font-size: 13.5px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-color-scheme: dark) {
+    html, body {
+      background: var(--background, #0f1115);
+      color: var(--foreground, #eceef2);
+    }
+  }
+  .report-root {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 4px 0 12px;
+  }
+  .hero-banner {
+    background: var(--card, #f8fafc);
+    color: var(--card-foreground, inherit);
+    border: 1px solid var(--border, rgba(128, 133, 143, 0.24));
+    border-radius: var(--radius, 12px);
+    padding: 18px 20px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .hero-banner, .panel-box, .kpi-card {
+      background: var(--card, #171a21);
+      border-color: var(--border, rgba(255, 255, 255, 0.12));
+    }
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--secondary, rgba(37, 99, 235, 0.12));
+    color: var(--secondary-foreground, var(--foreground, #1d4ed8));
+    margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    line-height: 1.35;
+    font-weight: 700;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 15.5px;
+    font-weight: 650;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  h3 {
+    margin: 0 0 6px;
+    font-size: 13.8px;
+    font-weight: 640;
+  }
+  p { margin: 0 0 8px; }
+  p:last-child { margin-bottom: 0; }
+  .muted { color: var(--muted-foreground, #64748b); }
+  code {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+    font-size: 12px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--muted, rgba(148, 163, 184, 0.16));
+  }
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border, rgba(128, 133, 143, 0.2));
+    font-size: 12px;
+    color: var(--muted-foreground, #64748b);
+  }
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+    gap: 12px;
+  }
+  .kpi-card {
+    background: var(--card, #f8fafc);
+    border: 1px solid var(--border, rgba(128, 133, 143, 0.24));
+    border-radius: var(--radius, 12px);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .kpi-label {
+    font-size: 12px;
+    color: var(--muted-foreground, #64748b);
+    font-weight: 500;
+  }
+  .kpi-val {
+    font-size: 22px;
+    font-weight: 750;
+    line-height: 1.2;
+  }
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground, #64748b);
+  }
+  .panel-box {
+    background: var(--card, #f8fafc);
+    border: 1px solid var(--border, rgba(128, 133, 143, 0.24));
+    border-radius: var(--radius, 12px);
+    padding: 16px 18px;
+  }
+  .charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 14px;
+  }
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    height: 255px;
+  }
+  .chart-wrap.tall {
+    height: 280px;
+  }
+  .pill-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .pill-btn {
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border, rgba(128, 133, 143, 0.28));
+    background: transparent;
+    color: var(--foreground, inherit);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+  }
+  .pill-btn:hover, .pill-btn[aria-pressed="true"] {
+    background: var(--accent, #2563eb);
+    color: var(--accent-foreground, #ffffff);
+    border-color: transparent;
+  }
+  .table-scroll {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border, rgba(128, 133, 143, 0.2));
+    vertical-align: top;
+  }
+  th {
+    font-weight: 650;
+    color: var(--muted-foreground, #64748b);
+    white-space: nowrap;
+  }
+  tr:last-child td { border-bottom: none; }
+  .tag {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .tag-pass { background: rgba(22, 163, 74, 0.16); color: #16a34a; }
+  .tag-warn { background: rgba(217, 119, 6, 0.16); color: #d97706; }
+  .tag-high { background: rgba(220, 38, 38, 0.16); color: #dc2626; }
+  .tag-info { background: rgba(37, 99, 235, 0.15); color: #2563eb; }
+  .tag-muted { background: var(--muted, rgba(148, 163, 184, 0.2)); color: var(--muted-foreground, #64748b); }
+  @media (prefers-color-scheme: dark) {
+    .tag-pass { color: #4ade80; }
+    .tag-warn { color: #fbbf24; }
+    .tag-high { color: #f87171; }
+    .tag-info { color: #60a5fa; }
+  }
+  .arch-flow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .flow-step {
+    padding: 12px;
+    border-radius: var(--radius, 10px);
+    border: 1px dashed var(--border, rgba(128, 133, 143, 0.35));
+    background: var(--muted, rgba(148, 163, 184, 0.08));
+  }
+  .flow-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted-foreground, #64748b);
+    margin-bottom: 3px;
+  }
+  details {
+    border: 1px solid var(--border, rgba(128, 133, 143, 0.22));
+    border-radius: var(--radius, 10px);
+    padding: 10px 14px;
+    margin-top: 10px;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 640;
+    user-select: none;
+  }
+  details[open] summary {
+    margin-bottom: 8px;
+  }
+  ul.tight {
+    margin: 4px 0 0;
+    padding-left: 18px;
+  }
+  ul.tight li {
+    margin-bottom: 5px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="report-root">
+
+  <section class="hero-banner">
+    <div class="eyebrow">Empirical Evaluation Suite · Redacted Edition</div>
+    <h1>Dot-Bot（6.3 Astra Ultra 子代理）接入 Orca 编程实测与代码审查评估报告</h1>
+    <p class="muted">
+      基于 <code>dot-bridge</code> 原生 Rust 桥接层（<code>&lt;= 1,536 B</code> 锁定短 Prompt + <code>orca computer</code> 后台无障碍投递 + 四源一致性核验），完整覆盖 <strong>1 个端到端合成测试任务（<code>ISS-T0</code>）</strong> 与 <strong>2 个生产级跨语言复杂插件任务（<code>ISS-P1</code>、<code>ISS-P2</code>）</strong>，并对两项实际任务配套执行异构双层 <code>adaptive-review</code>（<code>thorough</code> 档：Web Gemini <code>Tasks + Carbon</code> 长上下文扫描 + 本地独立 <code>claude-opus-5.5</code> 源码 <code>file:line</code> 逆向证伪）。
+    </p>
+    <div class="meta-bar">
+      <span><strong>评测日期</strong>：2026-12-13</span>
+      <span><strong>项目仓库</strong>：<a href="https://github.com/Cmochance/mochan-skills/tree/main/dot-bridge" target="_blank" rel="noopener">Cmochance/mochan-skills/dot-bridge</a></span>
+      <span><strong>桥接架构</strong>：<code>bot:Dot</code> → <code>dot-bridge</code> → Desktop Dot → <code>6.3Astra Ultra</code> 子代理</span>
+      <span><strong>目标语言栈</strong>：Rust 2024 / Node ESM / TypeScript + React 19 / macOS AppKit + WKWebView</span>
+      <span><strong>隐私脱敏状态</strong>：已脱敏（本地路径、账号邮箱、工作区 UUID、组织名与会话 ID 均已匿名化）</span>
+    </div>
+  </section>
+
+  <section class="kpi-grid" aria-label="核心评测指标总览">
+    <div class="kpi-card">
+      <span class="kpi-label">任务交付收敛率</span>
+      <span class="kpi-val">100% (3 / 3)</span>
+      <span class="kpi-sub">共 4 轮编码派单 · ISS-P2 首轮直通 thorough PASS</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">累计净变更代码量</span>
+      <span class="kpi-val">+6,184 / -106</span>
+      <span class="kpi-sub">跨 64 文件次 · 单文件严格控制在 &lt; 750 行红线内</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">新增自动化测试与通过率</span>
+      <span class="kpi-val">+65 项 · 100%</span>
+      <span class="kpi-sub">全套 256 项单元/集成/VM 断言零失败 · AgentShield 100/100</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">方案架构与业务逻辑偏离</span>
+      <span class="kpi-val">0 处功能偏离</span>
+      <span class="kpi-sub">仅 2 处构建/跨版本 Clippy 细节由主会话在审查前对齐</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">生产代码审查千行高危率</span>
+      <span class="kpi-val">0.17 HIGH / KLOC</span>
+      <span class="kpi-sub">+5,715 行实际任务中 0 BLOCKER · 仅 1 处并发取消 HIGH</span>
+    </div>
+    <div class="kpi-card">
+      <span class="kpi-label">6.3Astra Ultra 纯编码中位耗时</span>
+      <span class="kpi-val">11.6 分钟 / 轮</span>
+      <span class="kpi-sub">区间 6.2 ~ 18.6 分钟 · 含 TDD 测试、本地编译与归档挂载</span>
+    </div>
+  </section>
+
+  <section class="panel-box">
+    <h2>
+      <span>一、端到端桥接拓扑与防串任务机制</span>
+      <span class="tag tag-info">Zero-Patch-Envelope · 4-Source Verified</span>
+    </h2>
+    <p class="muted">
+      评测验证了「轻输入框、重文档契约」架构的有效性：<code>dot-bridge</code> 不在输入框内塞入数万字方案或要求输出脆弱的补丁信封，而是锁定经过 <code>bot:plan-verifier</code> 审校通过的云盘方案路径与 Linear 评论 UUID，将输入框负载压缩在 <code>920 ~ 1,180 Bytes</code>（硬上限 <code>1,536 B</code>），在每次 Prompt 中显式强制调用 <code>6.3Astra Ultra</code> 子代理。
+    </p>
+    <div class="arch-flow">
+      <div class="flow-step">
+        <div class="flow-num">STEP 01 · 前置审校锁定</div>
+        <div><code>bot:architect</code> 带源调研 → 主会话起草方案 → <code>bot:plan-verifier</code> 对照源码 R1/R2 审校定稿，挂载 Linear Document。</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">STEP 02 · 全文核验投递</div>
+        <div><code>dot-bridge dispatch</code> 写入带双锚点 <code>[ORCA-DOT-TASK:id]</code> 的短 Prompt，AX 树全文回读一致后方可执行单次发送。</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">STEP 03 · 6.3Astra Ultra 双子代理</div>
+        <div>Dot 调度自身 <code>6.3Astra Ultra</code> 编码子代理在隔离 worktree 执行 TDD + 本地 commit，再由归档子代理落盘并挂载 Linear。</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">STEP 04 · 四源核验与异构审查</div>
+        <div><code>dot-bridge wait</code> 交叉核验「对话终态回执 + 新评论 + 原生 Document + 本地 Git 提交」，随后交 <code>bot:reviewer</code> 执行双层审查。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="charts-grid" aria-label="多维量化图表区（第一组）">
+    <div class="panel-box">
+      <h2>
+        <span>图 1 · 各轮次代码产出规模 vs 耗时曲线</span>
+        <span class="tag tag-muted">LOC &amp; Wall Time</span>
+      </h2>
+      <div class="chart-wrap">
+        <canvas id="chartVolumeLatency"></canvas>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <h2>
+        <span>图 2 · 实际任务双层代码审查漏斗（Web 候选 → 本地证伪）</span>
+        <span class="tag tag-pass">adaptive-review thorough</span>
+      </h2>
+      <div class="chart-wrap">
+        <canvas id="chartReviewFunnel"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="charts-grid" aria-label="多维量化图表区（第二组）">
+    <div class="panel-box">
+      <h2>
+        <span>图 3 · 6.3 Astra Ultra 六维工程能力画像</span>
+        <span class="tag tag-info">3 Tasks Compared</span>
+      </h2>
+      <div class="chart-wrap tall">
+        <canvas id="chartCapabilityRadar"></canvas>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <h2>
+        <span>图 4 · 单轮端到端生命周期耗时拆解（秒）</span>
+        <span class="tag tag-muted">Stage Breakdown</span>
+      </h2>
+      <div class="chart-wrap tall">
+        <canvas id="chartStageBreakdown"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="charts-grid" aria-label="多维量化图表区（第三组）">
+    <div class="panel-box">
+      <h2>
+        <span>图 5 · 自动化测试与安全门禁覆盖分布（256 项断言）</span>
+        <span class="tag tag-pass">100% Green</span>
+      </h2>
+      <div class="chart-wrap">
+        <canvas id="chartTestSurface"></canvas>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <h2>
+        <span>图 6 · dot-bridge 跨任务投递可靠性与核验收敛演进</span>
+        <span class="tag tag-info">Bridge Hardening</span>
+      </h2>
+      <div class="chart-wrap">
+        <canvas id="chartBridgeReliability"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel-box">
+    <h2>
+      <span>二、三项实测任务全维度数据对比与方案偏离度分析</span>
+      <span class="tag tag-info">1 Test + 2 Production Tasks</span>
+    </h2>
+    <div class="pill-nav" role="tablist" aria-label="任务筛选">
+      <button type="button" class="pill-btn" aria-pressed="true" data-filter="all">全部任务 (4 轮派单)</button>
+      <button type="button" class="pill-btn" aria-pressed="false" data-filter="t0">测试任务 · ISS-T0 (卡牌战斗引擎)</button>
+      <button type="button" class="pill-btn" aria-pressed="false" data-filter="p1">实际任务一 · ISS-P1 (更新建议插件)</button>
+      <button type="button" class="pill-btn" aria-pressed="false" data-filter="p2">实际任务二 · ISS-P2 (全模型后缀统计)</button>
+    </div>
+
+    <div class="table-scroll">
+      <table id="taskMatrixTable">
+        <thead>
+          <tr>
+            <th>任务代号 / 轮次</th>
+            <th>技术栈与任务复杂度</th>
+            <th>代码规模 / 文件数</th>
+            <th>编码 / E2E 耗时</th>
+            <th>测试与门禁结果</th>
+            <th>方案偏离核对</th>
+            <th>代码审查结论</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-task="t0">
+            <td><strong>ISS-T0 · R1</strong><br><span class="muted">Test-Repo-Alpha</span></td>
+            <td>TypeScript + React 19 + CSS<br><span class="muted">力量/虚弱/易伤分步取整结算 + 状态徽章 UI</span></td>
+            <td><code>9</code> 文件<br><code>+469 / -7</code></td>
+            <td>纯编码 <code>369s</code><br><span class="muted">总等待 665s</span></td>
+            <td><code>84 / 84</code> 通过<br><span class="muted">(净增 +22 项单测)</span></td>
+            <td><span class="tag tag-pass">0 偏离</span><br><span class="muted">保留全部既有卡组基准</span></td>
+            <td><span class="tag tag-muted">免审 (测试任务)</span><br><span class="muted">主会话三方核验 100% 吻合</span></td>
+          </tr>
+          <tr data-task="p1">
+            <td><strong>ISS-P1 · R1</strong><br><span class="muted">update-advisor</span></td>
+            <td>Rust 2024 + Node Worker + HTML Panel<br><span class="muted">零工具沙盒模型调用 + 9 域词干 + Gemini Decisions API 语义匹配</span></td>
+            <td><code>31</code> 文件<br><code>+3,549 / -15</code></td>
+            <td>E2E <code>1,118s</code><br><span class="muted">(~18.6 分钟)</span></td>
+            <td>Rust <code>13/13</code> · Node <code>71/71</code><br><span class="muted">AgentShield 100/100</span></td>
+            <td><span class="tag tag-warn">1 处构建脚本微偏</span><br><span class="muted">Makefile 绕过 E2B 调本地 cargo，主会话 292e672 对齐</span></td>
+            <td><span class="tag tag-warn">CHANGES_REQUESTED</span><br><span class="muted">0 BLOCKER · 1 HIGH (F1 策略取消屏障)</span></td>
+          </tr>
+          <tr data-task="p1">
+            <td><strong>ISS-P1 · R2 Fix</strong><br><span class="muted">update-advisor</span></td>
+            <td>Node ESM Worker 状态机修复<br><span class="muted">在途子进程 abort() + startupDone 门禁 + revision 同步屏障</span></td>
+            <td><code>3</code> 文件<br><code>+182 / -12</code></td>
+            <td>E2E <code>477s</code><br><span class="muted">(~7.9 分钟)</span></td>
+            <td>Rust <code>13/13</code> · Node <code>78/78</code><br><span class="muted">(新增 +7 项竞态回归)</span></td>
+            <td><span class="tag tag-pass">0 偏离</span><br><span class="muted">严格按审校定稿落地</span></td>
+            <td><span class="tag tag-pass">R2 PASS · 已合并安装</span><br><span class="muted">Gemini CONVERGED 0 缺陷 · 真机运行 VERIFIED</span></td>
+          </tr>
+          <tr data-task="p2">
+            <td><strong>ISS-P2 · R1</strong><br><span class="muted">quota-bar v0.3.0</span></td>
+            <td>Rust Protobuf 零拷贝扫描 + AppKit/WKWebView<br><span class="muted">32 MiB gen_metadata chat.19 提取 + 按账号后缀占比 + 自定义 #dd-portal</span></td>
+            <td><code>21</code> 文件<br><code>+1,984 / -72</code></td>
+            <td>纯编码 <code>919s</code><br><span class="muted">E2E 1,237s</span></td>
+            <td>Rust <code>35/35</code> · Node <code>94/94</code><br><span class="muted">热增量中位 5.90 ms</span></td>
+            <td><span class="tag tag-pass">0 架构/功能偏离</span><br><span class="muted">Makefile 零误改；仅补 2 行 Rust 1.100 as_chunks lint</span></td>
+            <td><span class="tag tag-pass">R1 一次性 PASS</span><br><span class="muted">thorough 档 0 BLOCKER / 0 HIGH</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details open>
+      <summary>深度分析：6.3 Astra Ultra 子代理的方案执行特性与「提示词约束演进」实证</summary>
+      <ul class="tight">
+        <li><strong>自发补齐跨语言底层精度陷阱</strong>：在 <code>ISS-P2</code> 中，方案定义账号作用域标签为 <code>u64</code> 哈希；<code>6.3Astra Ultra</code> 子代理在实现 Rust → WKWebView JSON 桥接时，主动识别出 JavaScript <code>Number</code>（IEEE-754 53-bit）会对 64 位无符号整数产生舍入碰撞，自发将其编码为 16 位定长十六进制字符串（<code>format!("{tag:016x}")</code>）并在单测中覆盖。</li>
+        <li><strong>严守前端无障碍与几何硬红线</strong>：在 <code>ISS-P1</code> 与 <code>ISS-P2</code> 两套 Web/WKWebView 界面中，子代理均做到了 <strong>零原生 <code>&lt;select&gt;</code></strong>，完整实现了 <code>#dd-portal</code> 的「纵向 <code>2px</code> 紧贴与底部不足向上翻转零遮挡」「横向 <code>minWidth</code> 自适应且右边缘严格卡在卡片右侧 <code>16px</code> 内边距内」以及「首次 <code>Escape</code> 仅关下拉菜单、二次 <code>Escape</code> 才关原生 <code>NSPanel</code>」。</li>
+        <li><strong>从 ISS-P1 到 ISS-P2 的零偏离收敛验证</strong>：<code>ISS-P1</code> R1 唯一的一处方案偏离是子代理因本地无 <code>E2B_API_KEY</code>，将 <code>Makefile</code> 目标直接写成了本地 <code>cargo</code>；在 <code>ISS-P2</code> 定稿方案第 6 节明确加入「子代理本地验证传 <code>E2B_FLAGS=--force-local</code>、严禁修改 <code>Makefile</code> <code>E2B_BUILDER</code> 目标」一句说明后，<code>ISS-P2</code> 实现了 <strong>100% 零 <code>Makefile</code> 误改与零文件超 750 行（最高 <code>agy_models.rs</code> 精准控制在 745 行）</strong>。</li>
+        <li><strong>模型调用可观测性边界披露</strong>：由于 Desktop Dot 运行在独立宿主进程中，<code>dot-bridge</code> 通过锁定短 Prompt 强制注入模型指令并在状态文件中诚实标记 <code>requested_subagent_model: "6.3Astra Ultra"</code> 与 <code>self_reported_only: true</code>。四轮回执中 Dot 均明确报告调度了双 <code>GPT-6.3 Astra (Ultra)</code> 子代理（编码验证子代理 + 文档归档挂载子代理），且在对话流中可观测到分阶段子代理进度播报。</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="panel-box">
+    <h2>
+      <span>三、两项实际任务代码审查（adaptive-review）专项数据报告</span>
+      <span class="tag tag-pass">Web Gemini Finder + Local Opus 5.5 Verifier</span>
+    </h2>
+    <p class="muted">
+      两项实际生产任务均命中最高审查档位 <code>thorough</code>（8 个审查维度：<code>security-boundary</code>、<code>silent-failure</code>、<code>correctness-linescan</code>、<code>cross-file-impact</code>、<code>concurrency</code>、<code>language-pitfall</code>、<code>type-design</code>、<code>dependency</code> / <code>removed-behavior</code>），全程<strong>零降级本地审查</strong>。下表完整记录了网页端长上下文 Finder 原始检出与本地独立 Verifier 回到源码 <code>file:line</code> 逆向证伪后的精确结果：
+    </p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>任务 / 审查轮次</th>
+            <th>编号与审查维度 (Lens)</th>
+            <th>Web Finder 原判</th>
+            <th>本地源码证伪结论</th>
+            <th>最终严重度</th>
+            <th>根因技术判定与处理结果</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ISS-P1 · R1</strong></td>
+            <td><code>F1</code> · <code>concurrency</code><br><span class="muted">worker.mjs:85-88</span></td>
+            <td><span class="tag tag-high">HIGH</span></td>
+            <td><strong>CONFIRMED</strong></td>
+            <td><span class="tag tag-high">HIGH (阻断)</span></td>
+            <td><code>policyChanged()</code> 未对在途子进程调 <code>abort()</code> 且缺同步屏障，切 <code>offline_only</code> 时旧进程最长可继续运行 78s 且落盘结果被栅栏丢弃后不补读。<strong>已由 Dot 在 R2（+182/-12，+7 测试）彻底修复。</strong></td>
+          </tr>
+          <tr>
+            <td><strong>ISS-P1 · R1</strong></td>
+            <td><code>F3</code> · <code>correctness-linescan</code><br><span class="muted">model.rs:72-88</span></td>
+            <td><span class="tag tag-high">HIGH</span></td>
+            <td><strong>PARTIALLY CONFIRMED</strong></td>
+            <td><span class="tag tag-warn">MEDIUM (可选)</span></td>
+            <td>隐私脱敏函数对子串 <code>sk-</code> 无词首边界，摘要若含英文词 <code>task-</code>/<code>disk-</code> 会触发回退离线摘要；属隐私过滤精度取舍，无安全泄漏，列为 Follow-up。</td>
+          </tr>
+          <tr>
+            <td><strong>ISS-P1 · R1</strong></td>
+            <td><code>F4 / F5 / F6</code><br><span class="muted">subprocess / cli / signals</span></td>
+            <td><span class="tag tag-warn">MEDIUM ×3</span></td>
+            <td><strong>PARTIALLY CONFIRMED</strong></td>
+            <td><span class="tag tag-muted">LOW ×3 (可选)</span></td>
+            <td>分别为子进程退出与超时微秒级竞态、激活首几十毫秒并发改设置的首次联网窗口、多 Profile 主库 mtime 启发式（与定稿方案一致），均无状态损坏。</td>
+          </tr>
+          <tr>
+            <td><strong>ISS-P1 · R1</strong></td>
+            <td><code>F2 / F7</code><br><span class="muted">PATH / macOS TMPDIR</span></td>
+            <td><span class="tag tag-high">HIGH / MED</span></td>
+            <td><strong>REFUTED (假阳性剔除)</strong></td>
+            <td><span class="tag tag-pass">剔除 (0 缺陷)</span></td>
+            <td>本机实测 Orca <code>plugin-host</code> 进程已注入 <code>/opt/homebrew/bin</code>，且 launchd <code>std::env::temp_dir()</code> 返回真实目录 <code>/var/folders/.../T/</code> 而非 <code>/tmp</code> 软链。</td>
+          </tr>
+          <tr>
+            <td><strong>ISS-P1 · R2</strong></td>
+            <td>增量复审 <code>292e672..861394c</code><br><span class="muted">复用同一 Gemini 会话</span></td>
+            <td><span class="tag tag-pass">CONVERGED</span></td>
+            <td><strong>CONFIRMED (0 新增)</strong></td>
+            <td><span class="tag tag-pass">PASS</span></td>
+            <td><code>startupDone</code> 冷启动门禁、<code>barrier()</code> 最新 revision 策略同步屏障与手动重算取消提示全部验证闭合，Node <code>78/78</code> 通过，合并后真机实测成功分析版本升级（得分 72）。</td>
+          </tr>
+          <tr>
+            <td><strong>ISS-P2 · R1</strong></td>
+            <td><code>F4</code> · <code>silent-failure</code><br><span class="muted">popover_macos.rs / agy_models.rs</span></td>
+            <td><span class="tag tag-warn">MEDIUM</span></td>
+            <td><strong>CONFIRMED</strong></td>
+            <td><span class="tag tag-warn">MEDIUM (可选)</span></td>
+            <td>缓存裁剪空库后仍超 <code>512 KiB</code> 时按设计跳过落盘，浮窗 30s 重绘读盘会覆盖内存结果；实测 452 个库仅占 ~180 KiB，需 &gt;1,300 个库才触发，不阻断合并。</td>
+          </tr>
+          <tr>
+            <td><strong>ISS-P2 · R1</strong></td>
+            <td><code>F1 / F2</code><br><span class="muted">agy_models.rs / worker.mjs</span></td>
+            <td><span class="tag tag-high">HIGH ×2</span></td>
+            <td><strong>PARTIALLY CONFIRMED</strong></td>
+            <td><span class="tag tag-muted">LOW ×2 (下调)</span></td>
+            <td><code>F1</code> 需 <code>cache-v1.json</code> 被外部删库重置且在下一次常规轮询即自愈；<code>F2</code> <code>--models-only</code> 亚秒完成，偶发撞上定时 tick 仅使额度延后一个周期刷新，无饿死风险。</td>
+          </tr>
+          <tr>
+            <td><strong>ISS-P2 · R1</strong></td>
+            <td><code>F3 / F5</code><br><span class="muted">inode 重建 / 浮窗刷新同步</span></td>
+            <td><span class="tag tag-warn">MEDIUM ×2</span></td>
+            <td><strong>PARTIALLY CONFIRMED</strong></td>
+            <td><span class="tag tag-muted">LOW ×2 (下调)</span></td>
+            <td>会话库以唯一 UUID 命名，不存在同名原地换 inode 重建；macOS 下 Worker <code>modelWatchers</code> 已直接监听相同 <code>.db/.db-wal</code>，徽标与浮窗数据同源收敛。<strong>R1 直接判 PASS。</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel-box">
+    <h2>
+      <span>四、dot-bridge 桥接层实机问题闭环与后续工程建议</span>
+      <span class="tag tag-info">Infrastructure Takeaways</span>
+    </h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>阶段</th>
+            <th>实机暴露的宿主 / 协议边界问题</th>
+            <th>根因定位</th>
+            <th>闭环状态</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ISS-T0 派单期</strong></td>
+            <td><code>DOT_COMPOSER_VERIFY_FAILED</code>（退出码 4，安全零点击）</td>
+            <td>Desktop Dot 的 ProseMirror 编辑器将 URL 拆分为多个子文本节点，且 <code>AXValue</code> 将空行折叠为单换行。</td>
+            <td><span class="tag tag-pass">已修复并合入主干</span>（空白 token 归一化比对）</td>
+          </tr>
+          <tr>
+            <td><strong>ISS-T0 收割期</strong></td>
+            <td>首次送达确认假阴性与 <code>ARCHIVE_DOC_MISMATCH</code></td>
+            <td>AX 树方括号锚点跨节点断行，且 Linear 服务端对挂载 Document 的 Markdown 列表/转义做了重序列化。</td>
+            <td><span class="tag tag-pass">已修复并合入主干</span>（括号跨行拼合 + Markdown 结构化归一比对）</td>
+          </tr>
+          <tr>
+            <td><strong>ISS-P2 派单期</strong></td>
+            <td>后台遮挡窗口未聚焦时 <code>AXPress</code> 点击发送按钮偶发空操作</td>
+            <td>当 Desktop Dot 窗口被全屏应用遮挡且内部 <code>focusedElementId: null</code> 时，Electron 忽略发送按钮 <code>AXPress</code>，但后台 <code>focus composer + pressKey(Return)</code> 100% 生效。</td>
+            <td><span class="tag tag-info">主会话后台无感恢复 · 建议纳入下版回退</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  function token(name, fallback) {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    return v || fallback;
+  }
+
+  function palette() {
+    const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return {
+      fg: token('--foreground', dark ? '#eceef2' : '#171717'),
+      muted: token('--muted-foreground', dark ? '#94a3b8' : '#64748b'),
+      border: token('--border', dark ? 'rgba(255,255,255,0.12)' : 'rgba(128,133,143,0.22)'),
+      c1: token('--chart-1', '#2563eb'),
+      c2: token('--chart-2', '#16a34a'),
+      c3: token('--chart-3', '#d97706'),
+      c4: token('--chart-4', '#9333ea'),
+      c5: token('--chart-5', '#dc2626')
+    };
+  }
+
+  const charts = [];
+
+  function buildCharts() {
+    while (charts.length) {
+      charts.pop().destroy();
+    }
+    if (typeof Chart === 'undefined') return;
+    const p = palette();
+    Chart.defaults.color = p.muted;
+    Chart.defaults.borderColor = p.border;
+    Chart.defaults.font.family = token('--font-sans', '-apple-system, BlinkMacSystemFont, sans-serif');
+    Chart.defaults.font.size = 11.5;
+
+    // Chart 1: Code Volume vs Duration
+    charts.push(new Chart(document.getElementById('chartVolumeLatency'), {
+      type: 'bar',
+      data: {
+        labels: ['ISS-T0 (测试 R1)', 'ISS-P1 (插件一 R1)', 'ISS-P1 (修复 R2)', 'ISS-P2 (插件二 R1)'],
+        datasets: [
+          {
+            label: '新增代码行 (+LOC)',
+            data: [469, 3549, 182, 1984],
+            backgroundColor: p.c1,
+            borderRadius: 5,
+            yAxisID: 'y'
+          },
+          {
+            label: '测试代码行 (Test LOC)',
+            data: [248, 694, 129, 733],
+            backgroundColor: p.c2,
+            borderRadius: 5,
+            yAxisID: 'y'
+          },
+          {
+            type: 'line',
+            label: '纯编码耗时 (秒)',
+            data: [369, 1085, 455, 919],
+            borderColor: p.c3,
+            backgroundColor: p.c3,
+            borderWidth: 2.5,
+            pointRadius: 4,
+            tension: 0.25,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          y: { beginAtZero: true, title: { display: true, text: '代码行数 (LOC)' } },
+          y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '秒 (s)' } }
+        }
+      }
+    }));
+
+    // Chart 2: Adaptive Review Funnel
+    charts.push(new Chart(document.getElementById('chartReviewFunnel'), {
+      type: 'bar',
+      data: {
+        labels: [
+          'ISS-P1 R1 · Web 原始候选',
+          'ISS-P1 R1 · 本地证伪后',
+          'ISS-P1 R2 · 增量复审',
+          'ISS-P2 R1 · Web 原始候选',
+          'ISS-P2 R1 · 本地证伪后'
+        ],
+        datasets: [
+          { label: 'HIGH (阻断)', data: [3, 1, 0, 2, 0], backgroundColor: p.c5, borderRadius: 4 },
+          { label: 'MEDIUM (可选)', data: [4, 1, 0, 3, 1], backgroundColor: p.c3, borderRadius: 4 },
+          { label: 'LOW (下调边角)', data: [0, 3, 0, 0, 4], backgroundColor: p.c1, borderRadius: 4 },
+          { label: 'REFUTED (假阳性剔除)', data: [0, 2, 0, 0, 0], backgroundColor: p.c2, borderRadius: 4 }
+        ]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          x: { stacked: true, beginAtZero: true, ticks: { stepSize: 1 }, title: { display: true, text: 'Finding 数量' } },
+          y: { stacked: true }
+        }
+      }
+    }));
+
+    // Chart 3: 6-Dimension Capability Radar
+    charts.push(new Chart(document.getElementById('chartCapabilityRadar'), {
+      type: 'radar',
+      data: {
+        labels: [
+          '方案契约还原度',
+          '并发与锁状态机',
+          'TDD 测试深度',
+          '安全与隐私脱敏',
+          'UI 几何与无障碍',
+          '工具链一次对齐'
+        ],
+        datasets: [
+          {
+            label: 'ISS-T0 (测试任务)',
+            data: [100, 95, 96, 100, 95, 100],
+            borderColor: p.c4,
+            backgroundColor: 'rgba(147, 51, 234, 0.14)',
+            borderWidth: 2
+          },
+          {
+            label: 'ISS-P1 (update-advisor)',
+            data: [96, 88, 95, 98, 100, 90],
+            borderColor: p.c1,
+            backgroundColor: 'rgba(37, 99, 235, 0.14)',
+            borderWidth: 2
+          },
+          {
+            label: 'ISS-P2 (quota-bar v0.3.0)',
+            data: [100, 98, 99, 100, 100, 96],
+            borderColor: p.c2,
+            backgroundColor: 'rgba(22, 163, 74, 0.16)',
+            borderWidth: 2
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          r: {
+            min: 75,
+            max: 100,
+            ticks: { stepSize: 5, backdropColor: 'transparent' },
+            pointLabels: { color: p.fg, font: { size: 11.5 } },
+            grid: { color: p.border },
+            angleLines: { color: p.border }
+          }
+        }
+      }
+    }));
+
+    // Chart 4: Stage Wall-Time Breakdown
+    charts.push(new Chart(document.getElementById('chartStageBreakdown'), {
+      type: 'bar',
+      data: {
+        labels: ['ISS-T0 (R1)', 'ISS-P1 (R1)', 'ISS-P1 (R2 Fix)', 'ISS-P2 (R1)'],
+        datasets: [
+          { label: '投递与窗口焦点确认', data: [42, 14, 11, 165], backgroundColor: p.c4, borderRadius: 3 },
+          { label: '6.3Astra Ultra 编码与本地单测', data: [369, 1040, 430, 919], backgroundColor: p.c1, borderRadius: 3 },
+          { label: '云盘归档与 Linear 四源核验', data: [254, 64, 36, 153], backgroundColor: p.c2, borderRadius: 3 },
+          { label: '主会话 E2B 云端编译与三方复核', data: [18, 52, 24, 35], backgroundColor: p.c3, borderRadius: 3 }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          x: { stacked: true },
+          y: { stacked: true, beginAtZero: true, title: { display: true, text: '耗时 (秒)' } }
+        }
+      }
+    }));
+
+    // Chart 5: Automated Test & Gate Breakdown
+    charts.push(new Chart(document.getElementById('chartTestSurface'), {
+      type: 'doughnut',
+      data: {
+        labels: [
+          'TypeScript / React 战斗与组件单测 (84)',
+          'Rust 核心解析 / SQLite / 并发锁测试 (48)',
+          'Node Worker 单飞 / 防抖 / 策略屏障测试 (64)',
+          'WKWebView / HTML 零 <select> 几何沙箱测试 (29)',
+          '全仓静态与安全门禁 (AgentShield / check-skills / pack) (31)'
+        ],
+        datasets: [{
+          data: [84, 48, 64, 29, 31],
+          backgroundColor: [p.c4, p.c1, p.c2, p.c3, p.c5],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+      }
+    }));
+
+    // Chart 6: Bridge Convergence Trajectory
+    charts.push(new Chart(document.getElementById('chartBridgeReliability'), {
+      type: 'line',
+      data: {
+        labels: ['ISS-T0 初探', 'Bridge 补丁合入后', 'ISS-P1 R1', 'ISS-P1 R2', 'ISS-P2 R1'],
+        datasets: [
+          {
+            label: '四源自动核验一次通过率 (%)',
+            data: [50, 100, 100, 100, 100],
+            borderColor: p.c2,
+            backgroundColor: p.c2,
+            borderWidth: 2.5,
+            pointRadius: 4,
+            tension: 0.2
+          },
+          {
+            label: '方案一次无阻断审查通过率 (%)',
+            data: [100, 100, 85, 100, 100],
+            borderColor: p.c1,
+            backgroundColor: p.c1,
+            borderWidth: 2.2,
+            borderDash: [5, 4],
+            pointRadius: 4,
+            tension: 0.2
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          y: { min: 0, max: 105, title: { display: true, text: '百分比 (%)' } }
+        }
+      }
+    }));
+  }
+
+  // Interactive task filter pills (zero native <select>)
+  const filterBtns = Array.from(document.querySelectorAll('.pill-btn[data-filter]'));
+  const rows = Array.from(document.querySelectorAll('#taskMatrixTable tbody tr'));
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.getAttribute('data-filter');
+      filterBtns.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+      rows.forEach((row) => {
+        const match = target === 'all' || row.getAttribute('data-task') === target;
+        row.classList.toggle('hidden', !match);
+      });
+    });
+  });
+
+  buildCharts();
+  if (window.matchMedia) {
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', buildCharts);
+  }
+})();
+</script>
+</body>
+</html>
