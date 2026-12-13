@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kiro CLI 本地会话实测与五维 Token/思考 Token 校准：24 会话、950 次 API 请求，五维校准总 Token 约 105.06M，300s 前缀缓存命中约 90%，账单回归 R²=0.9731。" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="小然的日记" />
+<meta property="og:title" content="Kiro CLI 本地会话全过程实测与五维 Token / 思考 Token 校准报告" />
+<meta property="og:description" content="Kiro CLI 本地会话实测与五维 Token/思考 Token 校准：24 会话、950 次 API 请求，五维校准总 Token 约 105.06M，300s 前缀缓存命中约 90%，账单回归 R²=0.9731。" />
+<meta property="og:url" content="https://ran-blog.alyse.store/investigations/kiro-telemetry-eval/" />
+<meta property="og:image" content="https://ran-blog.alyse.store/investigations/kiro-telemetry-eval/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Kiro CLI 本地会话全过程实测与五维 Token / 思考 Token 校准报告" />
+<meta name="twitter:description" content="Kiro CLI 本地会话实测与五维 Token/思考 Token 校准：24 会话、950 次 API 请求，五维校准总 Token 约 105.06M，300s 前缀缓存命中约 90%，账单回归 R²=0.9731。" />
+<meta name="twitter:image" content="https://ran-blog.alyse.store/investigations/kiro-telemetry-eval/og.png" />
+<title>Kiro CLI 本地会话全过程实测与五维 Token / 思考 Token 校准报告</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { color-scheme: light dark; }
+  body { margin:0;padding:28px 32px;max-width:1180px;margin-inline:auto;background:var(--background,#ffffff);color:var(--foreground,#0f172a);font-family:var(--font-sans,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif);line-height:1.55; font-variant-numeric: tabular-nums; }
+  .qb-section { margin-bottom: 20px; }
+  .qb-panel {
+    background: var(--card, #f8fafc);
+    color: var(--card-foreground, #0f172a);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    padding: 16px 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: var(--background, #0b0f17); color: var(--foreground, #e5e7eb); }
+    .qb-panel { background: var(--card, #131924); color: var(--card-foreground, #e5e7eb); border-color: var(--border, #263042); }
+    .qb-subcard { background: var(--muted, #1a2232); border-color: var(--border, #2a364b); }
+    .qb-badge { background: var(--secondary, #1f293d); color: var(--secondary-foreground, #cbd5e1); }
+  }
+  .qb-header-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .qb-title { font-size: 20px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+  .qb-subtitle { font-size: 13px; color: var(--muted-foreground, #64748b); margin: 4px 0 0 0; }
+  .qb-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .qb-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11.5px; font-weight: 600; padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--secondary, #eef2ff);
+    color: var(--secondary-foreground, #1e3a8a);
+    border: 1px solid var(--border, #dbe4ff);
+  }
+  .qb-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .qb-kpi {
+    background: var(--card, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: var(--radius, 10px);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .qb-kpi-label { font-size: 12px; color: var(--muted-foreground, #64748b); font-weight: 500; }
+  .qb-kpi-val { font-size: 23px; font-weight: 750; letter-spacing: -0.02em; }
+  .qb-kpi-note { font-size: 11.5px; color: var(--muted-foreground, #64748b); }
+  .qb-accent-1 { color: var(--chart-1, #2563eb); }
+  .qb-accent-2 { color: var(--chart-2, #10b981); }
+  .qb-accent-3 { color: var(--chart-3, #d97706); }
+  .qb-accent-4 { color: var(--chart-4, #8b5cf6); }
+  .qb-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .qb-h2 { font-size: 15px; font-weight: 700; margin: 0 0 4px 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .qb-desc { font-size: 12.5px; color: var(--muted-foreground, #64748b); margin: 0 0 12px 0; }
+  .qb-svg-wrap { width: 100%; overflow-x: auto; position: relative; }
+  svg.qb-chart { width: 100%; height: auto; display: block; overflow: visible; }
+  .qb-legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--muted-foreground, #64748b); margin-top: 8px; }
+  .qb-leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .qb-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  .qb-callout {
+    border-left: 3px solid var(--chart-1, #2563eb);
+    background: var(--muted, #f1f5f9);
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    margin-top: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    .qb-callout { background: rgba(148, 163, 184, 0.09); }
+  }
+  .qb-formula {
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: var(--muted, #f1f5f9);
+    border: 1px solid var(--border, #e2e8f0);
+    overflow-x: auto;
+    margin: 8px 0;
+  }
+  @media (prefers-color-scheme: dark) {
+    .qb-formula { background: rgba(15, 23, 42, 0.55); }
+  }
+  .qb-table-wrap { width: 100%; overflow-x: auto; }
+  table.qb-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.qb-table th, table.qb-table td {
+    padding: 7px 9px;
+    border-bottom: 1px solid var(--border, #e2e8f0);
+    text-align: right;
+    white-space: nowrap;
+  }
+  table.qb-table th:nth-child(1), table.qb-table td:nth-child(1),
+  table.qb-table th:nth-child(2), table.qb-table td:nth-child(2) { text-align: left; }
+  table.qb-table th {
+    font-weight: 650;
+    color: var(--muted-foreground, #64748b);
+    background: var(--muted, #f1f5f9);
+  }
+  @media (prefers-color-scheme: dark) {
+    table.qb-table th { background: rgba(148, 163, 184, 0.08); }
+  }
+  table.qb-table tr.qb-total-row td {
+    font-weight: 700;
+    border-top: 2px solid var(--border, #cbd5e1);
+    border-bottom: none;
+  }
+  .qb-tip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 999;
+    background: var(--popover, #0f172a);
+    color: var(--popover-foreground, #f8fafc);
+    border: 1px solid var(--border, #334155);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.22);
+    opacity: 0;
+    transition: opacity 0.1s ease;
+  }
+  .qb-conclusions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .qb-subcard {
+    background: var(--muted, #f8fafc);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  .qb-subcard h4 { margin: 0 0 6px 0; font-size: 13.5px; }
+  .qb-subcard p { margin: 0; font-size: 12.2px; color: var(--muted-foreground, #64748b); }
+</style>
+</head>
+<body>
+<div id="qb-tooltip" class="qb-tip"></div>
+
+<div class="qb-panel qb-section">
+  <div class="qb-header-top">
+    <div>
+      <h1 class="qb-title">Kiro CLI (v3) 本地会话全过程实测与五维 Token / 思考 Token 校准报告</h1>
+      <p class="qb-subtitle">基于本机 24 个有效 Kiro 会话（扫描 30 个 sess_ 目录）、950 次模型 API 请求、631 条 Reasoning 事件与 575 条加密签名的只读实测基准</p>
+    </div>
+    <div class="qb-badges">
+      <span class="qb-badge">kiro-cli 3.10.2</span>
+      <span class="qb-badge">950 API Requests</span>
+      <span class="qb-badge">300s Cache TTL R² = 0.9731</span>
+      <span class="qb-badge">Signature Fit R² = 0.9204</span>
+    </div>
+  </div>
+</div>
+
+<div class="qb-kpi-grid">
+  <div class="qb-kpi">
+    <span class="qb-kpi-label">五维校准总 Token (≈)</span>
+    <span class="qb-kpi-val qb-accent-1" id="kpi-total">105.06M</span>
+    <span class="qb-kpi-note">修正 tokscale (20.93M) 5.02× 低估</span>
+  </div>
+  <div class="qb-kpi">
+    <span class="qb-kpi-label">300s 前缀缓存命中率 (1A)</span>
+    <span class="qb-kpi-val qb-accent-2" id="kpi-cache">≈ 90.0%</span>
+    <span class="qb-kpi-note">复用 94.10M / 新增 10.47M (65 次冷失效)</span>
+  </div>
+  <div class="qb-kpi">
+    <span class="qb-kpi-label">账单回归拟合优度 R²</span>
+    <span class="qb-kpi-val qb-accent-1">0.9731</span>
+    <span class="qb-kpi-note">较无 TTL 静态模型残差方差降 90.8%</span>
+  </div>
+  <div class="qb-kpi">
+    <span class="qb-kpi-label">独立思考 Token (≈)</span>
+    <span class="qb-kpi-val qb-accent-4" id="kpi-think">103,918</span>
+    <span class="qb-kpi-note">明文 95,870 + 签名包追回 +8,048 (278 步)</span>
+  </div>
+  <div class="qb-kpi">
+    <span class="qb-kpi-label">纯工具调用步占比</span>
+    <span class="qb-kpi-val qb-accent-3">78.4%</span>
+    <span class="qb-kpi-note">950 步中 745 步无 Say 回复 (工具输出占生成 73%)</span>
+  </div>
+  <div class="qb-kpi">
+    <span class="qb-kpi-label">服务端精确积分 / 费用</span>
+    <span class="qb-kpi-val">673.86 cr</span>
+    <span class="qb-kpi-note">直通 $26.95 ($0.04/cr，禁估算二次套价)</span>
+  </div>
+</div>
+
+<div class="qb-panel qb-section">
+  <div class="qb-h2">
+    <span>图表 1 · 三套估算方案全量 Token 与五维分项对比（24 个活跃会话合计）</span>
+    <span class="qb-badge">1M 服务端窗口对齐</span>
+  </div>
+  <p class="qb-desc">对比 junhoyeo/tokscale（硬编码 200k 窗口 + bytes/4 + 零思考/零工具参数）、MOLUOGH/kiro-usage（1M 窗口但未拆分缓存命中与独立思考）与 本报告五维校准方案。</p>
+  <div class="qb-svg-wrap" id="chart-compare"></div>
+  <div class="qb-legend">
+    <span class="qb-leg-item"><i class="qb-dot" style="background:var(--chart-1,#2563eb)"></i>本步新增输入 (Fresh Input)</span>
+    <span class="qb-leg-item"><i class="qb-dot" style="background:var(--chart-2,#10b981)"></i>300s 缓存复用 (Cache Read)</span>
+    <span class="qb-leg-item"><i class="qb-dot" style="background:var(--chart-3,#f59e0b)"></i>可见 + 工具调用输出 (Vis+Tool Out)</span>
+    <span class="qb-leg-item"><i class="qb-dot" style="background:var(--chart-4,#8b5cf6)"></i>独立思考 Token (Thinking)</span>
+    <span class="qb-leg-item"><i class="qb-dot" style="background:#94a3b8"></i>未拆分笼统输入 / 旧口径</span>
+  </div>
+</div>
+
+<div class="qb-grid-2">
+  <div class="qb-panel">
+    <div class="qb-h2">
+      <span>图表 2 · Prompt Cache 过期阈值 TTL → 扣费拟合 R² 曲线</span>
+      <span class="qb-badge">峰值 300s → 0.9731</span>
+    </div>
+    <p class="qb-desc">在 854 次 claude-opus-5.5 请求上扫描缓存 TTL ∈ [0s, 86400s]：R² 在 300 秒（5 分钟）处出现唯一尖峰 0.9731，从账单侧证实底层 5 分钟前缀缓存窗口。</p>
+    <div class="qb-svg-wrap" id="chart-ttl"></div>
+  </div>
+
+  <div class="qb-panel">
+    <div class="qb-h2">
+      <span>图表 3 · reasoningSignature 字节数 → 思考 Token 仿射回归</span>
+      <span class="qb-badge">n = 486 · R² = 0.9204</span>
+    </div>
+    <p class="qb-desc">加密签名包体积减去 85.6B 包头后与真实思考 Token 高度线性相关：think_sig = max(0, round(0.102 × (sig_bytes - 86)))，精准补回折叠/摘要截短步。</p>
+    <div class="qb-svg-wrap" id="chart-sig"></div>
+  </div>
+</div>
+
+<div class="qb-grid-2">
+  <div class="qb-panel">
+    <div class="qb-h2">
+      <span>图表 4 · 真实单步扣费 vs 五维模型预测费用对角检验</span>
+      <span class="qb-badge">冷缓存步排雷验证</span>
+    </div>
+    <p class="qb-desc">橙色点为停顿 &gt;300s 的冷缓存重算步（无思考却扣 $0.03~$0.09），五维模型完美贴合 y=x 对角线——证明若用积分残差反推思考 Token 会严重误报。</p>
+    <div class="qb-svg-wrap" id="chart-parity"></div>
+  </div>
+
+  <div class="qb-panel">
+    <div class="qb-h2">
+      <span>图表 5 · Agent 生成产出真实构成 &amp; 分词器 BPE 密度还原率</span>
+      <span class="qb-badge">499.8k 生成产出拆解</span>
+    </div>
+    <p class="qb-desc">重度 Agent 会话中纯文字回复 Say 仅占生成量的 6.2%，工具参数占 73.0%、思考占 20.8%；三段式分词将代码/中文密度还原率提升 27%。</p>
+    <div class="qb-svg-wrap" id="chart-output-tok"></div>
+  </div>
+</div>
+
+<div class="qb-panel qb-section">
+  <div class="qb-h2">
+    <span>核心校准方程与五维估算准则（已锁定写入实现方案）</span>
+    <span class="qb-badge">零二次套价 · 零双计</span>
+  </div>
+  <div class="qb-formula">
+    1. 总输入: TotalIn_k = round((usagePercentage_k / 100) × COALESCE(native_window_tokens, 1_000_000))<br>
+    2. 前缀缓存 (1A, TTL=300s): CacheRead_k = (0 ≤ Δt_k ≤ 300s &amp;&amp; !compacted) ? min(TotalIn_k, TotalIn_{k-1}) : 0 ; FreshIn_k = max(0, TotalIn_k - CacheRead_k)<br>
+    3. 代码+CJK 三段分词: est_tok(s) = round(1.40 × N_cjk + 0.55 × N_code_punct + 0.26 × N_alnum_space)<br>
+    4. 可见与工具输出: VisOut_k = est_tok(Say_k) + Σ est_tok(toolName + JSON(args))  [按 toolCallId 幂等去重]<br>
+    5. 双源无重计思考: ThinkTok_k = max(est_tok(Reasoning.content_k), max(0, round(0.102 × (sig_raw_bytes_k - 86))))  [严禁无签名积分残差硬凑]
+  </div>
+  <div class="qb-conclusions">
+    <div class="qb-subcard">
+      <h4>结论 1 · 思考 Token 可独立且更完整估算</h4>
+      <p>OLS 回归证实明文 Reasoning 边际计费 $25.68~$29.04/M（对齐 Opus 官方 $25/M）；叠加 reasoningSignature 包体积反推（R²=0.9204）按请求取 max，在不双计的前提下于 278 个折叠/摘要步追回 +8,048 隐藏思考 Token。</p>
+    </div>
+    <div class="qb-subcard">
+      <h4>结论 2 · 300s 缓存差分填补命中率空白</h4>
+      <p>引入 5 分钟前缀缓存过期判定后，账单方差解释度从 0.7087 跃升至 0.9731（提升 26.4 个百分点），使 Kiro 统计页与左下角「当前会话」徽章能稳定展示高可信度的 ≈ 缓存命中率。</p>
+    </div>
+    <div class="qb-subcard">
+      <h4>结论 3 · 严禁积分残差反推与二次套价</h4>
+      <p>实测无思考高扣费步 100% 系 &gt;300s 冷缓存写入，残差反推会伪造数千假思考 Token；同时费用一律锁定服务端 creditSplit × $0.04（含母子 delegated 去重），杜绝估算误差污染账单。</p>
+    </div>
+  </div>
+</div>
+
+<div class="qb-panel qb-section">
+  <div class="qb-h2">
+    <span>表 1 · Top 12 活跃会话实测对比明细（脱敏编号 S01..S30）</span>
+    <span class="qb-badge">按校准总 Token 降序</span>
+  </div>
+  <div class="qb-table-wrap">
+    <table class="qb-table" id="session-table">
+      <thead>
+        <tr>
+          <th>会话</th>
+          <th>主力模型</th>
+          <th>请求数</th>
+          <th>Credits</th>
+          <th>精确 USD</th>
+          <th>tokscale (200k)</th>
+          <th>kiro-usage (1M)</th>
+          <th>五维总 Token (≈)</th>
+          <th>新增输入</th>
+          <th>缓存复用</th>
+          <th>缓存命中 (≈)</th>
+          <th>可见+工具输出</th>
+          <th>独立思考 (≈)</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DATA = {"n_sessions": 24, "n_requests": 950, "n_opus_requests": 854, "n_sig_pairs": 486, "pure_tool_steps": 745, "with_thinking_steps": 542, "sig_boosted_steps": 278, "sig_added_tokens": 8048, "cold_cache_steps": 65, "sum_say_5d": 30817, "sum_tc_5d": 365046, "sum_th_text": 95870, "sum_th_max": 103918, "sum_credits": 673.86, "sum_usd": 26.95, "w_medians": {"bytes_div_4": 485515, "cjk_div_4": 560202, "code_cjk_5d": 711600}, "ttl_curve": [{"ttl": 0, "r2": 0.699, "think_usd_per_m": 25.9, "vis_usd_per_m": 10.2}, {"ttl": 30, "r2": 0.8124, "think_usd_per_m": 19.75, "vis_usd_per_m": 8.37}, {"ttl": 60, "r2": 0.83, "think_usd_per_m": 24.42, "vis_usd_per_m": 8.31}, {"ttl": 120, "r2": 0.8432, "think_usd_per_m": 29.19, "vis_usd_per_m": 9.47}, {"ttl": 180, "r2": 0.8948, "think_usd_per_m": 28.71, "vis_usd_per_m": 10.61}, {"ttl": 240, "r2": 0.9499, "think_usd_per_m": 29.23, "vis_usd_per_m": 10.52}, {"ttl": 270, "r2": 0.9543, "think_usd_per_m": 29.15, "vis_usd_per_m": 10.51}, {"ttl": 300, "r2": 0.9731, "think_usd_per_m": 29.04, "vis_usd_per_m": 10.49}, {"ttl": 330, "r2": 0.9429, "think_usd_per_m": 28.61, "vis_usd_per_m": 10.41}, {"ttl": 360, "r2": 0.9357, "think_usd_per_m": 28.38, "vis_usd_per_m": 10.4}, {"ttl": 480, "r2": 0.9014, "think_usd_per_m": 27.99, "vis_usd_per_m": 10.31}, {"ttl": 600, "r2": 0.8376, "think_usd_per_m": 26.78, "vis_usd_per_m": 10.15}, {"ttl": 900, "r2": 0.768, "think_usd_per_m": 25.34, "vis_usd_per_m": 9.96}, {"ttl": 1800, "r2": 0.734, "think_usd_per_m": 24.37, "vis_usd_per_m": 9.88}, {"ttl": 3600, "r2": 0.7164, "think_usd_per_m": 24.1, "vis_usd_per_m": 9.83}, {"ttl": 86400, "r2": 0.7087, "think_usd_per_m": 23.95, "vis_usd_per_m": 9.76}], "scatter_pts": [{"sig_b": 560, "tok": 21, "m": "claude-opus-5.5"}, {"sig_b": 645, "tok": 33, "m": "claude-opus-5.5"}, {"sig_b": 690, "tok": 24, "m": "claude-opus-5.5"}, {"sig_b": 699, "tok": 33, "m": "claude-opus-5.5"}, {"sig_b": 709, "tok": 22, "m": "claude-opus-5.5"}, {"sig_b": 724, "tok": 38, "m": "claude-opus-5.5"}, {"sig_b": 736, "tok": 25, "m": "claude-opus-5.5"}, {"sig_b": 746, "tok": 34, "m": "claude-opus-5.5"}, {"sig_b": 752, "tok": 41, "m": "claude-opus-5.5"}, {"sig_b": 760, "tok": 31, "m": "claude-opus-5.5"}, {"sig_b": 770, "tok": 25, "m": "claude-opus-5.5"}, {"sig_b": 780, "tok": 26, "m": "claude-opus-5.5"}, {"sig_b": 787, "tok": 46, "m": "claude-opus-5.5"}, {"sig_b": 795, "tok": 69, "m": "claude-opus-5.5"}, {"sig_b": 807, "tok": 41, "m": "claude-opus-5.5"}, {"sig_b": 817, "tok": 37, "m": "claude-opus-5.5"}, {"sig_b": 824, "tok": 70, "m": "claude-opus-5.5"}, {"sig_b": 832, "tok": 49, "m": "claude-opus-5.5"}, {"sig_b": 845, "tok": 58, "m": "claude-opus-5.5"}, {"sig_b": 856, "tok": 64, "m": "claude-opus-5.5"}, {"sig_b": 862, "tok": 49, "m": "claude-opus-5.5"}, {"sig_b": 867, "tok": 58, "m": "claude-opus-5.5"}, {"sig_b": 875, "tok": 70, "m": "claude-opus-5.5"}, {"sig_b": 883, "tok": 87, "m": "claude-opus-5.5"}, {"sig_b": 890, "tok": 68, "m": "claude-opus-5.5"}, {"sig_b": 902, "tok": 63, "m": "claude-opus-5.5"}, {"sig_b": 915, "tok": 268, "m": "claude-opus-5.5"}, {"sig_b": 923, "tok": 64, "m": "claude-opus-5.5"}, {"sig_b": 936, "tok": 76, "m": "claude-opus-5.5"}, {"sig_b": 966, "tok": 75, "m": "claude-opus-5.5"}, {"sig_b": 982, "tok": 82, "m": "claude-opus-5.5"}, {"sig_b": 993, "tok": 69, "m": "claude-opus-5.5"}, {"sig_b": 1003, "tok": 157, "m": "claude-opus-5.5"}, {"sig_b": 1021, "tok": 99, "m": "claude-opus-5.5"}, {"sig_b": 1039, "tok": 113, "m": "claude-opus-5.5"}, {"sig_b": 1058, "tok": 130, "m": "claude-opus-5.5"}, {"sig_b": 1078, "tok": 87, "m": "claude-opus-5.5"}, {"sig_b": 1088, "tok": 126, "m": "claude-opus-5.5"}, {"sig_b": 1120, "tok": 143, "m": "claude-opus-5.5"}, {"sig_b": 1136, "tok": 150, "m": "claude-opus-5.5"}, {"sig_b": 1157, "tok": 126, "m": "claude-opus-5.5"}, {"sig_b": 1174, "tok": 112, "m": "claude-opus-5.5"}, {"sig_b": 1192, "tok": 146, "m": "claude-opus-5.5"}, {"sig_b": 1215, "tok": 158, "m": "claude-opus-5.5"}, {"sig_b": 1258, "tok": 171, "m": "claude-opus-5.5"}, {"sig_b": 1312, "tok": 173, "m": "claude-opus-5.5"}, {"sig_b": 1345, "tok": 162, "m": "claude-opus-5.5"}, {"sig_b": 1383, "tok": 164, "m": "claude-opus-5.5"}, {"sig_b": 1420, "tok": 181, "m": "claude-opus-5.5"}, {"sig_b": 1473, "tok": 145, "m": "claude-opus-5.5"}, {"sig_b": 1507, "tok": 167, "m": "claude-opus-5.5"}, {"sig_b": 1532, "tok": 187, "m": "claude-opus-5.5"}, {"sig_b": 1616, "tok": 239, "m": "claude-opus-5.5"}, {"sig_b": 1688, "tok": 214, "m": "claude-opus-5.5"}, {"sig_b": 1747, "tok": 255, "m": "claude-opus-5.5"}, {"sig_b": 1862, "tok": 185, "m": "claude-opus-5.5"}, {"sig_b": 1960, "tok": 282, "m": "claude-opus-5.5"}, {"sig_b": 2064, "tok": 184, "m": "claude-opus-5.5"}, {"sig_b": 2146, "tok": 208, "m": "claude-opus-5.5"}, {"sig_b": 2405, "tok": 210, "m": "claude-opus-5.5"}, {"sig_b": 2511, "tok": 372, "m": "claude-opus-5.5"}, {"sig_b": 2703, "tok": 266, "m": "claude-opus-5.5"}, {"sig_b": 3018, "tok": 370, "m": "claude-opus-5.5"}, {"sig_b": 3517, "tok": 387, "m": "claude-opus-5.5"}, {"sig_b": 3988, "tok": 426, "m": "claude-opus-5.5"}, {"sig_b": 4658, "tok": 388, "m": "claude-opus-5.5"}, {"sig_b": 5368, "tok": 757, "m": "claude-opus-5.5"}, {"sig_b": 6260, "tok": 652, "m": "claude-opus-5.5"}, {"sig_b": 7967, "tok": 1028, "m": "claude-opus-5.5"}, {"sig_b": 16370, "tok": 1599, "m": "claude-opus-5.5"}, {"sig_b": 23137, "tok": 2087, "m": "claude-opus-5.5"}], "billing_scatter": [{"actual": 0.00747, "pred": 0.00818, "cold": false}, {"actual": 0.00885, "pred": 0.00968, "cold": false}, {"actual": 0.00978, "pred": 0.00911, "cold": false}, {"actual": 0.01025, "pred": 0.01051, "cold": false}, {"actual": 0.01061, "pred": 0.01333, "cold": false}, {"actual": 0.011, "pred": 0.01183, "cold": false}, {"actual": 0.01137, "pred": 0.01241, "cold": false}, {"actual": 0.01174, "pred": 0.01165, "cold": false}, {"actual": 0.01217, "pred": 0.01153, "cold": false}, {"actual": 0.0125, "pred": 0.01404, "cold": false}, {"actual": 0.01306, "pred": 0.0142, "cold": false}, {"actual": 0.01335, "pred": 0.0146, "cold": false}, {"actual": 0.01381, "pred": 0.01432, "cold": false}, {"actual": 0.01417, "pred": 0.01674, "cold": false}, {"actual": 0.01465, "pred": 0.01382, "cold": false}, {"actual": 0.01538, "pred": 0.01605, "cold": false}, {"actual": 0.01574, "pred": 0.01624, "cold": false}, {"actual": 0.01597, "pred": 0.01269, "cold": false}, {"actual": 0.01634, "pred": 0.01702, "cold": false}, {"actual": 0.01657, "pred": 0.01471, "cold": false}, {"actual": 0.01716, "pred": 0.01221, "cold": false}, {"actual": 0.01749, "pred": 0.0181, "cold": false}, {"actual": 0.01791, "pred": 0.0216, "cold": false}, {"actual": 0.01823, "pred": 0.01882, "cold": false}, {"actual": 0.01868, "pred": 0.0205, "cold": false}, {"actual": 0.01901, "pred": 0.01947, "cold": false}, {"actual": 0.01963, "pred": 0.01782, "cold": false}, {"actual": 0.02005, "pred": 0.02272, "cold": false}, {"actual": 0.02057, "pred": 0.02226, "cold": true}, {"actual": 0.02094, "pred": 0.02304, "cold": true}, {"actual": 0.02144, "pred": 0.02383, "cold": false}, {"actual": 0.02193, "pred": 0.01493, "cold": false}, {"actual": 0.02243, "pred": 0.02544, "cold": false}, {"actual": 0.02304, "pred": 0.02403, "cold": false}, {"actual": 0.02347, "pred": 0.02402, "cold": false}, {"actual": 0.0241, "pred": 0.02351, "cold": false}, {"actual": 0.02462, "pred": 0.02474, "cold": false}, {"actual": 0.02505, "pred": 0.0272, "cold": false}, {"actual": 0.0259, "pred": 0.02526, "cold": false}, {"actual": 0.02642, "pred": 0.02857, "cold": true}, {"actual": 0.02724, "pred": 0.02844, "cold": false}, {"actual": 0.02811, "pred": 0.02845, "cold": false}, {"actual": 0.02891, "pred": 0.02931, "cold": false}, {"actual": 0.02935, "pred": 0.03019, "cold": false}, {"actual": 0.03, "pred": 0.03171, "cold": false}, {"actual": 0.03052, "pred": 0.03271, "cold": true}, {"actual": 0.03127, "pred": 0.03251, "cold": false}, {"actual": 0.0321, "pred": 0.03588, "cold": false}, {"actual": 0.0326, "pred": 0.0248, "cold": false}, {"actual": 0.03376, "pred": 0.03574, "cold": false}, {"actual": 0.03466, "pred": 0.03673, "cold": true}, {"actual": 0.03542, "pred": 0.03614, "cold": false}, {"actual": 0.03646, "pred": 0.03833, "cold": false}, {"actual": 0.03718, "pred": 0.03707, "cold": false}, {"actual": 0.03787, "pred": 0.0365, "cold": false}, {"actual": 0.03873, "pred": 0.03615, "cold": false}, {"actual": 0.03996, "pred": 0.0424, "cold": false}, {"actual": 0.04102, "pred": 0.04113, "cold": true}, {"actual": 0.04355, "pred": 0.04866, "cold": false}, {"actual": 0.04696, "pred": 0.04912, "cold": true}, {"actual": 0.0511, "pred": 0.04801, "cold": false}, {"actual": 0.05666, "pred": 0.05604, "cold": false}, {"actual": 0.06417, "pred": 0.06372, "cold": true}, {"actual": 0.07928, "pred": 0.07807, "cold": true}, {"actual": 0.09915, "pred": 0.09806, "cold": true}, {"actual": 0.12106, "pred": 0.12141, "cold": true}, {"actual": 0.22132, "pred": 0.2107, "cold": false}], "top_sessions": [{"sid": "S08", "model": "claude-opus-5.5", "reqs": 104, "credits": 87.455, "usd": 3.498, "tokscale": 3144460, "kiro_usage": 15754326, "ours_fresh": 1296714, "ours_cache": 14408343, "ours_out": 51297, "ours_think": 12395, "ours_total": 15768749, "cache_hit_pct": 91.7}, {"sid": "S10", "model": "claude-opus-5.5", "reqs": 79, "credits": 73.272, "usd": 2.931, "tokscale": 2491634, "kiro_usage": 12494126, "ours_fresh": 986041, "ours_cache": 11465474, "ours_out": 45942, "ours_think": 9447, "ours_total": 12506904, "cache_hit_pct": 92.1}, {"sid": "S07", "model": "claude-opus-5.5", "reqs": 60, "credits": 60.227, "usd": 2.409, "tokscale": 1890680, "kiro_usage": 9490516, "ours_fresh": 915704, "ours_cache": 8524528, "ours_out": 51932, "ours_think": 12098, "ours_total": 9504262, "cache_hit_pct": 90.3}, {"sid": "S19", "model": "claude-opus-5.5", "reqs": 55, "credits": 51.216, "usd": 2.049, "tokscale": 1676957, "kiro_usage": 8413991, "ours_fresh": 699621, "ours_cache": 7684927, "ours_out": 27219, "ours_think": 9972, "ours_total": 8421739, "cache_hit_pct": 91.7}, {"sid": "S16", "model": "claude-opus-5.5", "reqs": 57, "credits": 47.615, "usd": 1.905, "tokscale": 1596800, "kiro_usage": 8010363, "ours_fresh": 642619, "ours_cache": 7338064, "ours_out": 31581, "ours_think": 6689, "ours_total": 8018953, "cache_hit_pct": 91.9}, {"sid": "S20", "model": "claude-opus-5.5", "reqs": 51, "credits": 45.713, "usd": 1.829, "tokscale": 1433735, "kiro_usage": 7186462, "ours_fresh": 780424, "ours_cache": 6376081, "ours_out": 31573, "ours_think": 6654, "ours_total": 7194732, "cache_hit_pct": 89.1}, {"sid": "S27", "model": "claude-opus-5.5", "reqs": 83, "credits": 38.881, "usd": 1.555, "tokscale": 1308539, "kiro_usage": 6552615, "ours_fresh": 589956, "ours_cache": 5937865, "ours_out": 26680, "ours_think": 5262, "ours_total": 6559763, "cache_hit_pct": 91.0}, {"sid": "S11", "model": "claude-opus-5.5", "reqs": 45, "credits": 30.126, "usd": 1.205, "tokscale": 979111, "kiro_usage": 4908034, "ours_fresh": 656556, "ours_cache": 4237823, "ours_out": 12952, "ours_think": 4254, "ours_total": 4911585, "cache_hit_pct": 86.6}, {"sid": "S12", "model": "claude-opus-5.5", "reqs": 51, "credits": 43.93, "usd": 1.757, "tokscale": 975318, "kiro_usage": 4890987, "ours_fresh": 593992, "ours_cache": 4280911, "ours_out": 17858, "ours_think": 2935, "ours_total": 4895696, "cache_hit_pct": 87.8}, {"sid": "S15", "model": "claude-opus-5.5", "reqs": 42, "credits": 25.204, "usd": 1.008, "tokscale": 861045, "kiro_usage": 4318732, "ours_fresh": 279023, "ours_cache": 4025744, "ours_out": 12212, "ours_think": 5302, "ours_total": 4322281, "cache_hit_pct": 93.5}, {"sid": "S25", "model": "claude-opus-5.5", "reqs": 49, "credits": 20.003, "usd": 0.8, "tokscale": 654317, "kiro_usage": 3282782, "ours_fresh": 320495, "ours_cache": 2949806, "ours_out": 13318, "ours_think": 2861, "ours_total": 3286480, "cache_hit_pct": 90.2}, {"sid": "S18", "model": "claude-opus-5.5", "reqs": 29, "credits": 44.901, "usd": 1.796, "tokscale": 592392, "kiro_usage": 2973561, "ours_fresh": 524687, "ours_cache": 2436746, "ours_out": 10256, "ours_think": 4792, "ours_total": 2976481, "cache_hit_pct": 82.3}], "totals": {"tokscale": 20932181, "kiro_usage": 104953831, "ours_fresh": 10468631, "ours_cache": 94095441, "ours_out": 395863, "ours_think": 103918, "ours_total": 105063853}};
+  const rootStyle = getComputedStyle(document.documentElement);
+  const tok = (name, fb) => rootStyle.getPropertyValue(name).trim() || fb;
+  const C1 = tok('--chart-1', '#2563eb');
+  const C2 = tok('--chart-2', '#10b981');
+  const C3 = tok('--chart-3', '#f59e0b');
+  const C4 = tok('--chart-4', '#8b5cf6');
+  const C5 = tok('--chart-5', '#ef4444');
+  const MUTED = tok('--muted-foreground', '#64748b');
+  const BORDER = tok('--border', '#cbd5e1');
+  const FG = tok('--foreground', '#0f172a');
+
+  const tip = document.getElementById('qb-tooltip');
+  function bindTip(el, html) {
+    el.addEventListener('mouseenter', (e) => {
+      tip.innerHTML = html;
+      tip.style.opacity = '1';
+    });
+    el.addEventListener('mousemove', (e) => {
+      const x = Math.min(window.innerWidth - 240, e.clientX + 12);
+      const y = Math.max(12, e.clientY - 36);
+      tip.style.left = x + 'px';
+      tip.style.top = y + 'px';
+    });
+    el.addEventListener('mouseleave', () => { tip.style.opacity = '0'; });
+  }
+
+  const fmtM = (n) => (n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n));
+  const fmtInt = (n) => Number(n).toLocaleString('en-US');
+
+  // Chart 1: Stacked horizontal comparison
+  (() => {
+    const t = DATA.totals;
+    const maxV = t.ours_total * 1.08;
+    const W = 760, H = 176, L = 168, R = 88, barW = W - L - R;
+    const rows = [
+      { label: 'junhoyeo/tokscale', sub: '200k · bytes/4 · 0 思考', total: t.tokscale, segs: [{ v: t.tokscale, c: '#94a3b8', name: '低估笼统总量' }] },
+      { label: 'MOLUOGH/kiro-usage', sub: '1M · 未拆缓存与思考', total: t.kiro_usage, segs: [{ v: t.kiro_usage - 389759, c: '#64748b', name: '未拆缓存总输入' }, { v: 389759, c: C3, name: '混合输出' }] },
+      { label: '本报告五维校准方案', sub: '1M · 300s 缓存 · 双源思考', total: t.ours_total, segs: [
+        { v: t.ours_fresh, c: C1, name: '本步新增输入' },
+        { v: t.ours_cache, c: C2, name: '300s 缓存复用' },
+        { v: t.ours_out, c: C3, name: '可见+工具输出' },
+        { v: t.ours_think, c: C4, name: '独立思考 Token' }
+      ] }
+    ];
+    let svg = `<svg class="qb-chart" viewBox="0 0 ${W} ${H}">`;
+    rows.forEach((r, idx) => {
+      const y = 18 + idx * 54;
+      svg += `<text x="4" y="${y + 14}" fill="${FG}" font-size="12.5" font-weight="650">${r.label}</text>`;
+      svg += `<text x="4" y="${y + 30}" fill="${MUTED}" font-size="10.8">${r.sub}</text>`;
+      svg += `<rect x="${L}" y="${y + 4}" width="${barW}" height="24" rx="5" fill="${BORDER}" fill-opacity="0.22"/>`;
+      let curX = L;
+      r.segs.forEach((s, si) => {
+        const w = Math.max(s.v > 0 ? 2.5 : 0, (s.v / maxV) * barW);
+        svg += `<rect class="c1-seg" data-tip="${r.label} · ${s.name}: ${fmtInt(s.v)} (${(s.v/r.total*100).toFixed(1)}%)" x="${curX}" y="${y + 4}" width="${w}" height="24" rx="${si===0 || si===r.segs.length-1 ? 4 : 0}" fill="${s.c}"/>`;
+        curX += w;
+      });
+      svg += `<text x="${curX + 8}" y="${y + 20}" fill="${FG}" font-size="12" font-weight="700">${fmtM(r.total)}</text>`;
+    });
+    svg += `</svg>`;
+    const wrap = document.getElementById('chart-compare');
+    wrap.innerHTML = svg;
+    wrap.querySelectorAll('.c1-seg').forEach(el => bindTip(el, el.getAttribute('data-tip')));
+  })();
+
+  // Chart 2: TTL sensitivity curve
+  (() => {
+    const pts = DATA.ttl_curve;
+    const W = 460, H = 220, padL = 44, padR = 18, padT = 22, padB = 34;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const minY = 0.65, maxY = 1.0;
+    const xAt = (i) => padL + (i / (pts.length - 1)) * pw;
+    const yAt = (v) => padT + (1 - (v - minY) / (maxY - minY)) * ph;
+    let svg = `<svg class="qb-chart" viewBox="0 0 ${W} ${H}">`;
+    [0.70, 0.80, 0.90, 0.9731].forEach(gv => {
+      const y = yAt(gv);
+      const isPeak = gv > 0.97;
+      svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${isPeak ? C2 : BORDER}" stroke-opacity="${isPeak ? 0.65 : 0.35}" stroke-dasharray="${isPeak ? '4 3' : ''}"/>`;
+      svg += `<text x="${padL - 6}" y="${y + 3.5}" text-anchor="end" fill="${isPeak ? C2 : MUTED}" font-size="10">${gv.toFixed(2)}</text>`;
+    });
+    let pathD = pts.map((p, i) => `${i===0?'M':'L'}${xAt(i).toFixed(1)},${yAt(p.r2).toFixed(1)}`).join(' ');
+    let areaD = pathD + ` L${xAt(pts.length-1).toFixed(1)},${(padT+ph).toFixed(1)} L${padL},${(padT+ph).toFixed(1)} Z`;
+    svg += `<path d="${areaD}" fill="${C1}" fill-opacity="0.10"/>`;
+    svg += `<path d="${pathD}" fill="none" stroke="${C1}" stroke-width="2.3"/>`;
+    pts.forEach((p, i) => {
+      const cx = xAt(i), cy = yAt(p.r2);
+      const is300 = p.ttl === 300;
+      svg += `<circle class="ttl-pt" data-tip="TTL = ${p.ttl}s · R² = ${p.r2} · 思考边际单价 $${p.think_usd_per_m}/M" cx="${cx}" cy="${cy}" r="${is300 ? 5.5 : 3.2}" fill="${is300 ? C2 : C1}" stroke="#fff" stroke-width="1.2"/>`;
+      if (is300) {
+        svg += `<text x="${cx}" y="${cy - 9}" text-anchor="middle" fill="${C2}" font-size="10.5" font-weight="700">300s 峰值 (R²=0.9731)</text>`;
+      }
+      if ([0, 3, 7, 11, 15].includes(i)) {
+        const lbl = p.ttl === 86400 ? '24h' : p.ttl >= 60 ? (p.ttl/60)+'m' : p.ttl+'s';
+        svg += `<text x="${cx}" y="${H - 10}" text-anchor="middle" fill="${MUTED}" font-size="10">${lbl}</text>`;
+      }
+    });
+    svg += `</svg>`;
+    const wrap = document.getElementById('chart-ttl');
+    wrap.innerHTML = svg;
+    wrap.querySelectorAll('.ttl-pt').forEach(el => bindTip(el, el.getAttribute('data-tip')));
+  })();
+
+  // Chart 3: Signature bytes -> Thinking tokens scatter + affine line
+  (() => {
+    const pts = DATA.scatter_pts;
+    const W = 460, H = 220, padL = 46, padR = 16, padT = 18, padB = 34;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const maxX = Math.max(10000, ...pts.map(p => p.sig_b)) * 1.04;
+    const maxY = Math.max(1200, ...pts.map(p => p.tok)) * 1.08;
+    const xAt = (x) => padL + (x / maxX) * pw;
+    const yAt = (y) => padT + (1 - y / maxY) * ph;
+    let svg = `<svg class="qb-chart" viewBox="0 0 ${W} ${H}">`;
+    [0, 300, 600, 900, 1200].forEach(yv => {
+      if (yv > maxY) return;
+      const y = yAt(yv);
+      svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${BORDER}" stroke-opacity="0.32"/>`;
+      svg += `<text x="${padL-6}" y="${y+3.5}" text-anchor="end" fill="${MUTED}" font-size="10">${yv}</text>`;
+    });
+    [0, 2500, 5000, 7500, 10000].forEach(xv => {
+      if (xv > maxX) return;
+      svg += `<text x="${xAt(xv)}" y="${H-10}" text-anchor="middle" fill="${MUTED}" font-size="10">${(xv/1000).toFixed(1)}kB</text>`;
+    });
+    // Regression line y = 0.102 * (x - 86)
+    const x1 = 86, y1 = 0, x2 = maxX, y2 = 0.102 * (maxX - 86);
+    svg += `<line x1="${xAt(x1)}" y1="${yAt(y1)}" x2="${xAt(x2)}" y2="${yAt(y2)}" stroke="${C4}" stroke-width="2" stroke-dasharray="5 3"/>`;
+    pts.forEach(p => {
+      svg += `<circle class="sig-pt" data-tip="签名原始字节: ${fmtInt(p.sig_b)} B → 明文思考: ${fmtInt(p.tok)} tok (${p.m})" cx="${xAt(p.sig_b).toFixed(1)}" cy="${yAt(p.tok).toFixed(1)}" r="3.4" fill="${C4}" fill-opacity="0.78"/>`;
+    });
+    svg += `<text x="${padL + 10}" y="${padT + 14}" fill="${C4}" font-size="10.5" font-weight="650">y = 0.102 × (sig_bytes - 86) · R² = 0.9204</text>`;
+    svg += `</svg>`;
+    const wrap = document.getElementById('chart-sig');
+    wrap.innerHTML = svg;
+    wrap.querySelectorAll('.sig-pt').forEach(el => bindTip(el, el.getAttribute('data-tip')));
+  })();
+
+  // Chart 4: Billing parity plot (Actual USD vs Predicted USD)
+  (() => {
+    const pts = DATA.billing_scatter;
+    const W = 460, H = 220, padL = 48, padR = 16, padT = 18, padB = 34;
+    const pw = W - padL - padR, ph = H - padT - padB;
+    const maxV = Math.max(0.06, ...pts.map(p => Math.max(p.actual, p.pred))) * 1.06;
+    const xAt = (v) => padL + (v / maxV) * pw;
+    const yAt = (v) => padT + (1 - v / maxV) * ph;
+    let svg = `<svg class="qb-chart" viewBox="0 0 ${W} ${H}">`;
+    [0, 0.02, 0.04, 0.06, 0.08].forEach(gv => {
+      if (gv > maxV) return;
+      const y = yAt(gv);
+      svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="${BORDER}" stroke-opacity="0.32"/>`;
+      svg += `<text x="${padL-6}" y="${y+3.5}" text-anchor="end" fill="${MUTED}" font-size="10">$${gv.toFixed(2)}</text>`;
+      svg += `<text x="${xAt(gv)}" y="${H-10}" text-anchor="middle" fill="${MUTED}" font-size="10">$${gv.toFixed(2)}</text>`;
+    });
+    svg += `<line x1="${xAt(0)}" y1="${yAt(0)}" x2="${xAt(maxV)}" y2="${yAt(maxV)}" stroke="${C2}" stroke-width="1.8" stroke-dasharray="4 3"/>`;
+    pts.forEach(p => {
+      const col = p.cold ? C3 : C1;
+      svg += `<circle class="par-pt" data-tip="真实扣费 $${p.actual.toFixed(4)} vs 预测 $${p.pred.toFixed(4)} (${p.cold ? '&gt;300s 冷缓存重算步' : '≤300s 热缓存步'})" cx="${xAt(p.actual).toFixed(1)}" cy="${yAt(p.pred).toFixed(1)}" r="${p.cold ? 4.4 : 3.2}" fill="${col}" fill-opacity="0.85"/>`;
+    });
+    svg += `<text x="${padL + 10}" y="${padT + 14}" fill="${C1}" font-size="10.5">● ≤300s 热缓存步</text>`;
+    svg += `<text x="${padL + 118}" y="${padT + 14}" fill="${C3}" font-size="10.5" font-weight="650">● &gt;300s 冷缓存步 (非思考成本)</text>`;
+    svg += `</svg>`;
+    const wrap = document.getElementById('chart-parity');
+    wrap.innerHTML = svg;
+    wrap.querySelectorAll('.par-pt').forEach(el => bindTip(el, el.getAttribute('data-tip')));
+  })();
+
+  // Chart 5: Agent generated output composition & tokenizer implied window density
+  (() => {
+    const say = DATA.sum_say_5d, tc = DATA.sum_tc_5d, th = DATA.sum_th_max;
+    const totGen = say + tc + th;
+    const wm = DATA.w_medians;
+    const W = 460, H = 220;
+    let svg = `<svg class="qb-chart" viewBox="0 0 ${W} ${H}">`;
+    svg += `<text x="6" y="18" fill="${FG}" font-size="11.5" font-weight="700">A. 模型生成总产出构成 (${fmtInt(totGen)} tok)</text>`;
+    const gBarW = W - 16;
+    const wTc = (tc / totGen) * gBarW, wTh = (th / totGen) * gBarW, wSay = (say / totGen) * gBarW;
+    svg += `<rect class="g-seg" data-tip="工具调用参数 (tool_call): ${fmtInt(tc)} tok (${(tc/totGen*100).toFixed(1)}%)" x="6" y="28" width="${wTc}" height="24" rx="4" fill="${C3}"/>`;
+    svg += `<rect class="g-seg" data-tip="独立思考 Token (Reasoning+签名补齐): ${fmtInt(th)} tok (${(th/totGen*100).toFixed(1)}%)" x="${6 + wTc}" y="28" width="${wTh}" height="24" fill="${C4}"/>`;
+    svg += `<rect class="g-seg" data-tip="可见回复 (Say): 仅 ${fmtInt(say)} tok (${(say/totGen*100).toFixed(1)}%)" x="${6 + wTc + wTh}" y="28" width="${Math.max(4, wSay)}" height="24" rx="4" fill="${C2}"/>`;
+    svg += `<text x="6" y="68" fill="${MUTED}" font-size="10.8">■ tool_call 参数 73.0% (${fmtM(tc)})   ■ 思考 20.8% (${fmtM(th)})   ■ Say 回复仅 6.2% (${fmtM(say)})</text>`;
+
+    svg += `<text x="6" y="102" fill="${FG}" font-size="11.5" font-weight="700">B. 分词器对 1M 服务端 BPE 窗口的密度还原率 (n=244 连续工具步)</text>`;
+    const wRows = [
+      { name: 'bytes / 4 (tokscale)', val: wm.bytes_div_4, c: '#94a3b8' },
+      { name: 'CJK + other/4 (kiro-usage)', val: wm.cjk_div_4, c: '#64748b' },
+      { name: '三段代码+CJK分词 (本方案)', val: wm.code_cjk_5d, c: C1 }
+    ];
+    wRows.forEach((r, idx) => {
+      const y = 116 + idx * 33;
+      const bw = (r.val / 1000000) * (W - 235);
+      svg += `<text x="6" y="${y + 15}" fill="${FG}" font-size="11">${r.name}</text>`;
+      svg += `<rect x="172" y="${y + 3}" width="${W - 235}" height="16" rx="4" fill="${BORDER}" fill-opacity="0.22"/>`;
+      svg += `<rect class="g-seg" data-tip="${r.name}: 隐含窗口中位数 ${fmtInt(r.val)} / 1,000,000 (${(r.val/10000).toFixed(1)}%)" x="172" y="${y + 3}" width="${bw}" height="16" rx="4" fill="${r.c}"/>`;
+      svg += `<text x="${178 + bw}" y="${y + 15}" fill="${FG}" font-size="10.8" font-weight="650">${(r.val/10000).toFixed(1)}%</text>`;
+    });
+    svg += `</svg>`;
+    const wrap = document.getElementById('chart-output-tok');
+    wrap.innerHTML = svg;
+    wrap.querySelectorAll('.g-seg').forEach(el => bindTip(el, el.getAttribute('data-tip')));
+  })();
+
+  // Populate Top 12 session table
+  (() => {
+    const tbody = document.querySelector('#session-table tbody');
+    let html = '';
+    DATA.top_sessions.forEach(s => {
+      html += `<tr>
+        <td><b>${s.sid}</b></td>
+        <td>${s.model}</td>
+        <td>${s.reqs}</td>
+        <td>${s.credits.toFixed(2)}</td>
+        <td>$${s.usd.toFixed(2)}</td>
+        <td>${fmtInt(s.tokscale)}</td>
+        <td>${fmtInt(s.kiro_usage)}</td>
+        <td><b>${fmtInt(s.ours_total)}</b></td>
+        <td>${fmtInt(s.ours_fresh)}</td>
+        <td>${fmtInt(s.ours_cache)}</td>
+        <td style="color:${C2};font-weight:600">≈ ${s.cache_hit_pct.toFixed(1)}%</td>
+        <td>${fmtInt(s.ours_out)}</td>
+        <td style="color:${C4};font-weight:650">${fmtInt(s.ours_think)}</td>
+      </tr>`;
+    });
+    const t = DATA.totals;
+    const hitAll = (t.ours_cache / Math.max(1, t.ours_fresh + t.ours_cache) * 100).toFixed(1);
+    html += `<tr class="qb-total-row">
+      <td>全量 ${DATA.n_sessions} 会话</td>
+      <td>合计</td>
+      <td>${DATA.n_requests}</td>
+      <td>${DATA.sum_credits.toFixed(2)}</td>
+      <td>$${DATA.sum_usd.toFixed(2)}</td>
+      <td>${fmtInt(t.tokscale)}</td>
+      <td>${fmtInt(t.kiro_usage)}</td>
+      <td>${fmtInt(t.ours_total)}</td>
+      <td>${fmtInt(t.ours_fresh)}</td>
+      <td>${fmtInt(t.ours_cache)}</td>
+      <td style="color:${C2}">≈ ${hitAll}%</td>
+      <td>${fmtInt(t.ours_out)}</td>
+      <td style="color:${C4}">${fmtInt(t.ours_think)}</td>
+    </tr>`;
+    tbody.innerHTML = html;
+  })();
+})();
+</script>
+</body>
+</html>
