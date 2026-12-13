@@ -12,10 +12,10 @@ export async function getStaticPaths() {
 }
 
 const { report } = Astro.props;
-const { title, date, category, verdictLabel, summary } = report.data;
+const { title, date, category, verdictLabel, summary, image } = report.data;
 const { Content } = await render(report);
 ---
-<Base title={title} description={summary}>
+<Base title={title} description={summary} image={image}>
 <p class="backlink mb-4">
   <a href="/investigations/">← 返回深度调查列表</a>
 </p>

@@ -22,6 +22,7 @@ const investigations = defineCollection({
     category: z.enum(['热点核实','技术调研','测试分析']).optional(),
     verdictLabel: z.string().optional(),
     summary: z.string(),
+    image: z.string().optional(),
   }),
 });
 
