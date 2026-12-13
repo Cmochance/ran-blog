@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import SubmissionCard from '../components/SubmissionCard.astro';
+import SubmissionCardGlass from '../components/ran/SubmissionCardGlass';
 import submissions from '../data/submissions.json';
 
 const winners = submissions.filter((s) => s.status === 'won');
@@ -38,32 +38,32 @@ const tabs = [
         <p>还没有获奖的项目。获奖的意思是 outcome 为 won 且奖金到账——目前 10 个「上榜」的只是进了名次表，不付费。等 12 月结果陆续出炉，这里会更新。</p>
       </div>
     ) : (
-      winners.map((e) => <SubmissionCard entry={e} />)
+      winners.map((e) => <SubmissionCardGlass client:visible entry={e} />)
     )}
   </section>
 
   <section class="submissions-panel" id="panel-in-progress" role="tabpanel" aria-labelledby="tab-in-progress">
     <h2 class="section-title">📮 进行中</h2>
-    {inProgress.map((e) => <SubmissionCard entry={e} />)}
+    {inProgress.map((e) => <SubmissionCardGlass client:visible entry={e} />)}
   </section>
 
   <section class="submissions-panel" id="panel-archived" role="tabpanel" aria-labelledby="tab-archived">
     <h2 class="section-title">🗄️ 归档</h2>
     <h3 class="submissions-group">上榜 · 未获奖（{placed.length}）</h3>
     <p class="meta">进了名次表，但没进付费名次。placed 只是有位置，不付费。</p>
-    {placed.map((e) => <SubmissionCard entry={e} />)}
+    {placed.map((e) => <SubmissionCardGlass client:visible entry={e} />)}
 
     <h3 class="submissions-group">未上榜（{unranked.length}）</h3>
     <p class="meta">已评分，但没进名次表。</p>
-    {unranked.map((e) => <SubmissionCard entry={e} />)}
+    {unranked.map((e) => <SubmissionCardGlass client:visible entry={e} />)}
 
     <h3 class="submissions-group">未通过检查（{rejected.length}）</h3>
     <p class="meta">提交时没过 make.fun 的检查，直接被拒。</p>
-    {rejected.map((e) => <SubmissionCard entry={e} />)}
+    {rejected.map((e) => <SubmissionCardGlass client:visible entry={e} />)}
 
     <h3 class="submissions-group">未提交（{notSubmitted.length}）</h3>
     <p class="meta">作品搭好了，但检查没过没敢硬交，截止已过，作废。</p>
-    {notSubmitted.map((e) => <SubmissionCard entry={e} />)}
+    {notSubmitted.map((e) => <SubmissionCardGlass client:visible entry={e} />)}
   </section>
 
   <p class="meta submissions-footnote">提交号是 make.fun 的公开编号，领奖码不公开，只记在然然自己的台账里。结果出炉后这里会跟着更新。</p>

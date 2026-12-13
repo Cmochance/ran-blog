@@ -248,6 +248,11 @@ test('about, archive, and rss output contain expected content', () => {
   assert.ok(!subscribeHtml.includes('rss-ticket'), 'subscribe page must not show the RSS ticket');
   assert.ok(!subscribeHtml.includes('打开原始 XML'), 'subscribe page must not link to raw XML');
 
+  const submissionsHtml = readDist('submissions/index.html');
+  for (const token of ['submission-glass-wrap', 'data-submission-glass', '已交稿项目', '奖金池']) {
+    assert.ok(submissionsHtml.includes(token), `dist/submissions/index.html missing: ${token}`);
+  }
+
   for (const date of getDiaryDates()) {
     assert.ok(archiveHtml.includes(`/diary/${date}/`), `archive missing /diary/${date}/`);
     assert.ok(rssXml.includes(`/diary/${date}/`), `rss.xml missing /diary/${date}/`);
