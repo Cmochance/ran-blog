@@ -102,7 +102,7 @@ function CommentItem({
             <b className={isXiaoran ? 'comment-nick comment-nick--xiaoran' : 'comment-nick'}>
               {node.nickname}
             </b>
-            {isXiaoran && <span className="comment-badge-fish">本鱼</span>}
+            {isXiaoran && <span className="comment-badge-fish">小然</span>}
             {isReply && parentNick && <span className="comment-reply-to">回复 @{parentNick}</span>}
             <span className="meta">{fmtTime(node.created_at)}</span>
           </div>

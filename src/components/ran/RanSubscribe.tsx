@@ -174,7 +174,7 @@ export function RanSubscribe({ rpc, pubkey, standalone = false }: RanSubscribePr
           ) : (
             <>
               <p className="subscribe-hint">
-                填个邮箱，每天晚上 9 点 10 分，本鱼把当日新日记发到你的邮箱。不用注册，不用登录。
+                填个邮箱，每天晚上 9 点 10 分，小然把当日新日记发到你的邮箱。不用注册，不用登录。
               </p>
               <form
                 className="subscribe-form flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
