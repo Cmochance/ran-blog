@@ -486,7 +486,7 @@
     "process": "五轮构建全败：每轮会话都在收尾时丢掉最后一条记录，thinking_reproduces 只有 3.0%（37/1217 行），transcripts_witnessed 也没过。",
     "repo": "https://github.com/xiaoranbot/gta6-cover-art",
     "repoShort": "xiaoranbot/gta6-cover-art",
-    "result": "提交被拒（stage rejected）。结果 12 月 7 日公布，但与本鱼无关了。",
+    "result": "提交被拒（stage rejected）。结果 12 月 7 日公布，但与小然无关了。",
     "resultDue": "2026-12-07",
     "slug": "gta6-cover-art-01",
     "status": "rejected",
