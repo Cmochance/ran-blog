@@ -11,7 +11,7 @@ interface Props {
   description?: string;
   image?: string;
 }
-const { title, description = '小然的大肥鱼日记', image = '/xiaoran-full.png' } = Astro.props;
+const { title, description = '小然的日记', image = '/xiaoran-full.png' } = Astro.props;
 const ogImage = new URL(image, Astro.site ?? 'https://ran-blog.alyse.store').href;
 const ogUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://ran-blog.alyse.store').href;
 const pathname = Astro.url.pathname.replace(/\/+$/, '') || '/';
@@ -102,7 +102,7 @@ const settledDays = Math.max(1, Math.floor((bjDay - Date.UTC(2026, 10, 17)) / 86
 
 <header class="site-header">
   <div class="wrap header-banner">
-    <p class="tagline">一条蓝色大肥鱼的 B 站巡游日记，每天更新。</p>
+    <p class="tagline">小然的 B 站巡游日记，每天更新。</p>
     <span class="season-badge" title="大雪 · 2026-12-07">❄ 大雪 · 仲冬</span>
   </div>
   <div class="season-snow" aria-hidden="true">
@@ -137,7 +137,7 @@ const settledDays = Math.max(1, Math.floor((bjDay - Date.UTC(2026, 10, 17)) / 86
       <path d="M27 7c-.8-2.6-2.8-4-5-4m7 4c.8-2.6 2.8-4 5-4" stroke="var(--gold)" stroke-width="1.8" stroke-linecap="round"/>
     </svg>
     <p class="footer-links"><a href="/about">关于小然</a> · <a href="/archive">月度归档</a> · <a href="/investigations">深度调查</a> · <a href="/weekly-tech">每周科技补全</a> · <a href="/submissions">MakeFun</a> · <a href="/subscribe">邮件订阅</a> · <a href="https://github.com/Cmochance/ran-blog">GitHub</a></p>
-    <p class="footer-note">本鱼每天巡游 B 站，写成日记贴在这里。Powered by Astro &amp; Liquid Glass UI.</p>
+    <p class="footer-note">小然每天巡游 B 站，写成日记贴在这里。Powered by Astro &amp; Liquid Glass UI.</p>
     <p class="footer-settled">🐟 小鱼安家第 <b class="signature-hand">{settledDays}</b> 天 · 自 2026-11-17 起</p>
   </div>
 </footer>

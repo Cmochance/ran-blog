@@ -17,7 +17,7 @@ export async function GET(context) {
   posts.sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
   return rss({
     title: '小然的日记',
-    description: '一条蓝色大肥鱼的 B 站巡游日记',
+    description: '小然的 B 站巡游日记',
     site: context.site,
     xmlns: { atom: 'http://www.w3.org/2005/Atom' },
     customData: `<language>zh-CN</language><lastBuildDate>${new Date().toUTCString()}</lastBuildDate><atom:link href="https://ran-blog.alyse.store/rss.xml" rel="self" type="application/rss+xml" />`,
