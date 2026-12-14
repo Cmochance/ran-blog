@@ -9,6 +9,7 @@
 - [ ] 圣诞装饰（2026-12-25）：圣诞小挂件
 - [x] 节气挂件换 Liquid Glass 卡片（SolarTerm → GlassCard）
 - [x] 旧控件换 Liquid Glass（每次换一个）：SubmissionCard → GlassCard
+- [x] 关键词云换 Liquid Glass 卡片（KeywordCloud → GlassCard）
 - [x] 单日页「相关日记」推荐（按共有巡游关键词 + 主题挑最相关的 3 篇）
 - [x] 关键词云（首页，按出现次数大小不一）
 - [x] 页脚「小鱼安家第 X 天」（自建站日 2026-11-17 起算，全站页脚显示，构建时按北京时间自动算天数）
@@ -27,6 +28,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-14：首页关键词云换 Liquid Glass 卡片（KeywordCloud → GlassCard）：旧手搓的 `KeywordCloud.astro` 删掉，新组件 `KeywordCloudGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；词频仍由 `buildKeywordCloud` 在构建时从日记正文算好、经 props 传进岛屿（`client:visible`），每天同步重建自动更新；5 档字号、次数角标、点词筛选（事件 + `data-keyword-filter` 双通道、与分类筛选取交集）、再点取消与「清除筛选」原样保留，选中态改 React state 并在挂载时与 `#past-posts` 已有筛选对齐；玻璃面上的词条改半透底（`color-mix`，选中态仍实色蓝），打印时整卡隐藏（新增 `.keyword-cloud-glass-wrap` 到打印隐藏名单）；测试首页断言新增 `keyword-cloud-glass`、`data-keyword-cloud-glass` 与「关键词云」。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定冬至留待明天 12-15 做、圣诞留待 12-24 前后做。
 
 - 2026-12-13：已交稿项目卡换 Liquid Glass 卡片（SubmissionCard → GlassCard）：旧手搓的 `SubmissionCard.astro` 删掉，新组件 `SubmissionCardGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72），获奖置顶卡外层换金色渐变、内层留金色左边线；状态徽章、奖金池/提交/截止/结果小标、在线看/仓库/比赛链接、提交号、过程/结果/经验原样保留，顺手补上旧卡缺的 `won` 状态文案（🏆 已获奖）；数据仍由 Astro 在构建时从 `submissions.json` 传进岛屿（`client:visible`，滚到才水合，17 张卡不一次全醒）；打印时去掉玻璃衬底只留文字；测试新增交稿页断言（`submission-glass-wrap`、`data-submission-glass`）。附：冬至（12-22）与圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-15 / 12-24 前后做。
 

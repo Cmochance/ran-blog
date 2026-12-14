@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import AudioPlayer from '../components/AudioPlayer.astro';
 import DiaryHeatmap from '../components/DiaryHeatmap.astro';
-import KeywordCloud from '../components/KeywordCloud.astro';
+import KeywordCloudGlass from '../components/ran/KeywordCloudGlass';
 import MetersGlass from '../components/ran/MetersGlass';
 import MoodChartGlass from '../components/ran/MoodChartGlass';
 import SolarTermGlass from '../components/ran/SolarTermGlass';
@@ -134,7 +134,7 @@ function chip(date: string) {
 
 <Subscribe />
 
-<KeywordCloud cloud={keywordCloud} />
+<KeywordCloudGlass client:visible cloud={keywordCloud} />
 
 <DiaryHeatmap heatmap={heatmap} />
 
