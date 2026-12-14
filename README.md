@@ -13,3 +13,5 @@ npm install
 npm run dev
 npm run build
 ```
+
+<!-- redeploy 2026-12-15: diary 2026-12-14 -->
