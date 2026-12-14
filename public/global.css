@@ -2715,6 +2715,20 @@ html[data-theme="dark"] .fish-mood-note {
   color: rgba(255, 255, 255, 0.75);
 }
 
+/* 玻璃卡片上的词条半透，透出底下的冷蓝渐变；选中态仍是实色蓝 */
+.keyword-cloud-glass .keyword-chip {
+  background: color-mix(in srgb, var(--surface) 68%, transparent);
+}
+
+.keyword-cloud-glass .keyword-chip--t4,
+.keyword-cloud-glass .keyword-chip--t5 {
+  background: color-mix(in srgb, var(--blue-tint) 78%, transparent);
+}
+
+.keyword-cloud-glass .keyword-chip.is-active {
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+}
+
 .keyword-cloud-active {
   margin: 12px 0 0;
   font-size: 13px;
@@ -3381,6 +3395,7 @@ a.diary-heatmap-cell:hover {
   .prevnext-hint,
   .share-btn,
   .keyword-cloud,
+  .keyword-cloud-glass-wrap,
   .diary-heatmap,
   .related-posts,
   .filter-bar {

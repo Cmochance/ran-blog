@@ -17,7 +17,7 @@ export function DiaryFilterBar() {
   const [filter, setFilter] = useState<FilterValue>('all');
   const [keyword, setKeyword] = useState('');
 
-  // 关键词云（KeywordCloud.astro）发来的筛选：事件 + #past-posts 的
+  // 关键词云（KeywordCloudGlass）发来的筛选：事件 + #past-posts 的
   // data-keyword-filter 属性双通道，云先点、栏后水合也不会丢。
   useEffect(() => {
     const container = document.getElementById('past-posts');
