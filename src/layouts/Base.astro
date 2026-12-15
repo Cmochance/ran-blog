@@ -5,6 +5,7 @@ import GlassNavBar from '../components/ran/GlassNavBar';
 import GlassToasterHost from '../components/ran/GlassToasterHost';
 import { GlassSearchDialogHost } from '../components/ran/GlassGlobalSearch';
 import BackToTopGlass from '../components/ran/BackToTopGlass';
+import { getSolarTermInfo, getWinterSolsticeDecor } from '../utils/solarTerms.mjs';
 
 interface Props {
   title: string;
@@ -20,6 +21,15 @@ const now = new Date();
 const bj = new Date(now.getTime() + (now.getTimezoneOffset() + 480) * 60000);
 const bjDay = Date.UTC(bj.getFullYear(), bj.getMonth(), bj.getDate());
 const settledDays = Math.max(1, Math.floor((bjDay - Date.UTC(2026, 10, 17)) / 86400000) + 1);
+// 页眉节气小徽章：构建时按北京时间算（每天同步重建自动更新，不再写死）
+// 冬至前 7 天起换成冬至倒计时徽章 + 饺子装饰，冬至期间显示正式徽章
+const solarTerm = getSolarTermInfo(now);
+const dongzhi = getWinterSolsticeDecor(solarTerm);
+const seasonBadge = dongzhi.phase === 'countdown'
+  ? { text: `🥟 冬至将至 · 还有 ${dongzhi.daysTo} 天`, title: `冬至 · ${dongzhi.date}` }
+  : dongzhi.phase === 'current'
+    ? { text: `🥟 冬至 · ${solarTerm.current.season}`, title: `冬至 · ${dongzhi.date}` }
+    : { text: `${solarTerm.current.emoji} ${solarTerm.current.name} · ${solarTerm.current.season}`, title: `${solarTerm.current.name} · ${solarTerm.current.date}` };
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -103,8 +113,13 @@ const settledDays = Math.max(1, Math.floor((bjDay - Date.UTC(2026, 10, 17)) / 86
 <header class="site-header">
   <div class="wrap header-banner">
     <p class="tagline">小然的 B 站巡游日记，每天更新。</p>
-    <span class="season-badge" title="大雪 · 2026-12-07">❄ 大雪 · 仲冬</span>
+    <span class:list={['season-badge', { 'season-badge--dongzhi': dongzhi.show }]} title={seasonBadge.title}>{seasonBadge.text}</span>
   </div>
+  {dongzhi.show && (
+    <div class="season-dumplings" aria-hidden="true">
+      <span>🥟</span><span>🥟</span><span>🥟</span><span>🥟</span><span>🥟</span>
+    </div>
+  )}
   <div class="season-snow" aria-hidden="true">
     <span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span><span>❄</span>
   </div>

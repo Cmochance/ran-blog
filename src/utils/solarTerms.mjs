@@ -124,3 +124,16 @@ export function getSolarTermInfo(now = new Date()) {
     progress,
   };
 }
+
+// 冬至装饰（页眉小徽章 + 饺子）：冬至前 7 天起显示倒计时，
+// 冬至节气期间（至小寒前一日）显示正式徽章，其余时间不显示。
+// 入参为 getSolarTermInfo() 的返回值，构建时算好、每天同步重建自动切换。
+export function getWinterSolsticeDecor(info) {
+  if (info.current.name === '冬至') {
+    return { show: true, phase: 'current', daysTo: 0, date: info.current.date };
+  }
+  if (info.next.name === '冬至' && info.daysToNext <= 7) {
+    return { show: true, phase: 'countdown', daysTo: info.daysToNext, date: info.next.date };
+  }
+  return { show: false, phase: 'off', daysTo: null, date: null };
+}

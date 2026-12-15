@@ -114,6 +114,7 @@ test('homepage retains core branding, navigation, widgets, and diary links', () 
     'nav-bar',
     'wave-back',
     'season-fish',
+    'season-badge',
     'footer-whale',
     'filter-bar',
     'id="random-post-btn"',
