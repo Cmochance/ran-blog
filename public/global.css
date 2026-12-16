@@ -3437,6 +3437,7 @@ a.diary-heatmap-cell:hover {
   .keyword-cloud,
   .keyword-cloud-glass-wrap,
   .diary-heatmap,
+  .diary-heatmap-glass-wrap,
   .related-posts,
   .filter-bar {
     display: none !important;

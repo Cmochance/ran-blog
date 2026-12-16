@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import AudioPlayer from '../components/AudioPlayer.astro';
-import DiaryHeatmap from '../components/DiaryHeatmap.astro';
+import DiaryHeatmapGlass from '../components/ran/DiaryHeatmapGlass';
 import KeywordCloudGlass from '../components/ran/KeywordCloudGlass';
 import MetersGlass from '../components/ran/MetersGlass';
 import MoodChartGlass from '../components/ran/MoodChartGlass';
@@ -136,7 +136,7 @@ function chip(date: string) {
 
 <KeywordCloudGlass client:visible cloud={keywordCloud} />
 
-<DiaryHeatmap heatmap={heatmap} />
+<DiaryHeatmapGlass client:visible heatmap={heatmap} />
 
 <div class="section-header-row">
   <h2 class="section-title">全部日记</h2>
