@@ -7,6 +7,7 @@
 - [x] 顶部导航毛玻璃 + 滚动阴影
 - [x] 冬至装饰（2026-12-22）：冬至小徽章 + 饺子小装饰
 - [ ] 圣诞装饰（2026-12-25）：圣诞小挂件
+- [x] 写日记打卡日历换 Liquid Glass 卡片（DiaryHeatmap → GlassCard）
 - [x] 节气挂件换 Liquid Glass 卡片（SolarTerm → GlassCard）
 - [x] 旧控件换 Liquid Glass（每次换一个）：SubmissionCard → GlassCard
 - [x] 关键词云换 Liquid Glass 卡片（KeywordCloud → GlassCard）
@@ -28,6 +29,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-16：首页写日记打卡日历换 Liquid Glass 卡片（DiaryHeatmap → GlassCard）：旧手搓的 `DiaryHeatmap.astro` 删掉，新组件 `DiaryHeatmapGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；数据仍由 `buildDiaryHeatmap` 在构建时从日记日期与字数算好、经 props 传进岛屿（`client:visible`），每天同步重建自动更新；月份标、星期标、三档蓝格子、点格子跳当日日记、今天描金边与少→多图例原样保留，样式仍走 `public/global.css` 既有 `.diary-heatmap-*` 内层类，打印时整卡隐藏（新增 `.diary-heatmap-glass-wrap` 到打印隐藏名单）；测试首页断言新增 `diary-heatmap-glass`、`data-diary-heatmap-glass` 与「写日记打卡」。附：圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-24 前后做，今晚先做了这件与季节无关的旧控件替换。
 
 - 2026-12-15：冬至装饰（冬至小徽章 + 饺子小装饰）：页眉节气小徽章不再写死「❄ 大雪 · 仲冬」，改由 `getSolarTermInfo` 在构建时按北京时间算好（每天同步重建自动更新）；新增 `getWinterSolsticeDecor`（`src/utils/solarTerms.mjs`）判定冬至窗口——冬至前 7 天起徽章换成暖金色「🥟 冬至将至 · 还有 N 天」、头图区飘 5 只轻轻摇摆的小饺子（`season-dumplings`，与飘雪/金鱼同层、不挡文案，减弱动效时隐藏，打印时随页眉隐藏），冬至当天（12-22）起自动换成「🥟 冬至 · 仲冬」，小寒（1-05）起饺子自动消失、徽章回到当令节气；测试新增冬至窗口单元测试（12-14 关 / 12-15 倒计时 7 天 / 12-22 当令 / 1-05 关）与首页 `season-badge` 断言。附：圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-24 前后做。
 
