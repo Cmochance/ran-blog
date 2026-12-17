@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orca 本地多 Bot 研发工作流全景报告</title>
+<meta name="description" content="基于 20 天实盘遥测（184 个专职会话、459 份落盘报告、714 份云端归档、86 个压缩合并 PR）整理的本地多智能体研发体系：项目主会话星型统调七大异构专职角色与 809 行默认拒绝物理护栏。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="小然的日记">
+<meta property="og:title" content="Orca 本地多 Bot 研发工作流全景报告：项目主会话统筹的七角色星型闭环">
+<meta property="og:description" content="20 天交付 86 个 PR、二轮审查 19/19 一次收敛、809 行默认拒绝物理护栏：可直接交给 AI 复现的本地多智能体软件工程实录。">
+<meta property="og:url" content="https://ran-blog.alyse.store/investigations/orca-multi-bot-workflow/">
+<meta property="og:image" content="https://ran-blog.alyse.store/investigations/orca-multi-bot-workflow/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Orca 本地多 Bot 研发工作流全景报告：项目主会话统筹的七角色星型闭环">
+<meta name="twitter:description" content="20 天交付 86 个 PR、二轮审查 19/19 一次收敛、809 行默认拒绝物理护栏：可直接交给 AI 复现的本地多智能体软件工程实录。">
+<meta name="twitter:image" content="https://ran-blog.alyse.store/investigations/orca-multi-bot-workflow/og.png">
+<style>
+  :root {
+    --paper: #F6F4EF;
+    --surface: #FCFBF8;
+    --tint: #EFECE4;
+    --ink: #182026;
+    --body: #39424E;
+    --muted: #6E7782;
+    --rule: #DED9CE;
+    --rule-strong: #2C3640;
+    --fjord: #1B4D5C;
+    --fjord-mid: #4B7684;
+    --fjord-soft: #8AA7B1;
+    --fjord-pale: #DCE6E9;
+    --ochre: #B56934;
+    --ochre-pale: #F3E6DC;
+    --pine: #2D6A4F;
+    --carmine: #9E3B3B;
+    --c1: #1B4D5C;
+    --c2: #4B7684;
+    --c3: #8AA7B1;
+    --c4: #B56934;
+    --c5: #2D6A4F;
+    --c6: #A3B8BF;
+    --c7: #9AA3AE;
+    --c8: #8F877A;
+    --c-err: #9E3B3B;
+    --on-bar: #FFFFFF;
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+    --sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --paper: #0F1317;
+    --surface: #161C22;
+    --tint: #1F2730;
+    --ink: #EDEAE4;
+    --body: #C4CCD4;
+    --muted: #8A94A0;
+    --rule: #2A3440;
+    --rule-strong: #C4CCD4;
+    --fjord: #7FB3C4;
+    --fjord-mid: #5E93A4;
+    --fjord-soft: #4F7682;
+    --fjord-pale: #1D2D35;
+    --ochre: #D68B56;
+    --ochre-pale: #2C211B;
+    --pine: #52B788;
+    --carmine: #E07A7A;
+    --c1: #7FB3C4;
+    --c2: #5E93A4;
+    --c3: #4F7682;
+    --c4: #D68B56;
+    --c5: #52B788;
+    --c6: #8FA6AE;
+    --c7: #6F7A86;
+    --c8: #A39A8C;
+    --c-err: #E07A7A;
+    --on-bar: #0F1317;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--body);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+  .cover-deck, .chapter-lead, .plate-cap, .act-meta p, .station-body p, .note-col p {
+    text-wrap: pretty;
+  }
+  .cover h1, .chapter-head h2, .act-meta h3 {
+    text-wrap: balance;
+  }
+
+  /* Top Masthead — exact 1060px grid alignment with .page (A5) */
+  .masthead {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .masthead-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .topbar-back {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-decoration: none;
+    padding-right: 12px;
+    border-right: 1px solid var(--rule);
+    transition: color 0.15s;
+    white-space: nowrap;
+  }
+  .topbar-back:hover { color: var(--ink); }
+  .mast-title {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+  }
+  .mast-nav {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .mast-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .mast-nav a:hover, .mast-nav a.active { color: var(--fjord); font-weight: 600; }
+  .mode-toggle {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .mode-toggle:hover { border-color: var(--fjord); }
+
+  /* Editorial Page Container */
+  .page {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 56px 32px 96px;
+  }
+
+  /* Cover Header */
+  .cover {
+    padding-bottom: 44px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .kicker {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--fjord);
+    margin-bottom: 14px;
+  }
+  .cover h1 {
+    font-family: var(--serif);
+    color: var(--ink);
+    font-size: clamp(28px, 3.6vw, 42px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 18px;
+  }
+  .cover-deck {
+    font-size: 16.5px;
+    line-height: 1.85;
+    color: var(--body);
+    max-width: 56em;
+    margin: 0 0 36px;
+  }
+  .cover-deck strong { color: var(--ink); font-weight: 600; }
+
+  /* Editorial Hairline Stat Ledger */
+  .stat-ledger {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border-top: 2px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+    padding: 20px 0;
+    margin-bottom: 36px;
+    gap: 16px;
+  }
+  .stat-cell {
+    padding-right: 14px;
+    border-right: 1px solid var(--rule);
+  }
+  .stat-cell:last-child { border-right: none; padding-right: 0; }
+  .stat-label { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 4px;
+  }
+  .stat-note { font-size: 11.5px; color: var(--muted); }
+
+  /* Museum Figure Plates — unified light background & dark mat border (A4) */
+  figure.plate {
+    margin: 0;
+    background: #F7F6F2;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .plate-img-wrap {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    text-align: left;
+    background: var(--plate-mat, #F7F6F2);
+    cursor: zoom-in;
+    position: relative;
+    line-height: 0;
+  }
+  .plate-img-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  [data-theme="dark"] figure.plate {
+    background: #1A2026;
+    border-color: #2A3440;
+  }
+  [data-theme="dark"] .plate-img-wrap {
+    --plate-mat: #1A2026;
+    padding: 16px 16px 0;
+  }
+  [data-theme="dark"] .plate-img-wrap img {
+    border-radius: 6px;
+    filter: brightness(0.88) contrast(1.04) saturate(0.95);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  .plate-zoom {
+    position: absolute;
+    right: 20px;
+    top: 16px;
+    background: rgba(24, 32, 38, 0.72);
+    color: #F7F6F2;
+    font-size: 11px;
+    line-height: 1.4;
+    padding: 4px 11px;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .plate-img-wrap:hover .plate-zoom,
+  .plate-img-wrap:focus-visible .plate-zoom {
+    opacity: 1;
+  }
+  figcaption.plate-cap {
+    padding: 15px 22px;
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  figcaption.plate-cap strong { color: var(--ink); font-weight: 600; }
+
+  /* Chapter Rhythm */
+  section.chapter {
+    padding-top: 64px;
+    scroll-margin-top: 60px;
+  }
+  .chapter-head {
+    margin-bottom: 28px;
+    max-width: none;
+  }
+  .chapter-idx {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--fjord);
+    margin-bottom: 6px;
+  }
+  .chapter-head h2 {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 10px;
+    line-height: 1.32;
+  }
+  .chapter-lead {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.82;
+    max-width: 58em;
+    color: var(--muted);
+  }
+
+  /* Illustrated 3-Act 8-Stage Closed-Loop Journey (A7) */
+  .loop-showcase {
+    display: flex;
+    flex-direction: column;
+    gap: 36px;
+  }
+  .act-block {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 28px 32px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+  }
+  .act-meta {
+    padding-right: 12px;
+  }
+  .act-ring {
+    width: 96px;
+    height: 96px;
+    display: block;
+    margin-bottom: 12px;
+  }
+  .act-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--fjord);
+    background: var(--fjord-pale);
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .act-meta h3 {
+    font-family: var(--serif);
+    font-size: 19px;
+    color: var(--ink);
+    margin: 0 0 8px;
+    line-height: 1.35;
+  }
+  .act-meta p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .act-right {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+  }
+  .rail {
+    position: relative;
+    padding-left: 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .rail::before {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 8px;
+    bottom: 8px;
+    width: 1.5px;
+    background: var(--c3);
+  }
+  .station {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .station.gate::before {
+    content: "";
+    position: absolute;
+    left: -21.5px;
+    top: -4px;
+    height: 40px;
+    width: 2.5px;
+    background: var(--c4);
+    border-radius: 2px;
+  }
+  .station-dot {
+    position: absolute;
+    left: -27px;
+    top: 10px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2.5px solid var(--c1);
+  }
+  .station.gate .station-dot {
+    border-color: var(--c4);
+    background: var(--c4);
+  }
+  .station-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fjord);
+  }
+  .station.gate .station-icon {
+    background: var(--ochre-pale);
+    border-color: color-mix(in srgb, var(--ochre) 35%, var(--rule));
+    color: var(--ochre);
+  }
+  .station-body h4 {
+    margin: 0 0 4px;
+    font-size: 15.5px;
+    color: var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .st-idx {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--fjord);
+    font-weight: 700;
+  }
+  .station.gate .st-idx { color: var(--ochre); }
+  .st-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--muted);
+  }
+  .station.gate .st-pill {
+    background: var(--ochre-pale);
+    color: var(--ochre);
+  }
+  .station-body p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--body);
+    line-height: 1.75;
+  }
+  .loop-return-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 22px;
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+    border-bottom: 2px solid var(--rule-strong);
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .return-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .return-link {
+    white-space: nowrap;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--fjord);
+    text-decoration: none;
+  }
+  .return-link:hover { text-decoration: underline; }
+
+  /* Chart Panels */
+  .chart-surface {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 24px 26px;
+    margin-bottom: 24px;
+  }
+  .chart-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+  .chart-grid-2 .chart-surface { margin-bottom: 0; }
+  .chart-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .chart-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .chart-sub {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--paper);
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 5px 12px;
+    cursor: pointer;
+    border-right: 1px solid var(--rule);
+  }
+  .seg button:last-child { border-right: none; }
+  .seg button.active {
+    background: var(--fjord);
+    color: #fff;
+    font-weight: 600;
+  }
+  [data-theme="dark"] .seg button.active {
+    color: #0F1317;
+  }
+  .svg-wrap svg { width: 100%; height: auto; display: block; }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .leg-i { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+  /* Editorial Marginalia Notes */
+  .notes-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    padding-top: 8px;
+  }
+  .note-col {
+    border-top: 2px solid var(--fjord);
+    padding-top: 14px;
+  }
+  .note-col.warm { border-top-color: var(--ochre); }
+  .note-col h4 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .note-col p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.72;
+  }
+
+  /* Editorial Tables (F4, F5, F6) */
+  .ed-table-block {
+    margin-bottom: 32px;
+  }
+  .ed-table-cap {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .ed-table-cap span { font-weight: 400; font-size: 12px; color: var(--muted); }
+  .ed-table-scroll { overflow-x: auto; }
+  table.ed-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 2px solid var(--rule-strong);
+    border-bottom: 1.5px solid var(--rule-strong);
+    font-size: 13.5px;
+  }
+  .ed-table th {
+    text-align: left;
+    padding: 11px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 1px solid var(--rule-strong);
+    white-space: nowrap;
+  }
+  .ed-table td {
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    color: var(--body);
+  }
+  .ed-table td:nth-child(2) {
+    white-space: nowrap;
+  }
+  .ed-table tr:last-child td { border-bottom: none; }
+  .ed-table tr.total-row td {
+    border-top: 1px solid var(--rule-strong);
+    font-weight: 600;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--tint) 55%, transparent);
+  }
+  .ed-table th.r, .ed-table td.r {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--mono);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .role-label {
+    font-family: var(--sans);
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .slug {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .bar-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 96px;
+  }
+  .mini-track {
+    width: 48px;
+    height: 5px;
+    background: var(--tint);
+    border-radius: 99px;
+    overflow: hidden;
+    display: inline-block;
+  }
+  .mini-fill { height: 100%; background: var(--c1); border-radius: 99px; }
+  .stack100 {
+    display: inline-flex;
+    width: 88px;
+    height: 6px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--tint);
+    vertical-align: middle;
+  }
+  .stack100 .ok { background: var(--c5); }
+  .stack100 .fix { background: var(--c4); }
+  .stack100 .esc { background: var(--c-err); }
+
+  /* Defense Two-Column Split */
+  .defense-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 28px;
+  }
+  .def-pane {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 22px 24px;
+  }
+  .def-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .def-head h4 { margin: 0; font-size: 15.5px; color: var(--ink); }
+  .def-lines { font-family: var(--mono); font-size: 12px; color: var(--fjord); font-weight: 600; }
+  .def-pane p { margin: 0; font-size: 13.5px; color: var(--body); line-height: 1.75; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--tint);
+    color: var(--ink);
+    padding: 1.5px 5px;
+    border-radius: 4px;
+  }
+  footer.colophon {
+    margin-top: 72px;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 19, 23, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 96vw;
+    max-height: 92vh;
+    border-radius: 8px;
+  }
+
+  .anatomy { margin: 28px 0 32px; background: var(--surface) !important; }
+  .anatomy-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; background: var(--surface); }
+  .anatomy .tree { margin: 0; padding: 20px 20px; font-family: var(--mono); font-size: 11.5px; line-height: 1.82; color: var(--ink); white-space: pre; overflow-x: auto; }
+  .anatomy .tree + .tree { border-left: 1px solid var(--rule); }
+  .t-dim { color: var(--muted); }
+  .t-note { color: var(--c2); }
+  .prose { max-width: 60em; margin: 0 0 24px; font-size: 15px; line-height: 1.85; color: var(--body); text-wrap: pretty; }
+  .anatomy + .prose { margin-top: 20px; }
+  .relay { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--rule); }
+  .relay .prose { margin: 0; font-size: 14px; line-height: 1.85; max-width: none; }
+  .prose-split { display: grid; grid-template-columns: minmax(0, 1.26fr) minmax(0, 1fr); gap: 28px; align-items: stretch; margin: 22px 0 32px; }
+  .prose-split.end-split { margin: 28px 0 0; }
+  .prose-split .prose { max-width: none; margin: 0; font-size: 14.5px; line-height: 1.88; }
+  .aside-panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+  .aside-title { font-size: 12px; font-weight: 600; letter-spacing: 0.05em; color: var(--ink); display: flex; justify-content: space-between; align-items: center; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+  .aside-title .aside-sub { font-size: 11px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+  .vis-matrix { width: 100%; border-collapse: collapse; font-size: 12px; line-height: 1.5; }
+  .vis-matrix th { text-align: left; font-weight: 600; color: var(--muted); padding: 6px 6px 8px; border-bottom: 1px solid var(--rule); font-size: 11px; }
+  .vis-matrix td { padding: 9px 6px; border-bottom: 1px solid var(--rule); color: var(--body); vertical-align: middle; }
+  .vis-matrix tr:last-child td { border-bottom: none; }
+  .vis-tag { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .vis-ok { background: var(--fjord-pale); color: var(--c1); }
+  .vis-no { background: var(--tint); color: var(--muted); }
+  .vis-warn { background: var(--ochre-pale); color: var(--c4); }
+  .aside-foot { font-size: 11.5px; line-height: 1.6; color: var(--muted); padding-top: 8px; border-top: 1px dashed var(--rule); }
+  .aside-svg { width: 100%; height: auto; display: block; }
+  .coda-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+  .coda-card { background: var(--surface); border: 1px solid var(--rule); border-top: 2.5px solid var(--c1); border-radius: 10px; padding: 22px 26px; }
+  .coda-card.ochre { border-top-color: var(--c4); }
+  .coda-kicker { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; color: var(--c1); margin-bottom: 10px; }
+  .coda-card.ochre .coda-kicker { color: var(--c4); }
+  .coda-card .prose { max-width: none; margin: 0; font-size: 14.5px; line-height: 1.88; }
+
+  @media (max-width: 860px) {
+    .anatomy-grid, .relay, .prose-split, .coda-grid { grid-template-columns: 1fr; }
+    .anatomy .tree + .tree { border-left: none; border-top: 1px solid var(--rule); }
+    .stat-ledger { grid-template-columns: repeat(3, 1fr); row-gap: 20px; }
+    .stat-cell:nth-child(3) { border-right: none; }
+    .act-block, .chart-grid-2, .notes-3, .defense-split { grid-template-columns: 1fr; }
+    .page { padding: 36px 20px 72px; }
+    .masthead-inner { padding: 12px 20px; }
+    .mast-nav a { display: none; }
+    .loop-return-banner { flex-direction: column; align-items: flex-start; }
+  }
+  @media print {
+    .masthead, .plate-zoom, .seg { display: none !important; }
+    .page { padding: 0; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="topbar-left"><a class="topbar-back" href="/investigations/">← 深度调查</a><div class="mast-title">Orca 本地多 Bot 研发工作流</div></div>
+    <nav class="mast-nav" aria-label="章节导航">
+      <a href="#sec-overview">体系全貌</a>
+      <a href="#sec-loop">八阶段闭环</a>
+      <a href="#sec-telemetry">实盘遥测</a>
+      <a href="#sec-roles">角色与交付</a>
+      <a href="#sec-defense">护栏与治理</a>
+      <a href="#sec-coda">骨架与地基</a>
+      <button class="mode-toggle" id="themeBtn" type="button">深色阅读</button>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <!-- 封面与总览 -->
+  <header id="sec-overview" class="cover">
+    <div class="kicker">本地多智能体软件工程实录 · 二十天运行盘点（2026.11.28 — 12.17）</div>
+    <h1>以项目主会话为中枢的七大专职 Bot 研发闭环</h1>
+    <p class="cover-deck">
+      在实际工程演进中，<strong>各仓库主目录下新建的「项目主会话」</strong>承担核心总控职责，统筹 <strong>7 个职责硬隔离的专职 Bot</strong>（各角色绑定相互独立的异构推理后端，杜绝同源盲区）。配合 <strong>809 行默认拒绝物理级护栏</strong>与跨仓规则自同步网络，在 20 天内零主干污染交付 <strong>86 个压缩合并 PR</strong>。本报告已完成全量隐私、项目与 AI 提供商脱敏。
+    </p>
+
+    <div class="stat-ledger">
+      <div class="stat-cell">
+        <div class="stat-label">架构编组</div>
+        <div class="stat-num">1 + 7</div>
+        <div class="stat-note">项目主会话 + 七专职 Bot</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">专职累计会话</div>
+        <div class="stat-num">184</div>
+        <div class="stat-note">单分支单会话全周期复用</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">落盘执行报告</div>
+        <div class="stat-num">459</div>
+        <div class="stat-note">另含 187 份运行日志</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">云端方案与审查包</div>
+        <div class="stat-num">714</div>
+        <div class="stat-note">652 份文档 + 62 份审查包</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">周期合并 PR / 提交</div>
+        <div class="stat-num">86 / 95</div>
+        <div class="stat-note">覆盖 6 仓 · 37 研发任务单</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">二轮审查收敛率</div>
+        <div class="stat-num">100%</div>
+        <div class="stat-note">19 / 19 二轮通过 · 另 1 历史裁决</div>
+      </div>
+    </div>
+
+    <figure class="plate">
+      <button class="plate-img-wrap" type="button" aria-label="放大检视七大专职 Bot 研发工坊全景" onclick="zoomImg(this.querySelector('img').src)">
+        <img src="/investigations/orca-multi-bot-workflow/images/01-orca-atelier.jpg" alt="Orca 多 Bot 研发工坊全景">
+        <span class="plate-zoom">点击放大检视原图</span>
+      </button>
+      <figcaption class="plate-cap">
+        <strong>图一 · 七大专职 Bot 研发工坊空间切面：</strong>中央圆形指挥桥为各仓库下新建的「项目主会话」；左翼为调研与方案审校室（<code>architect</code> 与 <code>plan-verifier</code>）；正中前舱为玻璃隔断的隔离编码洁净室（<code>developer</code> 在 <code>worktree</code> 内执行 <code>TDD</code>）及独立上锁的 <code>main 主仓</code>；右翼连接双光学异构审查室（<code>reviewer</code>）与绿灯发布港（<code>shipper</code>）；顶层为跨仓规则温室（<code>curator</code>）与运维监控廊（<code>ops</code>）。
+      </figcaption>
+    </figure>
+  </header>
+
+  <!-- 第一章：形象化八阶段研发闭环 -->
+  <section id="sec-loop" class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-idx">第一章 · 闭环工程叙事</div>
+      <h2>八阶段研发闭环：项目主会话单点统调的星型轮辐工坊</h2>
+      <p class="chapter-lead">
+        不同于串联流水的单向传话，八座工位之间物理断开、互不直接交接：每一次推进都由中央「项目主会话」按顺时针时序单点派发交接单，专职 Bot 完成后一律将报告交回主会话验收裁决，再由主会话开启下一棒，直至干净合入 <code>main 主仓</code>。
+      </p>
+    </div>
+
+    <div class="loop-showcase">
+      <figure class="plate">
+        <button class="plate-img-wrap" type="button" aria-label="放大检视八阶段星型中枢研发闭环沙盘" onclick="zoomImg(this.querySelector('img').src)">
+          <img src="/investigations/orca-multi-bot-workflow/images/02-eight-stage-loop.jpg" alt="八阶段星型中枢研发闭环">
+          <span class="plate-zoom">点击放大检视星型轮辐细节</span>
+        </button>
+        <figcaption class="plate-cap">
+          <strong>图二 · 八阶段星型中枢调度沙盘：</strong>中央驻守唯一总控「项目主会话」与受保护的 <code>main 主仓</code>，底座 ①—⑧ 刻度标示顺时针调度时序；外围八座专职工位彼此物理隔离、零直接交接，每一步均经独立双向栈桥「由主会话派发 → 交付回主会话」，其中 <strong>03 人工方案拍板</strong> 与 <strong>08 批准合并与清理</strong> 以陶土暖金拱门标示两道不可逾越的人工决策关口。
+        </figcaption>
+      </figure>
+
+      <!-- 第一幕 -->
+      <div class="act-block">
+        <div class="act-meta">
+          <svg class="act-ring" data-range="1-3" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <span class="act-tag">第一幕 · 阶段 01 — 03</span>
+          <h3>寻源、校图与方案定音</h3>
+          <p>在写下任何一行代码前，先把外部借鉴摸清、把方案里的每一处文件路径与签名对准真实代码库，实测首轮拦截率达 100%。</p>
+        </div>
+        <div class="act-right">
+          <div class="rail">
+            <div class="station">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35M11 8v6M8 11h6"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">01</span>按需开源调研<span class="st-pill">architect · 只读摸底</span></h4>
+                <p>项目主会话按需触发、拒绝机械空转：已知本仓模块演进直接读源码定方案；仅存在外部选型未知项或跨仓摸底时，派发 <code>architect</code> 独立构造多组关键词深读开源实现与许可证，带源报告归档云端。单文件十行以内、不触碰核心逻辑的微调，直接跳过调研、审校与审查。</p>
+              </div>
+            </div>
+            <div class="station">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">02</span>方案事实审校<span class="st-pill">plan-verifier · 首轮 100% 检出</span></h4>
+                <p>异构审校角色回到真实本地代码库，逐条核验方案引用的路径、行号、函数签名、既有测试契约与安全红线，结论只取 <code>PASS</code>、<code>CHANGES_REQUESTED</code> 或 <code>ESCALATE_NEEDS_HUMAN</code>。事实与行号类修正首轮改完即定稿，仅核心架构或数据模型变动才进二轮复核。</p>
+              </div>
+            </div>
+            <div class="station gate">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">03</span>人工方案拍板<span class="st-pill">第一道人工审批闸门 · 双层留档</span></h4>
+                <p>方案定稿后，原件存进云端文档目录的「项目/任务单」子目录，按轮次命名。超过 1,500 字的全文挂成任务单的原生文档，评论区只留不超过 1,500 字的摘要、待拍板的分叉和文档链接。每一轮新写一条评论，不回改旧评论；凡是本地链接，只指向云端目录或主目录的永久路径，不指向合并即删的临时工作区。主会话先把没有实测依据的极端边角挡下，不拿去打扰主人。<strong>主人没有明确同意，就不动一行业务代码。</strong></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二幕（内含图三三室联动切面） -->
+      <div class="act-block">
+        <div class="act-meta">
+          <svg class="act-ring" data-range="4-6" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <span class="act-tag">第二幕 · 阶段 04 — 06</span>
+          <h3>洁净室建造与双层逆向证伪</h3>
+          <p>编码全程在独立玻璃舱内先红后绿完成；审查采用「广域扫描 + 本地显微镜逆向证伪」双引擎过滤假阳性，最多两轮硬熔断。</p>
+        </div>
+        <div class="act-right">
+          <figure class="plate">
+            <button class="plate-img-wrap" type="button" aria-label="放大检视三室联动切面" onclick="zoomImg(this.querySelector('img').src)">
+              <img src="/investigations/orca-multi-bot-workflow/images/03-coding-and-review.jpg" alt="前置事实审校 · 隔离编码 · 双层逆向证伪">
+              <span class="plate-zoom">点击放大检视三室联动切面</span>
+            </button>
+            <figcaption class="plate-cap">
+              <strong>图三 · 审校结论向隔离建造与双层审查的传导切面：</strong>由左至右对应阶段 02 的蓝图审校结论如何跨过拍板关口，进入阶段 04 玻璃罩 <code>worktree</code> 内的先红后绿 <code>TDD</code> 建造（与 <code>main 主仓</code> 物理隔断），再流向阶段 05–06 经密钥安检门、长上下文扫描棱镜与本地源码显微镜证伪后在两轮沙漏内完成收敛。
+            </figcaption>
+          </figure>
+
+          <div class="rail">
+            <div class="station">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">04</span>隔离编码测试<span class="st-pill">developer · worktree 洁净舱 · 42 会话</span></h4>
+                <p>主仓目录恒停 <code>main</code> 不动；<code>developer</code> 在独立 <code>worktree</code> 内严格按先写失败测试、再实现至通过的 <code>TDD</code> 节奏编码，跑通项目全量本地门禁检查后，生成零 AI 署名的干净本地提交。</p>
+              </div>
+            </div>
+            <div class="station">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">05</span>双层异构审查<span class="st-pill">reviewer · 广域扫描 + 本地逆向证伪</span></h4>
+                <p>先跑不调用模型的确定性检查：格式化、静态检查、单元测试和硬编码密钥扫描。发现密钥立即终止，代码不外发。之后由一个长上下文模型通读整份差异、列出候选问题，再由另一个与它不同源的模型逐条回到真实源码的文件与行号去证伪，剔除假阳性和凭空猜测的兼容建议。存活的问题只用 <code>BLOCKER</code>、<code>HIGH</code>、<code>MEDIUM</code>、<code>LOW</code> 四档标注，结论只有 <code>PASS</code>、<code>PASS_WITH_PLAUSIBLE</code>、<code>CHANGES_REQUESTED</code>、<code>ESCALATE_NEEDS_HUMAN</code> 四种。在本机，长上下文那一侧用的是网页端大模型；换一套环境时，只要两侧不同源，用什么都可以。</p>
+              </div>
+            </div>
+            <div class="station">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">06</span>两轮收敛修复<span class="st-pill">五要素方案 · 二轮 19/19 通过</span></h4>
+                <p>首轮凡有 <code>BLOCKER</code> 或 <code>HIGH</code>，审查报告里必须直接给出五要素修复方案：精确改动位置、必须守住的不变量、代码级改法、明确不碰的邻近逻辑、回归测试与断言。这份方案先送回同一个 <code>plan-verifier</code> 会话审校，再退回同一个 <code>reviewer</code> 会话修订定稿；主会话把定稿存档并挂到任务单后，才派给同一个编码会话。二轮只核对首轮阻断项是否关闭、修复有没有引入新的高危问题，新冒出的 <code>MEDIUM</code> 与 <code>LOW</code> 只记作后续事项。二轮仍不收敛就停止自动循环，由主会话亲自在同一 <code>worktree</code> 补提交，不再回到编码端。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第三幕 -->
+      <div class="act-block">
+        <div class="act-meta">
+          <svg class="act-ring" data-range="7-8" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <span class="act-tag">第三幕 · 阶段 07 — 08</span>
+          <h3>绿灯海港交付与主仓回流</h3>
+          <p>发布角色核对零未提交残留与全绿持续集成后待命；获人工亲批后压缩合并、无痕拆解临时工作区，完成闭环回流。</p>
+        </div>
+        <div class="act-right">
+          <div class="rail">
+            <div class="station">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">07</span>提交核对与 CI<span class="st-pill">shipper · 开 PR 与持续集成盯防 · 171 报告</span></h4>
+                <p>核对工作区干净、零 AI 署名且提交哈希一致后推送分支、创建 PR、挂载任务单附件并通知 <code>reviewer</code> 归档审查会话；全程跟进 <code>CI</code> 检查与审查线程，全绿回报 <code>READY</code>（有阻塞则报 <code>BLOCKED</code>）。分支落后主干时把主干合进分支，不变基、不强推；审查线程只有在主会话写明「已修」或「不修」后才回复并解决。请主人合并前，主会话把审查留下的非阻断问题逐条摆出来，请主人定下本 PR 修、另开单还是不做；多 PR 任务单在前一个合并后先核对后续方案，必要时写增补文件。</p>
+              </div>
+            </div>
+            <div class="station gate">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">08</span>批准合并与清理<span class="st-pill">第二道人工审批闸门 · 六步收尾回流</span></h4>
+                <p>只凭主会话转来的主人当条原话和时间开工。合并前再核对一遍状态、提交哈希与必需检查，用锁定提交哈希的压缩合并，不加管理员越权，也不自动删分支。之后按固定顺序收尾：确认分支与合并后的主干内容一致；列出被忽略和未跟踪的文件，等确认后再丢；主目录快进拉取（桌面应用项目在这一步回主目录重新构建安装）；确认没有从该工作区启动的进程后，不带强制参数移除 <code>worktree</code>；删除本地与远端分支并修剪引用；最后用工作区列表和分支列表再核对一遍。最后在任务单写一条「合并与清理」记录，通知各参与会话改名为「已合并」。任何一步核对不过就停下回报，不删任何东西。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="loop-return-banner">
+        <div class="return-left">
+          <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="flex:none">
+            <path d="M30 28 A12 12 0 1 1 30 12" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M26 8 L31 12 L26 16" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <strong>闭环回流完成：阶段 08 代码正式沉淀入 <code>main 主仓</code>，临时工作区与分支归零，主仓即刻成为下一轮阶段 01 的全新干净基线。</strong>
+        </div>
+        <a class="return-link" href="#sec-loop">回到阶段 01 ↑</a>
+      </div>
+
+      <div class="relay">
+        <p class="prose">八座工位互不直连，始终以项目主会话为唯一中枢靠交接单往返接力。项目主会话第一次把某个分支交给某个角色时，用 <code>orca orchestration send --to bot:&lt;角色&gt; --chat new --type handoff --body-file &lt;交接单&gt;</code> 开出一个新会话，并记下返回的会话编号。此后这个分支在这个角色那里的每一轮，包括补充调研、方案复审、修复轮、合并通知，都用 <code>--chat &lt;会话编号&gt;</code> 回到同一个会话，接着已有的上下文做。角色做完一轮，就用 <code>orca orchestration reply --id &lt;交接消息编号&gt; --body-file &lt;报告&gt;</code> 把报告交回发起方（项目主会话），绝不私自转交下一个 Bot。报告正文写在自己家目录的 <code>reports/</code> 里，不只留在对话中。</p>
+        <p class="prose">每张交接单都有一组少不了的字段：项目名、任务单编号、分支名与 <code>worktree</code> 绝对路径、方案或修复方案的云端路径与文档链接，以及发起方自己的会话编号。交给发布角色时，还要带上审查通过的提交哈希、PR 标题与要点、这是否是该任务单的最后一个 PR，以及调研、审校、编码、审查四个角色各自的会话编号（没参与的写「无」）。这样合并后它才能逐个通知这些会话，用 <code>orca chat rename</code> 改名为「[已合并] 任务单 标题」。收到交接的角色缺一项就先问，不凭猜测开工。交接单模板只在云端一处维护，各仓库用软链引用。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第二章：实盘遥测与图表 -->
+  <section id="sec-telemetry" class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-idx">第二章 · 实盘运行遥测</div>
+      <h2>二十天吞吐趋势、角色负载与质量漏斗曲线</h2>
+      <p class="chapter-lead">
+        以下五组交互式矢量图表全部基于本地真实落盘产物绘制，配色随浅色/深色主题自动重绘并保持悬停明细。
+      </p>
+    </div>
+
+    <div class="chart-surface">
+      <div class="chart-top">
+        <div>
+          <h3 class="chart-title">每日产出曲线：12 月 12–13 日全链路爆发与 12 月 16 日规则治理波次</h3>
+          <p class="chart-sub">左轴为每日专职 Bot 报告总数（0–240 份），右轴为云端方案库每日归档文档数（0–440 份，两轴刻度不同）</p>
+        </div>
+        <div class="seg">
+          <button class="active" onclick="setMode('tl','combo',this)">双轴总览</button>
+          <button onclick="setMode('tl','stack',this)">按角色堆叠</button>
+        </div>
+      </div>
+      <div class="svg-wrap" id="svg-timeline"></div>
+      <div class="chart-legend" id="leg-timeline"></div>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="chart-surface">
+        <div class="chart-top">
+          <div>
+            <h3 class="chart-title">七大专职 Bot 负载分布</h3>
+            <p class="chart-sub">落盘报告数、会话数与去重研发任务单对比（编码角色已归并）</p>
+          </div>
+        </div>
+        <div class="svg-wrap" id="svg-bots"></div>
+        <div class="chart-legend">
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c1)"></i>落盘报告数</span>
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c3)"></i>累计会话数</span>
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c4)"></i>覆盖任务单</span>
+        </div>
+      </div>
+
+      <div class="chart-surface">
+        <div class="chart-top">
+          <div>
+            <h3 class="chart-title">双闸门质量漏斗收敛分布</h3>
+            <p class="chart-sub">切换查看代码审查与前置方案审校的首轮/二轮结果</p>
+          </div>
+          <div class="seg">
+            <button class="active" onclick="setMode('fn','reviewer',this)">代码审查</button>
+            <button onclick="setMode('fn','verifier',this)">方案审校</button>
+          </div>
+        </div>
+        <div class="svg-wrap" id="svg-funnel"></div>
+        <div class="chart-legend">
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c5)"></i>通过 / 附注通过</span>
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c4)"></i>退回修改</span>
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c-err)"></i>人工裁决</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-grid-2">
+      <div class="chart-surface">
+        <div class="chart-top">
+          <div>
+            <h3 class="chart-title">六大同步仓库二十天交付分布</h3>
+            <p class="chart-sub">压缩合并 PR 数与周期总提交数（柱顶标合并 PR 数）</p>
+          </div>
+        </div>
+        <div class="svg-wrap" id="svg-repos"></div>
+        <div class="chart-legend">
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c1)"></i>压缩合并 PR（共 86）</span>
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c3)"></i>总提交（共 95）</span>
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c4)"></i>近 7 天提交（共 36）</span>
+        </div>
+      </div>
+
+      <div class="chart-surface">
+        <div class="chart-top">
+          <div>
+            <h3 class="chart-title">归档文档与任务单状态构成</h3>
+            <p class="chart-sub">云端方案库 652 份文档与本地索引 389 单状态</p>
+          </div>
+          <div class="seg">
+            <button class="active" onclick="setMode('dn','drive',this)">云端文档</button>
+            <button onclick="setMode('dn','tasks',this)">任务单状态</button>
+          </div>
+        </div>
+        <div class="svg-wrap" id="svg-donut"></div>
+      </div>
+    </div>
+
+    <div class="notes-3">
+      <div class="note-col">
+        <h4>12/12–13 架构扩容峰值</h4>
+        <p>12/12 启用前置审校与独立开源调研（日产 64 份）；12/13 全流水线满载创下单日 <strong>225 份执行报告 + 432 份云端文档</strong>峰值。</p>
+      </div>
+      <div class="note-col warm">
+        <h4>12/16 数据反哺规则减负</h4>
+        <p>针对初版方案二轮人工裁决偏高（19 次），12/16 确立「事实与行号修正首轮改完即定稿，仅核心设计改动进二轮」，由 <code>curator</code> 当日同步 23 份规则单。</p>
+      </div>
+      <div class="note-col">
+        <h4>二轮代码审查 100% 闭环</h4>
+        <p><code>reviewer</code> 首轮拦下 56.8%（21/37）高危缺陷并附五要素代码级修复方案；现行两轮漏斗下二轮 <strong>19/19 全部一次通过</strong>，彻底消除审查拉锯战。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第三章：角色矩阵与统计明细表 -->
+  <section id="sec-roles" class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-idx">第三章 · 职责矩阵与交付账本</div>
+      <h2>主会话 + 七大专职 Bot 权责边界与质量明细</h2>
+      <p class="chapter-lead">
+        表格采用精简发丝线排版与内联比例条，底层具体 AI 提供商已按脱敏规范隐去，仅呈现异构职责策略。
+      </p>
+    </div>
+
+    <div class="ed-table-block">
+      <div class="ed-table-cap">表一 · 中枢总控与七大专职 Bot 职责及实盘产出表<span>在本机，每一格背后各是一家具体的推理后端；在你的环境里，按手头可用的后端对号入座，只要守住「相邻两环不同源」</span></div>
+      <div class="ed-table-scroll">
+        <table class="ed-table">
+          <colgroup>
+            <col style="width:138px">
+            <col style="width:186px">
+            <col>
+            <col style="width:76px">
+            <col style="width:124px">
+            <col style="width:96px">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>角色标识</th>
+              <th>后端分配原则</th>
+              <th>核心职责与硬性边界</th>
+              <th class="r">会话数</th>
+              <th class="r">落盘报告</th>
+              <th class="r">覆盖任务单</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="role-label">项目主会话</td>
+              <td>主人日常最信任的那一个</td>
+              <td>驻守目标仓库主目录，读本机 <code>AGENTS.md</code>；拆解需求、直接起草实现方案、编排七大专职 Bot、过滤无依据审查噪音、把守两道人工闸门并做终验收</td>
+              <td class="r">—</td>
+              <td class="r">—</td>
+              <td class="r">全量统筹</td>
+            </tr>
+            <tr>
+              <td><span class="slug">shipper</span></td>
+              <td>稳定、确定即可，不需强推理</td>
+              <td>提交核对、推分支、开 PR、盯 <code>CI</code> 与审查线程；获人工当条确认后压缩合并、按项目需要回主目录重新构建安装、六步清理 <code>worktree</code> 并广播已合并</td>
+              <td class="r">35</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:100%;display:block"></i></i>171</span></td>
+              <td class="r">30</td>
+            </tr>
+            <tr>
+              <td><span class="slug">plan-verifier</span></td>
+              <td>与写方案的一方不同源</td>
+              <td>实现方案与审查修复方案登记前，逐条回真实代码库核验路径、行号、函数签名、测试契约与安全边界；单分支复用同一会话，只读绝不改码</td>
+              <td class="r">23</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:46%;display:block"></i></i>79</span></td>
+              <td class="r">22</td>
+            </tr>
+            <tr>
+              <td><span class="slug">reviewer</span></td>
+              <td>验证与编码不同源；扫描需长上下文</td>
+              <td>不调用模型的确定性检查与密钥门禁 → 长上下文全文扫描 → 本地源码逐行逆向证伪；阻断项直出五要素代码级修复方案，最多两轮熔断（另存 165 份运行日志）</td>
+              <td class="r">36</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:45%;display:block"></i></i>77</span></td>
+              <td class="r">28</td>
+            </tr>
+            <tr>
+              <td><span class="slug">developer</span></td>
+              <td>与审查、审校两侧都不同源</td>
+              <td>在独立隔离 <code>worktree</code> 内按项目规则与先红后绿 <code>TDD</code> 流程编码、跑通全量本地门禁检查并完成零 AI 署名提交（另存 22 份运行日志）</td>
+              <td class="r">42</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:38%;display:block"></i></i>65</span></td>
+              <td class="r">33</td>
+            </tr>
+            <tr>
+              <td><span class="slug">curator</span></td>
+              <td>擅长长文改写与差异比对</td>
+              <td>响应主仓本地钩子，将 <code>AGENTS.md</code> 差异拆解同步至执行角色项目规则文件及 5 个联动仓库，内置规则冲突检测与防回声日志</td>
+              <td class="r">3</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:25%;display:block"></i></i>43</span></td>
+              <td class="r">—</td>
+            </tr>
+            <tr>
+              <td><span class="slug">architect</span></td>
+              <td>能联网检索、深读源码</td>
+              <td>仅外部选型未知时按需调用；独立构造多组关键词检索开源实现与许可证、查本地参考库并归档云端，绝不越界写方案、绝不改码</td>
+              <td class="r">24</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:14%;display:block"></i></i>24</span></td>
+              <td class="r">20</td>
+            </tr>
+            <tr>
+              <td><span class="slug">ops</span></td>
+              <td>只读即可</td>
+              <td>负责远端云主机、站点服务部署状态核查及本地工作区健康巡检，默认只读汇报，绝不擅自执行线上变更</td>
+              <td class="r">1</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:0%;display:block"></i></i>0</span></td>
+              <td class="r">—</td>
+            </tr>
+            <tr class="total-row">
+              <td style="white-space:nowrap">合计（7 专职 Bot）</td>
+              <td>五权分立，相邻两环不同源</td>
+              <td>写方案、审方案、写代码、审代码、合主干五权分立</td>
+              <td class="r">184</td>
+              <td class="r">459</td>
+              <td class="r">37（并集）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <figure class="plate anatomy">
+      <div class="anatomy-grid">
+<pre class="tree"><span class="t-dim">仓库主目录（恒停 main）</span>
+├─ AGENTS.md          <span class="t-note">完整规则，只给项目主会话读</span>
+├─ .git/info/exclude  <span class="t-note">写入 /AGENTS.md 与 /docs/handoff-forms，</span>
+│                     <span class="t-note">不进远端</span>
+└─ docs/handoff-forms <span class="t-note">→ 软链至云端交接单模板目录</span>
+<span class="t-dim">仓库-worktree/&lt;仓库&gt;-&lt;分支后缀&gt;</span>  <span class="t-note">每个分支一个</span></pre>
+<pre class="tree"><span class="t-dim">~/.orca/bots/&lt;角色&gt;/</span>
+├─ SOUL.md            <span class="t-note">跨项目通用：身份、输入契约、判定、Never</span>
+├─ projects/&lt;项目&gt;.md <span class="t-note">从 AGENTS.md 摘出的本角色视角，</span>
+│                     <span class="t-note">首行记「最后同步」</span>
+├─ reports/&lt;任务单&gt;-&lt;阶段&gt;-r&lt;轮次&gt;.md
+├─ runs/              <span class="t-note">运行日志</span>
+├─ memory/ · MEMORY.md <span class="t-note">长期偏好与教训，不存工作状态</span>
+└─ 护栏钩子 + guard.sh <span class="t-note">位置与格式随宿主而定</span>
+<span class="t-dim">云端文档目录/&lt;项目&gt;/&lt;任务单&gt;/</span>
+   &lt;任务单&gt;-research-r1 · plan-r1 · plan-final
+   &lt;任务单&gt;-review-fix-r1 · comment-*.md</pre>
+      </div>
+      <figcaption class="plate-cap"><strong>图五 · 规则的三层落位：</strong>项目主会话读仓库里那份只在本机存在的完整规则；每个专职 Bot 只读自己的通用灵魂文件和按项目摘录的那一页，从不直接读主仓规则；方案与审查长文统一沉在云端文档目录的任务单子目录里，任务追踪工具中只留摘要与链接。交接单模板只在云端一处维护，各仓库以软链引用，并写进本地排除文件。</figcaption>
+    </figure>
+    <div class="prose-split">
+      <p class="prose">这套工坊始终把规则分成三层：仓库一层、角色一层、项目摘录一层。仓库一层是主目录里的 <code>AGENTS.md</code>，写方案、编排、留档的全部约定都在这里。它通过本地排除文件挡在远端之外，<code>worktree</code> 里也看不到它。角色一层是每个 Bot 的 <code>SOUL.md</code>，只写跨项目不变的身份、输入契约、判定方式和「绝不做」的事。项目摘录一层是 <code>projects/&lt;项目&gt;.md</code>，由 <code>curator</code> 从仓库规则里按角色视角摘出来，例如编码角色拿到仓库结构、验证命令和 <code>worktree</code> 约定，发布角色拿到必需检查、分支保护和合并后步骤。在本机，接入这套结构的是六个仓库，编码与发布角色各有六页项目摘录；在别的机器上，接入几个仓库、每个仓库的构建与测试命令是什么、<code>worktree</code> 放在哪个目录，都要先问清主人再落笔。</p>
+      <aside class="aside-panel" aria-label="三层规则读取与入库隔离矩阵">
+        <div class="aside-title"><span>三层规则可见域矩阵</span><span class="aside-sub">最小必要上下文</span></div>
+        <table class="vis-matrix">
+          <thead>
+            <tr>
+              <th>规则层级</th>
+              <th>项目主会话</th>
+              <th>专职 Bot</th>
+              <th>worktree / 远端</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>AGENTS.md</code></td>
+              <td><span class="vis-tag vis-ok">完整读取</span></td>
+              <td><span class="vis-tag vis-no">护栏屏蔽</span></td>
+              <td><span class="vis-tag vis-no">本地排除</span></td>
+            </tr>
+            <tr>
+              <td><code>SOUL.md</code></td>
+              <td><span class="vis-tag vis-ok">按需审计</span></td>
+              <td><span class="vis-tag vis-ok">常驻身份</span></td>
+              <td><span class="vis-tag vis-no">不入业务仓</span></td>
+            </tr>
+            <tr>
+              <td><code>projects/*.md</code></td>
+              <td><span class="vis-tag vis-warn">钩子派发</span></td>
+              <td><span class="vis-tag vis-ok">视角摘录</span></td>
+              <td><span class="vis-tag vis-no">不入业务仓</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="aside-foot">隔离收益：专职 Bot 不被全局编排细则干扰，业务仓库远端分支零私有工作流残留。</div>
+      </aside>
+    </div>
+
+    <div class="ed-table-block">
+      <div class="ed-table-cap">表二 · 双闸门质量漏斗拦截与收敛实测表<span>结构条颜色与上方漏斗图一致：松绿=通过 · 赭石=退回 · 胭脂=裁决</span></div>
+      <div class="ed-table-scroll">
+        <table class="ed-table">
+          <thead>
+            <tr>
+              <th>质量闸门</th>
+              <th>审验轮次</th>
+              <th class="r">样本数</th>
+              <th class="r">通过 / 附注通过</th>
+              <th class="r">退回修改</th>
+              <th class="r">人工裁决</th>
+              <th>比例结构</th>
+              <th>工程价值解读</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="role-label">方案审校</td>
+              <td>初版实现方案 · 首轮</td>
+              <td class="r">25</td>
+              <td class="r">0 (0.0%)</td>
+              <td class="r">25 (100%)</td>
+              <td class="r">0</td>
+              <td><span class="stack100"><i class="fix" style="width:100%"></i></span></td>
+              <td>动工前 100% 揪出路径、签名或测试契约偏差</td>
+            </tr>
+            <tr>
+              <td class="role-label">方案审校</td>
+              <td>初版实现方案 · 二轮+</td>
+              <td class="r">26</td>
+              <td class="r">6 (23.1%)</td>
+              <td class="r">1 (3.8%)</td>
+              <td class="r">19 (73.1%)</td>
+              <td><span class="stack100"><i class="ok" style="width:23.1%"></i><i class="fix" style="width:3.8%"></i><i class="esc" style="width:73.1%"></i></span></td>
+              <td>直接推动 12/16「事实类修正首轮直定稿」减负改革</td>
+            </tr>
+            <tr>
+              <td class="role-label">方案审校</td>
+              <td>审查修复方案 · 首轮</td>
+              <td class="r">15</td>
+              <td class="r">4 (26.7%)</td>
+              <td class="r">11 (73.3%)</td>
+              <td class="r">0</td>
+              <td><span class="stack100"><i class="ok" style="width:26.7%"></i><i class="fix" style="width:73.3%"></i></span></td>
+              <td>防止修复方案与真实代码产生二次错位</td>
+            </tr>
+            <tr>
+              <td class="role-label">方案审校</td>
+              <td>审查修复方案 · 二轮+</td>
+              <td class="r">13</td>
+              <td class="r">8 (61.5%)</td>
+              <td class="r">1 (7.7%)</td>
+              <td class="r">4 (30.8%)</td>
+              <td><span class="stack100"><i class="ok" style="width:61.5%"></i><i class="fix" style="width:7.7%"></i><i class="esc" style="width:30.8%"></i></span></td>
+              <td>范围聚焦后二轮收敛率显著提升</td>
+            </tr>
+            <tr>
+              <td class="role-label">代码审查</td>
+              <td>首轮代码审查终态</td>
+              <td class="r">37</td>
+              <td class="r">16 (43.2%)</td>
+              <td class="r">21 (56.8%)</td>
+              <td class="r">0</td>
+              <td><span class="stack100"><i class="ok" style="width:43.2%"></i><i class="fix" style="width:56.8%"></i></span></td>
+              <td>过半变更首轮拦下高危问题并直出五要素修复方案</td>
+            </tr>
+            <tr>
+              <td class="role-label">代码审查</td>
+              <td>二轮增量复审终态</td>
+              <td class="r">19</td>
+              <td class="r">19 (100%)</td>
+              <td class="r">0 (0.0%)</td>
+              <td class="r">0</td>
+              <td><span class="stack100"><i class="ok" style="width:100%"></i></span></td>
+              <td>19/19 全部一次性通过收口，零死循环</td>
+            </tr>
+            <tr>
+              <td class="role-label">代码审查</td>
+              <td>历史熔断（早期版本）</td>
+              <td class="r">1</td>
+              <td class="r">0 (0.0%)</td>
+              <td class="r">0 (0.0%)</td>
+              <td class="r">1 (100%)</td>
+              <td><span class="stack100"><i class="esc" style="width:100%"></i></span></td>
+              <td>早期规则版本下唯一一次人工裁决，现行漏斗零发生</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ed-table-block">
+      <div class="ed-table-cap">表三 · 六大同步仓库二十天交付与云端归档账本<span>仓库真名已脱敏为项目 A — F</span></div>
+      <div class="ed-table-scroll">
+        <table class="ed-table">
+          <thead>
+            <tr>
+              <th>项目代称</th>
+              <th>核心工程定位</th>
+              <th class="r">压缩合并 PR</th>
+              <th class="r">周期总提交</th>
+              <th class="r">近 7 天提交</th>
+              <th class="r">云端归档文档</th>
+              <th>跨仓规则联动</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="role-label">项目 A</td>
+              <td>多端技能插件与命令行工具集</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:100%;display:block"></i></i>55</span></td>
+              <td class="r">56</td>
+              <td class="r">25</td>
+              <td class="r">541</td>
+              <td>五仓通用联动</td>
+            </tr>
+            <tr>
+              <td class="role-label">项目 B</td>
+              <td>智能体编排服务与桌面端应用</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:40%;display:block"></i></i>22</span></td>
+              <td class="r">22</td>
+              <td class="r">7</td>
+              <td class="r">83</td>
+              <td>五仓通用联动</td>
+            </tr>
+            <tr>
+              <td class="role-label">项目 C</td>
+              <td>桌面端应用与云端部署脚本</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:8%;display:block"></i></i>4</span></td>
+              <td class="r">11</td>
+              <td class="r">0</td>
+              <td class="r">7</td>
+              <td>五仓通用联动</td>
+            </tr>
+            <tr>
+              <td class="role-label">项目 D</td>
+              <td>桌面菜单栏快捷切换工具</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:6%;display:block"></i></i>3</span></td>
+              <td class="r">3</td>
+              <td class="r">1</td>
+              <td class="r">2</td>
+              <td>五仓通用联动</td>
+            </tr>
+            <tr>
+              <td class="role-label">项目 E</td>
+              <td>消息中继服务仓库</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:3%;display:block"></i></i>1</span></td>
+              <td class="r">2</td>
+              <td class="r">2</td>
+              <td class="r">7</td>
+              <td>五仓通用联动</td>
+            </tr>
+            <tr>
+              <td class="role-label">项目 F</td>
+              <td>自动化工作流脚本仓库</td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:3%;display:block"></i></i>1</span></td>
+              <td class="r">1</td>
+              <td class="r">1</td>
+              <td class="r">4</td>
+              <td>单仓独立同步</td>
+            </tr>
+            <tr>
+              <td class="role-label">其他归档</td>
+              <td>专项辅助项目（6 份）与跨仓交接单模板（2 份）</td>
+              <td class="r">—</td>
+              <td class="r">—</td>
+              <td class="r">—</td>
+              <td class="r">8</td>
+              <td>云端单一来源</td>
+            </tr>
+            <tr class="total-row">
+              <td>合计</td>
+              <td>6 活跃仓库 + 云端资产枢纽</td>
+              <td class="r">86</td>
+              <td class="r">95</td>
+              <td class="r">36</td>
+              <td class="r">652</td>
+              <td>18+ 份下游规则</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第四章：物理护栏与治理网络 -->
+  <section id="sec-defense" class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-idx">第四章 · 物理防线与规则自同步</div>
+      <h2>809 行默认拒绝机械护栏与跨仓治理温室</h2>
+      <p class="chapter-lead">
+        不靠提示词自觉，靠工具执行前的一道钩子。每个受限角色在宿主的工具调用前钩子上挂一段壳层脚本，按工具名匹配写文件、读文件和执行命令。脚本从标准输入读到这次调用的工具名、参数和当前目录，先把路径规范化（展开 <code>~</code>、补全相对路径、解开符号链接），再逐条比对，最后只回一行 <code>{"decision":"allow"}</code> 或 <code>{"decision":"deny","reason":"…"}</code>。缺依赖、读不懂输入或超时，一律按拒绝处理。钩子配置文件放在哪里、写成什么格式，随各角色所用的宿主而定；判定逻辑这一半无论换到哪台机器都一样。
+      </p>
+    </div>
+
+    <figure class="plate">
+      <button class="plate-img-wrap" type="button" aria-label="放大检视双穹顶护栏与六仓温室" onclick="zoomImg(this.querySelector('img').src)">
+        <img src="/investigations/orca-multi-bot-workflow/images/04-guards-governance.jpg" alt="guard.sh 物理级机械护栏与 curator 跨仓治理温室">
+        <span class="plate-zoom">点击放大检视双穹顶护栏与六仓温室</span>
+      </button>
+      <figcaption class="plate-cap">
+        <strong>图四 · <code>guard.sh</code> 双层物理护栏与 <code>curator</code> 跨仓治理温室：</strong>左侧内外双层玻璃穹顶分别对应 <code>reviewer</code> 只读护栏（483 行）与 <code>developer</code> 隔离编码护栏（326 行），严密守护核心 <code>main 主仓</code>、<code>.env</code> 与钥匙串；右侧 <code>curator</code> 温室经「冲突检测」棱镜与「防回声日志」将规则精准输送至脱敏后的 <code>项目 A — F</code> 六座温室。
+      </figcaption>
+    </figure>
+
+    <div class="defense-split">
+      <div class="def-pane">
+        <div class="def-head">
+          <h4><code>reviewer</code> 只读物理护栏</h4>
+          <span class="def-lines">483 行 · 默认拒绝</span>
+        </div>
+        <p>写文件白名单仅放行自身报告区、运行日志与 <code>/tmp</code> 隔离验证沙盒；通过规范化路径解析严防符号链接与 <code>..</code> 路径穿越；硬拦截 <code>.env</code> 与系统密钥目录读取及一切写型版本控制命令。它的思路是只放行：除了自己的报告区、运行日志和 <code>/tmp</code> 下的临时目录，其余写入全部拒绝。</p>
+      </div>
+      <div class="def-pane">
+        <div class="def-head">
+          <h4><code>developer</code> 隔离编码护栏</h4>
+          <span class="def-lines">326 行 · 主仓锁死</span>
+        </div>
+        <p>物理锁定全部主力仓库主目录，禁直读主仓 <code>AGENTS.md</code> 与修改主仓文件；严禁推送远端、改写历史提交、变基、硬重置、强清工作区、全局安装及运行真实环境部署脚本。遇护栏误拦须上报主会话按最小权限热修，绝不绕行。它的思路是只拦截：受保护的主目录清单、密钥文件名模式（<code>.env</code>、<code>*.pem</code>、<code>*.key</code>、<code>*.token</code>）与高危子命令写成脚本顶部的常量。在本机，这份主目录清单就是接入的那几个仓库；换一台机器，清单要按主人的仓库重写。角色的「绝不做」改了，脚本要同步改；负责同步规则的 <code>curator</code> 无权改护栏，只能提醒主会话。</p>
+      </div>
+    </div>
+
+    <div class="prose-split end-split">
+      <p class="prose">规则的自我同步靠仓库级会话钩子触发。每个接入仓库都在会话结束和启动时，把主目录 <code>AGENTS.md</code> 与上一次交接时的版本做比较，有改动就把差异连同项目名交给 <code>curator</code>。<code>curator</code> 手里有一张映射表，写明每个仓库的哪几节该摘进哪个角色的项目摘录；只与主会话编排有关的内容不下发给 Bot。改写后，它把摘录首行的「最后同步」更新为当天日期。判断为跨仓通用的规则，会按目标仓库的项目名、路径和验证命令改写，再落进其他已登记仓库的同一节。每次跨仓写入都在同步日志里追加一行：日期、来源仓库、规则摘要、写到了哪里。被改动的仓库会经自己的钩子把这段改动作为差异发回来，<code>curator</code> 先对照日志，凡是自己写进去的段落一律不再传播，这样多仓之间不会来回回声。两处规则无法同时成立时，冲突段先搁置，其余照常同步，冲突段连同双方原文和位置交主会话裁决。在本机，登记了五个仓库参与通用同步，另有一个仓库只做本仓同步；接入哪些仓库同样要问主人。</p>
+      <aside class="aside-panel" aria-label="curator 映射分流与防回声传导图">
+        <div class="aside-title"><span><code>curator</code> 映射分流与防回声回路</span><span class="aside-sub">多仓零回声传播</span></div>
+        <svg class="aside-svg" viewBox="0 0 380 236" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="curator 规则同步与防回声传导图">
+          <defs>
+            <marker id="arr-c1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M1 1 L9 5 L1 9 Z" fill="var(--c1)"/>
+            </marker>
+            <marker id="arr-c4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M1 1 L9 5 L1 9 Z" fill="var(--c4)"/>
+            </marker>
+          </defs>
+          <rect x="64" y="6" width="252" height="36" rx="6" fill="var(--paper)" stroke="var(--rule)" stroke-width="1.2"/>
+          <text x="190" y="28" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">源仓会话钩子 · AGENTS.md 差异</text>
+          <line x1="190" y1="42" x2="190" y2="62" stroke="var(--c1)" stroke-width="1.6" marker-end="url(#arr-c1)"/>
+          <rect x="44" y="64" width="292" height="40" rx="6" fill="var(--fjord-pale)" stroke="var(--c1)" stroke-width="1.4"/>
+          <text x="190" y="83" text-anchor="middle" font-size="12" font-weight="700" fill="var(--c1)">curator 映射表分流</text>
+          <text x="190" y="97" text-anchor="middle" font-size="10.5" fill="var(--muted)">剥离纯主会话编排段落 · 仅提取角色视角</text>
+          <path d="M130 104 L96 124" fill="none" stroke="var(--c1)" stroke-width="1.5" marker-end="url(#arr-c1)"/>
+          <path d="M250 104 L284 124" fill="none" stroke="var(--c1)" stroke-width="1.5" marker-end="url(#arr-c1)"/>
+          <rect x="10" y="126" width="172" height="50" rx="6" fill="var(--paper)" stroke="var(--c2)" stroke-width="1.3"/>
+          <text x="96" y="147" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">本仓角色摘录</text>
+          <text x="96" y="164" text-anchor="middle" font-size="10.5" fill="var(--muted)">projects/*.md · 刷新同步日</text>
+          <rect x="198" y="126" width="172" height="50" rx="6" fill="var(--paper)" stroke="var(--c5)" stroke-width="1.3"/>
+          <text x="284" y="147" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--ink)">跨仓通用改写</text>
+          <text x="284" y="164" text-anchor="middle" font-size="10.5" fill="var(--muted)">其余登记仓 + 追加同步日志</text>
+          <line x1="284" y1="176" x2="284" y2="194" stroke="var(--c4)" stroke-width="1.5" stroke-dasharray="3 2.5" marker-end="url(#arr-c4)"/>
+          <rect x="10" y="196" width="360" height="34" rx="6" fill="var(--ochre-pale)" stroke="var(--c4)" stroke-width="1.2" stroke-dasharray="4 2.5"/>
+          <text x="190" y="217" text-anchor="middle" font-size="11" font-weight="600" fill="var(--c4)">钩子回传对照日志 → 自写段落静默防回声 · 冲突段搁置交主会话</text>
+        </svg>
+        <div class="aside-foot">本机实态：5 仓联动同步 + 1 仓独立同步，43 份同步单实现零死循环传播。</div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 尾声：骨架与地基 -->
+  <section id="sec-coda" class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-idx">尾声 · 骨架与地基</div>
+      <h2>哪些可以原样搬走，哪些要按你的机器重新打地基</h2>
+    </div>
+    <div class="coda-grid">
+      <div class="coda-card">
+        <div class="coda-kicker">恒定通用骨架 · 原样搬走</div>
+        <p class="prose">这套工坊的骨架无论换到哪台机器都不必改：主会话加七个职责互不重叠的角色；规则分仓库、角色、项目摘录三层；一个分支在一个角色那里只用一个会话；动代码前和合主干前各有一道只认主人当条原话的闸门；方案和审查都最多两轮，二轮只核对清单；护栏默认拒绝、被拦就上报、绝不换写法绕过；合并后的清理按固定顺序走，每一步核对不过就停下。凡是要替主人做决定的地方，角色只把选项和影响摆清楚，再由主会话转问主人；主人的答复连同原话和时间一起转回来，才算数。</p>
+      </div>
+      <div class="coda-card ochre">
+        <div class="coda-kicker">本机环境地基 · 先问主人</div>
+        <p class="prose">地基则完全取决于主人手里有什么。在本机，接入的是六个仓库，每个仓库有自己的构建与测试命令、<code>worktree</code> 目录约定和必需的持续集成检查；其中桌面应用仓库合并后还要回主目录重新构建并重新登记签名，服务器巡检只在有远端主机时才用得上。在本机，任务单记在一款任务追踪工具里，长文挂成任务单的原生文档，评论只留不超过 1,500 字的摘要；方案与报告的原件沉在一个同步到云端的文档目录里。在本机，七个角色分别落在几家不同的推理后端上，审查那一侧还借用了网页端的长上下文模型。换一位主人，这些都要先问清：有哪些仓库、各用什么命令验证；有哪几家可用的推理后端；任务记在哪里、长文放在哪里；有没有桌面应用要重签、有没有服务器要巡检。地基打好后，骨架原样搭上去即可。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    <span>Orca 本地多 Bot 研发工作流全景报告 · 独立自包含脱敏留档版</span>
+    <span>观测窗口：2026-11-28 — 2026-12-17 · 生成日期：2026-12-17</span>
+  </footer>
+</main>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" alt="高清大图预览">
+</div>
+
+<script>
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let PAL;
+function readPal() {
+  PAL = {
+    fjord: cssVar('--c1'),
+    mid: cssVar('--c2'),
+    soft: cssVar('--c3'),
+    ochre: cssVar('--c4'),
+    pine: cssVar('--c5'),
+    pale: cssVar('--c6'),
+    stone: cssVar('--c7'),
+    sand: cssVar('--c8'),
+    carmine: cssVar('--c-err'),
+    onBar: cssVar('--on-bar')
+  };
+}
+
+const state = { tl: 'combo', fn: 'reviewer', dn: 'drive' };
+const days = ['12-07','12-08','12-09','12-10','12-11','12-12','12-13','12-14','12-15','12-16','12-17'];
+const botTotals = [5,33,11,5,13,64,225,23,4,64,12];
+const cloudTotals = [11,15,4,5,8,65,432,20,6,71,6];
+
+function getStack() {
+  return [
+    ['shipper', PAL.fjord, [1,18,8,0,4,20,91,12,0,13,4]],
+    ['plan-verifier', PAL.mid, [0,0,0,0,0,16,52,4,0,7,0]],
+    ['reviewer', PAL.ochre, [0,9,1,1,2,12,32,4,0,11,5]],
+    ['developer', PAL.pine, [3,6,2,1,4,9,27,3,0,7,3]],
+    ['curator', PAL.soft, [1,0,0,3,3,5,4,0,4,23,0]],
+    ['architect', PAL.pale, [0,0,0,0,0,2,19,0,0,3,0]]
+  ];
+}
+
+function renderRings() {
+  document.querySelectorAll('.act-ring').forEach(svg => {
+    const [a, b] = svg.dataset.range.split('-').map(Number);
+    const gates = [3, 8], R = 46, rHub = 15, rDial = 23;
+    const ang = k => (-157.5 + 45 * (k - 1)) * Math.PI / 180;
+    const pt = (k, rad) => [60 + rad * Math.cos(ang(k)), 60 + rad * Math.sin(ang(k))];
+    const [dx1, dy1] = pt(a, rDial), [dx2, dy2] = pt(b, rDial);
+    let s = `<circle cx="60" cy="60" r="${rDial}" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="2 2.5"/>`;
+    s += `<path d="M${dx1.toFixed(1)} ${dy1.toFixed(1)} A${rDial} ${rDial} 0 0 1 ${dx2.toFixed(1)} ${dy2.toFixed(1)}" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linecap="round"/>`;
+    for (let k = 1; k <= 8; k++) {
+      const on = k >= a && k <= b, g = gates.includes(k);
+      const [sx, sy] = pt(k, rHub), [ex, ey] = pt(k, R - (on ? 8.8 : 4.2));
+      s += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${on ? (g ? 'var(--c4)' : 'var(--c1)') : 'var(--rule)'}" stroke-width="${on ? 2.2 : 1.2}" stroke-linecap="round"/>`;
+      const [x, y] = pt(k, R);
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${on ? 8.8 : 4}" fill="${on ? (g ? 'var(--c4)' : 'var(--c1)') : 'var(--surface)'}" stroke="${g ? 'var(--c4)' : 'var(--c3)'}" stroke-width="1.5"/>`;
+      if (on) s += `<text x="${x.toFixed(1)}" y="${(y + 3.2).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--on-bar)">${String(k).padStart(2, '0')}</text>`;
+    }
+    s += `<circle cx="60" cy="60" r="${rHub}" fill="var(--surface)" stroke="var(--c1)" stroke-width="1.7"/>`;
+    s += `<text x="60" y="63.3" text-anchor="middle" font-size="8.8" font-weight="700" fill="var(--ink)">主控</text>`;
+    svg.innerHTML = s;
+  });
+}
+
+function renderTimeline(mode) {
+  const W = 860, H = 260, ml = 44, mr = 46, mt = 20, mb = 32;
+  const cw = W - ml - mr, ch = H - mt - mb, step = cw / days.length, bw = Math.min(32, step * 0.52);
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = mt + ch - (ch * i / 4);
+    s += `<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="var(--rule)" stroke-width="1"/>`;
+    s += `<text x="${ml-8}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--muted)">${Math.round(240*i/4)}</text>`;
+    if (mode === 'combo') s += `<text x="${W-mr+8}" y="${y+4}" text-anchor="start" font-size="11" fill="${PAL.ochre}">${Math.round(440*i/4)}</text>`;
+  }
+  if (mode === 'combo') {
+    botTotals.forEach((v, i) => {
+      const x = ml + i * step + (step - bw) / 2, h = (v / 240) * ch, y = mt + ch - h;
+      s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="3" fill="${PAL.fjord}"><title>${days[i]}：报告 ${v} 份 / 云端归档 ${cloudTotals[i]} 份</title></rect>`;
+    });
+    const pts = cloudTotals.map((v, i) => `${(ml + i * step + step / 2).toFixed(1)},${(mt + ch - (v / 440) * ch).toFixed(1)}`).join(' ');
+    s += `<polyline fill="none" stroke="${PAL.ochre}" stroke-width="2.2" points="${pts}"/>`;
+    botTotals.forEach((v, i) => {
+      if (v < 20) return;
+      const x = ml + i * step + (step - bw) / 2, h = (v / 240) * ch, y = mt + ch - h;
+      const ly = mt + ch - (cloudTotals[i] / 440) * ch;
+      const inside = Math.abs((y - 6) - ly) < 14 && h > 40;
+      const halo = inside ? `paint-order="stroke" stroke="${PAL.fjord}" stroke-width="4" stroke-linejoin="round"` : '';
+      s += `<text x="${(x+bw/2).toFixed(1)}" y="${(inside ? y + 26 : y - 6).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" ${halo} fill="${inside ? PAL.onBar : 'var(--ink)'}">${v}</text>`;
+    });
+    cloudTotals.forEach((v, i) => {
+      const cx = ml + i * step + step / 2, cy = mt + ch - (v / 440) * ch;
+      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="3.6" fill="${PAL.ochre}" stroke="var(--surface)" stroke-width="1.5"><title>${days[i]} 云端归档：${v} 份</title></circle>`;
+    });
+    document.getElementById('leg-timeline').innerHTML =
+      `<span class="leg-i"><i class="leg-dot" style="background:var(--c1)"></i>每日专职 Bot 报告总数（左轴）</span>` +
+      `<span class="leg-i"><i class="leg-dot" style="background:var(--c4)"></i>云端方案库每日归档文档（右轴）</span>`;
+  } else {
+    const stackData = getStack();
+    days.forEach((d, i) => {
+      let acc = 0;
+      const x = ml + i * step + (step - bw) / 2;
+      stackData.forEach(([name, col, arr]) => {
+        const v = arr[i];
+        if (!v) return;
+        const h = (v / 240) * ch, y = mt + ch - ((acc + v) / 240) * ch;
+        s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${Math.max(1.5,h).toFixed(1)}" fill="${col}"><title>${d} · ${name}：${v} 份</title></rect>`;
+        acc += v;
+      });
+      if (acc >= 20) s += `<text x="${(x+bw/2).toFixed(1)}" y="${(mt+ch-(acc/240)*ch-6).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--ink)">${acc}</text>`;
+    });
+    document.getElementById('leg-timeline').innerHTML = stackData.map(([n, c]) => `<span class="leg-i"><i class="leg-dot" style="background:${c}"></i>${n}</span>`).join('');
+  }
+  days.forEach((d, i) => {
+    s += `<text x="${(ml + i * step + step / 2).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="11" fill="var(--muted)">${d}</text>`;
+  });
+  s += `</svg>`;
+  document.getElementById('svg-timeline').innerHTML = s;
+}
+
+function renderBots() {
+  const rows = [
+    ['shipper', 171, 35, 30], ['plan-verifier', 79, 23, 22], ['reviewer', 77, 36, 28],
+    ['developer', 65, 42, 33], ['curator', 43, 3, 0], ['architect', 24, 24, 20], ['ops', 0, 1, 0]
+  ];
+  const W = 440, H = 256, ml = 112, mr = 34, mt = 8, mb = 24;
+  const cw = W - ml - mr, rh = (H - mt - mb) / rows.length;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  [0, 50, 100, 150, 180].forEach(v => {
+    const x = ml + (v / 180) * cw;
+    s += `<line x1="${x.toFixed(1)}" y1="${mt}" x2="${x.toFixed(1)}" y2="${H-mb}" stroke="var(--rule)"/>`;
+    s += `<text x="${x.toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${v}</text>`;
+  });
+  rows.forEach(([name, rep, chat, tasks], idx) => {
+    const y0 = mt + idx * rh + 5;
+    s += `<text x="${ml-8}" y="${(y0+15).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="500" font-family="var(--mono)" fill="var(--ink)">${name}</text>`;
+    [[rep, PAL.fjord, '报告'], [chat, PAL.soft, '会话'], [tasks, PAL.ochre, '任务单']].forEach(([val, col, lbl], j) => {
+      const w = (val / 180) * cw, y = y0 + j * 7.5;
+      if (val > 0) {
+        s += `<rect x="${ml}" y="${y.toFixed(1)}" width="${Math.max(2,w).toFixed(1)}" height="6" rx="2" fill="${col}"><title>${name} · ${lbl}：${val}</title></rect>`;
+        if (j === 0) s += `<text x="${(ml+w+5).toFixed(1)}" y="${(y+5.5).toFixed(1)}" font-size="10" font-weight="600" fill="var(--muted)">${val}</text>`;
+      }
+    });
+  });
+  s += `</svg>`;
+  document.getElementById('svg-bots').innerHTML = s;
+}
+
+function renderFunnel(mode) {
+  const data = mode === 'reviewer'
+    ? [['首轮审查 (37)', 16, 21, 0], ['二轮复审 (19)', 19, 0, 0], ['历史熔断 (1)', 0, 0, 1]]
+    : [['初版·首轮 (25)', 0, 25, 0], ['初版·二轮+ (26)', 6, 1, 19], ['修复·首轮 (15)', 4, 11, 0], ['修复·二轮+ (13)', 8, 1, 4]];
+  const maxV = mode === 'reviewer' ? 40 : 30;
+  const W = 440, H = 256, ml = 36, mr = 16, mt = 16, mb = 38;
+  const cw = W - ml - mr, ch = H - mt - mb, step = cw / data.length, bw = Math.min(48, step * 0.44);
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i <= 4; i++) {
+    const y = mt + ch - (ch * i / 4);
+    s += `<line x1="${ml}" y1="${y}" x2="${W-mr}" y2="${y}" stroke="var(--rule)"/>`;
+    s += `<text x="${ml-7}" y="${y+4}" text-anchor="end" font-size="10.5" fill="var(--muted)">${Math.round(maxV*i/4)}</text>`;
+  }
+  data.forEach(([lbl, ok, fix, esc], i) => {
+    const x = ml + i * step + (step - bw) / 2;
+    let acc = 0;
+    [[ok, PAL.pine, '通过'], [fix, PAL.ochre, '退回修改'], [esc, PAL.carmine, '人工裁决']].forEach(([v, col, t]) => {
+      if (!v) return;
+      const h = (v / maxV) * ch, y = mt + ch - ((acc + v) / maxV) * ch;
+      s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw}" height="${h.toFixed(1)}" rx="2.5" fill="${col}"><title>${lbl} · ${t}：${v}</title></rect>`;
+      if (h > 15) s += `<text x="${(x+bw/2).toFixed(1)}" y="${(y+h/2+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="${PAL.onBar}">${v}</text>`;
+      acc += v;
+    });
+    s += `<text x="${(x+bw/2).toFixed(1)}" y="${H-14}" text-anchor="middle" font-size="11" fill="var(--muted)">${lbl}</text>`;
+  });
+  s += `</svg>`;
+  document.getElementById('svg-funnel').innerHTML = s;
+}
+
+function renderRepos() {
+  const data = [['项目 A',55,56,25],['项目 B',22,22,7],['项目 C',4,11,0],['项目 D',3,3,1],['项目 E',1,2,2],['项目 F',1,1,1]];
+  const W = 440, H = 236, ml = 36, mr = 14, mt = 20, mb = 32;
+  const cw = W - ml - mr, ch = H - mt - mb, step = cw / data.length, gw = step * 0.66, bw = gw / 3 - 2;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  [0, 15, 30, 45, 60].forEach(v => {
+    const y = mt + ch - (v / 60) * ch;
+    s += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W-mr}" y2="${y.toFixed(1)}" stroke="var(--rule)"/>`;
+    s += `<text x="${ml-7}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--muted)">${v}</text>`;
+  });
+  data.forEach(([lbl, pr, cm, d7], i) => {
+    const x0 = ml + i * step + (step - gw) / 2;
+    let topY = mt + ch;
+    [[pr, PAL.fjord, '压缩合并 PR'], [cm, PAL.soft, '总提交'], [d7, PAL.ochre, '近 7 天提交']].forEach(([v, col, t], j) => {
+      const h = (v / 60) * ch, x = x0 + j * (bw + 2), y = mt + ch - h;
+      if (y < topY) topY = y;
+      if (v > 0) s += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(2.5,h).toFixed(1)}" rx="2" fill="${col}"><title>${lbl} · ${t}：${v}</title></rect>`;
+    });
+    s += `<text x="${(x0+gw/2).toFixed(1)}" y="${(topY-5).toFixed(1)}" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="var(--muted)">${pr}PR</text>`;
+    s += `<text x="${(x0+gw/2).toFixed(1)}" y="${H-11}" text-anchor="middle" font-size="11" fill="var(--muted)">${lbl}</text>`;
+  });
+  s += `</svg>`;
+  document.getElementById('svg-repos').innerHTML = s;
+}
+
+function renderDonut(mode) {
+  const tones = [PAL.fjord, PAL.mid, PAL.ochre, PAL.pine, PAL.soft, PAL.stone, PAL.pale, PAL.sand];
+  const items = mode === 'drive'
+    ? [['短评摘要草稿',191],['审查与轮次报告',106],['实现方案文档',105],['结构化遥测数据',87],['环境基准与杂项',80],['开源调研与交接单模板',42],['审查修复方案',21],['补丁与核验产物',20]]
+    : [['已完成',256],['待开始',47],['已取消',41],['待排期',20],['待分诊',11],['进行中',9],['其他状态',5]];
+  const total = items.reduce((a, b) => a + b[1], 0);
+  const W = 440, H = 240, cx = 104, cy = 120, R = 82, r = 52;
+  let ang = -Math.PI / 2;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  items.forEach(([lbl, val], idx) => {
+    const col = tones[idx % tones.length];
+    const da = (val / total) * Math.PI * 2, a1 = ang, a2 = ang + da;
+    ang = a2;
+    const lg = da > Math.PI ? 1 : 0;
+    const x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+    const x2 = cx + R * Math.cos(a2), y2 = cy + R * Math.sin(a2);
+    const x3 = cx + r * Math.cos(a2), y3 = cy + r * Math.sin(a2);
+    const x4 = cx + r * Math.cos(a1), y4 = cy + r * Math.sin(a1);
+    s += `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} A${R} ${R} 0 ${lg} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} L${x3.toFixed(1)} ${y3.toFixed(1)} A${r} ${r} 0 ${lg} 0 ${x4.toFixed(1)} ${y4.toFixed(1)} Z" fill="${col}" stroke="var(--surface)" stroke-width="1.5"><title>${lbl}：${val}（${(val/total*100).toFixed(1)}%）</title></path>`;
+    const ly = 24 + idx * 27;
+    s += `<rect x="210" y="${ly-8}" width="9" height="9" rx="2" fill="${col}"/>`;
+    s += `<text x="225" y="${ly}" font-size="11.5" fill="var(--body)">${lbl}</text>`;
+    s += `<text x="${W-6}" y="${ly}" text-anchor="end" font-size="11.5" font-family="var(--mono)" fill="var(--muted)">${val} (${(val/total*100).toFixed(1)}%)</text>`;
+  });
+  s += `<text x="${cx}" y="${cy-2}" text-anchor="middle" font-family="var(--serif)" font-size="22" font-weight="700" fill="var(--ink)">${total}</text>`;
+  s += `<text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="11" fill="var(--muted)">${mode === 'drive' ? '云端文档总数' : '索引任务单'}</text>`;
+  s += `</svg>`;
+  document.getElementById('svg-donut').innerHTML = s;
+}
+
+function renderAll() {
+  readPal();
+  renderRings();
+  renderTimeline(state.tl);
+  renderBots();
+  renderFunnel(state.fn);
+  renderRepos();
+  renderDonut(state.dn);
+}
+
+function setMode(group, mode, btn) {
+  state[group] = mode;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  readPal();
+  if (group === 'tl') renderTimeline(mode);
+  if (group === 'fn') renderFunnel(mode);
+  if (group === 'dn') renderDonut(mode);
+}
+
+function zoomImg(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+});
+
+document.getElementById('themeBtn').addEventListener('click', function() {
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  this.textContent = isDark ? '深色阅读' : '浅色阅读';
+  renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>
