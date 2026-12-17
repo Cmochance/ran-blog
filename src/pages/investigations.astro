@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { getCollection } from 'astro:content';
+import ReportCardGlass from '../components/ran/ReportCardGlass';
 
 const reports = await getCollection('investigations');
 reports.sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
@@ -10,15 +11,15 @@ reports.sort((a, b) => (a.data.date < b.data.date ? 1 : -1));
   <h2 class="section-title" style="margin-top:0;">深度调查</h2>
   <p class="meta">小然对火出圈的 AI 技巧做的深度核证与实现记录：按热点核实、技术调研、测试分析三类归档。新报告只加一篇 Markdown，会自动出现在下面。</p>
   {reports.map((r) => (
-    <a class="card investigation-card" href={`/investigations/${r.id}/`}>
-      <div class="investigation-head">
-        {r.data.category && <span class="verdict-badge">{r.data.category}</span>}
-        <span class="investigation-date">{r.data.date}</span>
-      </div>
-      <h3 class="investigation-title">{r.data.title}</h3>
-      <p class="investigation-summary">{r.data.summary}</p>
-      <p class="investigation-more">阅读完整调查 →</p>
-    </a>
+    <ReportCardGlass
+      client:visible
+      href={`/investigations/${r.id}/`}
+      badge={r.data.category}
+      meta={[r.data.date]}
+      title={r.data.title}
+      summary={r.data.summary}
+      moreLabel="阅读完整调查 →"
+    />
   ))}
 </div>
 </Base>

@@ -170,6 +170,8 @@ test('investigations list and detail pages contain verdict, key figures, figure 
   const listHtml = readDist('investigations/index.html');
   for (const token of [
     '深度调查',
+    'report-glass-wrap',
+    'data-report-glass',
     '/investigations/poteto-prompt/',
     '结论 C',
     '有效果，但边际 + 炒作',
@@ -208,6 +210,8 @@ test('weekly-tech list and detail pages contain source attribution and episode i
   const listHtml = readDist('weekly-tech/index.html');
   for (const token of [
     '每周科技补全',
+    'report-glass-wrap',
+    'data-report-glass',
     '/weekly-tech/131/',
     '第 131 期',
     '来源 玄离199',
