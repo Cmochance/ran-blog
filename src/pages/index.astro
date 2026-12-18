@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import AudioPlayer from '../components/AudioPlayer.astro';
 import DiaryHeatmapGlass from '../components/ran/DiaryHeatmapGlass';
+import PostRowGlass from '../components/ran/PostRowGlass';
 import KeywordCloudGlass from '../components/ran/KeywordCloudGlass';
 import MetersGlass from '../components/ran/MetersGlass';
 import MoodChartGlass from '../components/ran/MoodChartGlass';
@@ -63,10 +64,6 @@ const fmtTermDate = (s: string) => `${Number(s.slice(5, 7))}月${Number(s.slice(
 const allPostUrls = posts.map((p) => `/diary/${p.data.date}/`);
 const latestUrl = latest ? `/diary/${latest.data.date}/` : undefined;
 
-function chip(date: string) {
-  const parts = date.split('-');
-  return { day: parts[2], month: `${Number(parts[1])}月`, year: parts[0] };
-}
 ---
 <Base title="首页">
 <GlassSearchInline client:load />
@@ -146,32 +143,26 @@ function chip(date: string) {
 <DiaryFilterBar client:visible />
 
 <div id="past-posts">
-  {pastEntries.map(({ post, stats }) => {
-    const c = chip(post.data.date);
-    return (
-      <article
-        class="card post-row"
-        data-topics={stats.topics.join(',')}
-        data-keywords={(keywordsByDate.get(post.data.date) || []).join(',')}
-        data-has-audio={post.data.audio ? '1' : '0'}
-      >
-        <div class="date-chip"><b>{c.day}</b><span>{c.month} · {c.year}</span></div>
-        <div class="post-body">
-          <div class="post-row-head">
-            <h3><a href={`/diary/${post.data.date}/`}>{post.data.title}</a></h3>
-            <div class="post-mini-badges">
-              {stats.weekday && <span class="mini-badge">{stats.weekday}</span>}
-              {post.data.audio && <span class="mini-badge mini-badge--audio">🎧 播音</span>}
-              {post.data.mood !== undefined && <span class="mini-badge mini-badge--mood">💗 {post.data.mood}</span>}
-              {stats.videoCount > 0 && <span class="mini-badge">📺 {stats.videoCount} 条</span>}
-            </div>
-          </div>
-          <p class="excerpt">{stats.summaryExcerpt}</p>
-          <p class="readmore-line"><a class="readmore" href={`/diary/${post.data.date}/`}>阅读全文 →</a></p>
-        </div>
-      </article>
-    );
-  })}
+  {pastEntries.map(({ post, stats }) => (
+    <article
+      class="post-row post-glass-wrap relative mb-5 overflow-hidden rounded-[24px] bg-gradient-to-r from-sky-200/70 via-blue-100/60 to-cyan-100/60 p-2 dark:from-sky-900/50 dark:via-indigo-900/45 dark:to-cyan-900/40"
+      data-post-glass
+      data-topics={stats.topics.join(',')}
+      data-keywords={(keywordsByDate.get(post.data.date) || []).join(',')}
+      data-has-audio={post.data.audio ? '1' : '0'}
+    >
+      <PostRowGlass
+        client:visible
+        date={post.data.date}
+        title={post.data.title}
+        excerpt={stats.summaryExcerpt}
+        weekday={stats.weekday}
+        hasAudio={Boolean(post.data.audio)}
+        mood={post.data.mood}
+        videoCount={stats.videoCount}
+      />
+    </article>
+  ))}
 </div>
 <p id="filter-empty" class="card filter-empty" hidden>这个分类下暂时还没有往期日记，去看看其他标签吧。</p>
 
