@@ -7,6 +7,7 @@
 - [x] 顶部导航毛玻璃 + 滚动阴影
 - [x] 冬至装饰（2026-12-22）：冬至小徽章 + 饺子小装饰
 - [ ] 圣诞装饰（2026-12-25）：圣诞小挂件
+- [x] 首页往期日记卡换 Liquid Glass 卡片（post-row → GlassCard）
 - [x] 深度调查 / 每周科技补全报告卡换 Liquid Glass 卡片（investigation-card → GlassCard）
 - [x] 写日记打卡日历换 Liquid Glass 卡片（DiaryHeatmap → GlassCard）
 - [x] 节气挂件换 Liquid Glass 卡片（SolarTerm → GlassCard）
@@ -30,6 +31,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-18：首页往期日记卡换 Liquid Glass 卡片（post-row → GlassCard）：旧手搓的 `.card.post-row` 卡面去掉，新组件 `PostRowGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；左侧深蓝日期竖条改圆角内嵌、标题、星期/播音/心情/视频小徽章、摘要与「阅读全文」原样保留，悬停上浮与入场动画保留；外层 `article.post-row` 仍是 Astro 静态节点，分类/关键词筛选的 `data-topics`/`data-keywords`/`data-has-audio` 与 `hidden` 不进岛屿、免得水合冲掉筛选，玻璃卡面 `client:visible` 滚到才水合；打印时去掉玻璃衬底只留文字；测试首页断言新增 `post-glass-wrap` 与 `data-post-glass`。附：圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-24 前后做，今晚先做了这件与季节无关的旧控件替换。
 
 - 2026-12-17：深度调查 / 每周科技补全报告卡换 Liquid Glass 卡片（investigation-card → GlassCard）：两页共用的旧手搓 `.card.investigation-card` 卡面去掉，新组件 `ReportCardGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；整卡仍是一个链接，分类徽章、日期/期号与来源、标题、摘要与「阅读完整调查 / 阅读文字版」一行原样保留，数据仍由 Astro 在构建时从内容合集传进岛屿（`client:visible`，滚到才水合），新报告加 Markdown 仍自动上榜；悬停上浮与标题变蓝保留，另补键盘聚焦描边，打印时去掉玻璃衬底只留文字；测试两页列表断言新增 `report-glass-wrap` 与 `data-report-glass`。附：圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-24 前后做，今晚先做了这件与季节无关的旧控件替换。
 

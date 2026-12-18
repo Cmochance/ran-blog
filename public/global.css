@@ -676,20 +676,19 @@ html[data-theme="dark"] .featured {
   margin-bottom: 6px;
 }
 
-/* Post Rows + Left Vertical Date Strip */
+/* Post Rows + Left Vertical Date Strip（卡面为 Liquid Glass，见 PostRowGlass） */
 .post-row {
-  display: flex;
-  gap: 0;
-  align-items: stretch;
-  padding: 0;
-  overflow: hidden;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .post-row:hover {
   transform: translateY(-4px);
-  border-color: var(--blue-soft);
   box-shadow: var(--shadow-xl);
+}
+
+.post-glass {
+  display: flex;
+  align-items: stretch;
 }
 
 .post-row:hover .date-chip {
@@ -710,6 +709,7 @@ html[data-theme="dark"] .featured {
   color: #fff;
   padding: 18px 6px;
   margin-right: 18px;
+  border-radius: 16px;
 }
 
 .date-chip b {
@@ -732,7 +732,7 @@ html[data-theme="dark"] .featured {
 .post-body {
   flex: 1;
   min-width: 0;
-  padding: 18px 20px 18px 0;
+  padding: 8px 10px 8px 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2893,7 +2893,7 @@ html[data-theme="dark"] .fish-mood-note {
 /* Gentle Card Entrance Animation */
 @media (prefers-reduced-motion: no-preference) {
   main > .card,
-  #past-posts > .card {
+  #past-posts .post-row {
     animation: cardFadeUp 0.42s ease both;
   }
   main > .card:nth-child(2) {
@@ -2978,7 +2978,7 @@ html[data-theme="dark"] .fish-mood-note {
     font-size: 22px;
   }
   .post-body {
-    padding: 16px 16px 16px 0;
+    padding: 6px 6px 6px 0;
   }
   .comment.reply {
     margin-left: 12px;
@@ -3459,6 +3459,7 @@ a.diary-heatmap-cell:hover {
     padding: 0;
   }
   .submission-glass-wrap,
+  .post-glass-wrap,
   .report-glass-wrap {
     background: none !important;
     padding: 0 !important;

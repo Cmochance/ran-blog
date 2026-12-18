@@ -110,6 +110,8 @@ test('homepage retains core branding, navigation, widgets, and diary links', () 
     'data-keyword-cloud-glass',
     '关键词云',
     'diary-heatmap-glass',
+    'post-glass-wrap',
+    'data-post-glass',
     'data-diary-heatmap-glass',
     '写日记打卡',
     '今日节气',
