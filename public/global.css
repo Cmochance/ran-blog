@@ -662,6 +662,25 @@ html[data-theme="dark"] .featured {
   color: var(--blue);
 }
 
+/* Featured GlassCard 面：玻璃即卡面，旧渐变底去掉，金线改内嵌竖条 */
+.featured.featured-glass,
+html[data-theme="dark"] .featured.featured-glass {
+  background: transparent;
+  border-left: none;
+  padding-left: 14px;
+}
+
+.featured-glass::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 4px;
+  border-radius: 999px;
+  background: var(--gold);
+}
+
 .tag {
   display: inline-flex;
   align-items: center;
@@ -3460,6 +3479,7 @@ a.diary-heatmap-cell:hover {
   }
   .submission-glass-wrap,
   .post-glass-wrap,
+  .featured-glass-wrap,
   .report-glass-wrap {
     background: none !important;
     padding: 0 !important;
