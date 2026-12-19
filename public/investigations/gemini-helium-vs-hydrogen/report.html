@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini Helium vs Hydrogen 评测与四档调研实录</title>
+<meta name="description" content="基于同一宿主 2×4 全因子零缓存盲测（Low / Medium / High / XHigh 共 8 场独立会话）整理的 Gemini Helium 与 Gemini 4 Hydrogen 全方位技术规格、权威基准正反向分歧、计费暗坑与逐帧遥测对比报告。">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="小然的日记">
+<meta property="og:title" content="从 Hydrogen 到 Helium：同价世代接替、工程暗礁与四档推理帕累托拐点">
+<meta property="og:description" content="Helium · High 确立帕累托最优（6.1 分钟 · $0.73 · 16/16 满召回）；全面拆解两代模型规格、十余项权威基准正反向分歧与无检索低档 30%–59% 幻觉回退边界。">
+<meta property="og:url" content="https://ran-blog.alyse.store/investigations/gemini-helium-vs-hydrogen/">
+<meta property="og:image" content="https://ran-blog.alyse.store/investigations/gemini-helium-vs-hydrogen/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="从 Hydrogen 到 Helium：同价世代接替、工程暗礁与四档推理帕累托拐点">
+<meta name="twitter:description" content="Helium · High 确立帕累托最优（6.1 分钟 · $0.73 · 16/16 满召回）；全面拆解两代模型规格、十余项权威基准正反向分歧与无检索低档 30%–59% 幻觉回退边界。">
+<meta name="twitter:image" content="https://ran-blog.alyse.store/investigations/gemini-helium-vs-hydrogen/og.png">
+<style>
+  :root {
+    --paper: #F6F4EF;
+    --surface: #FCFBF8;
+    --tint: #EFECE4;
+    --ink: #182026;
+    --body: #39424E;
+    --muted: #6E7782;
+    --rule: #DED9CE;
+    --rule-strong: #2C3640;
+    --fjord: #1B4D5C;
+    --fjord-mid: #4B7684;
+    --fjord-soft: #8AA7B1;
+    --fjord-pale: #DCE6E9;
+    --ochre: #B56934;
+    --ochre-pale: #F3E6DC;
+    --pine: #2D6A4F;
+    --pine-pale: #DCF0E6;
+    --carmine: #9E3B3B;
+    --carmine-pale: #F5E1E1;
+    --c1: #1B4D5C;
+    --c2: #4B7684;
+    --c3: #8AA7B1;
+    --c4: #B56934;
+    --c5: #2D6A4F;
+    --c6: #A3B8BF;
+    --c7: #9AA3AE;
+    --c8: #8F877A;
+    --c-err: #9E3B3B;
+    --on-bar: #FFFFFF;
+    --serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Source Han Serif SC", Georgia, serif;
+    --sans: "PingFang SC", -apple-system, BlinkMacSystemFont, "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --paper: #0F1317;
+    --surface: #161C22;
+    --tint: #1F2730;
+    --ink: #EDEAE4;
+    --body: #C4CCD4;
+    --muted: #8A94A0;
+    --rule: #2A3440;
+    --rule-strong: #C4CCD4;
+    --fjord: #7FB3C4;
+    --fjord-mid: #5E93A4;
+    --fjord-soft: #4F7682;
+    --fjord-pale: #1D2D35;
+    --ochre: #D68B56;
+    --ochre-pale: #2C211B;
+    --pine: #52B788;
+    --pine-pale: #173026;
+    --carmine: #E07A7A;
+    --carmine-pale: #331C1C;
+    --c1: #7FB3C4;
+    --c2: #5E93A4;
+    --c3: #4F7682;
+    --c4: #D68B56;
+    --c5: #52B788;
+    --c6: #8FA6AE;
+    --c7: #6F7A86;
+    --c8: #A39A8C;
+    --c-err: #E07A7A;
+    --on-bar: #0F1317;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--body);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+  .chapter-head h2, .act-meta h3 {
+    text-wrap: balance;
+  }
+
+  /* Full-document justified prose rule */
+  .cover-deck,
+  .chapter-lead,
+  figcaption.plate-cap,
+  .prose,
+  .prose p,
+  .aside-foot,
+  .act-meta p,
+  .station-body p,
+  .def-pane li,
+  .def-pane p,
+  .note-col p,
+  .coda-card .prose,
+  .chart-note,
+  .ed-table td.j {
+    text-align: justify;
+    text-justify: inter-ideograph;
+  }
+
+  /* Top Masthead — exact 1060px grid alignment with .page */
+  .masthead {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .masthead-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 12px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .topbar-back {
+    font-size: 12.5px;
+    color: var(--muted);
+    text-decoration: none;
+    padding-right: 12px;
+    border-right: 1px solid var(--rule);
+    transition: color 0.15s;
+    white-space: nowrap;
+  }
+  .topbar-back:hover { color: var(--ink); }
+  .mast-title {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--ink);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+  .mast-nav {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+  .mast-nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: color 0.15s;
+  }
+  .mast-nav a:hover, .mast-nav a.active { color: var(--fjord); font-weight: 600; }
+  .mode-toggle {
+    border: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .mode-toggle:hover { border-color: var(--fjord); }
+
+  /* Editorial Page Container */
+  .page {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 56px 32px 96px;
+  }
+
+  /* Cover Header */
+  .cover {
+    padding-bottom: 44px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .kicker {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--fjord);
+    margin-bottom: 14px;
+  }
+  .cover h1 {
+    font-family: var(--serif);
+    color: var(--ink);
+    font-size: clamp(25px, 3.15vw, 35px);
+    font-weight: 700;
+    line-height: 1.34;
+    letter-spacing: -0.005em;
+    margin: 0 0 20px;
+  }
+  .cover-deck {
+    font-size: 15.5px;
+    line-height: 1.88;
+    color: var(--body);
+    width: 100%;
+    margin: 0 0 34px;
+  }
+  .cover-deck strong { color: var(--ink); font-weight: 600; }
+
+  /* Editorial Hairline Stat Ledger */
+  .stat-ledger {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    border-top: 2px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+    padding: 20px 0;
+    margin-bottom: 36px;
+    gap: 14px;
+  }
+  .stat-cell {
+    padding-right: 12px;
+    border-right: 1px solid var(--rule);
+  }
+  .stat-cell:last-child { border-right: none; padding-right: 0; }
+  .stat-label { font-size: 11.5px; color: var(--muted); margin-bottom: 7px; white-space: nowrap; }
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 8px;
+    white-space: nowrap;
+  }
+  .stat-num.pine { color: var(--pine); }
+  .stat-num.fjord { color: var(--fjord); }
+  .stat-num.carmine { color: var(--carmine); }
+  .stat-unit {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-left: 3px;
+    vertical-align: baseline;
+  }
+  .stat-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    line-height: 1.58;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Museum Figure Plates */
+  figure.plate {
+    margin: 0 0 32px;
+    background: #F7F6F2;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .cover figure.plate { margin-bottom: 0; }
+  .plate-img-wrap {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: none;
+    text-align: left;
+    background: var(--plate-mat, #F7F6F2);
+    cursor: zoom-in;
+    position: relative;
+    line-height: 0;
+  }
+  .plate-img-wrap img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  [data-theme="dark"] figure.plate {
+    background: #1A2026;
+    border-color: #2A3440;
+  }
+  [data-theme="dark"] .plate-img-wrap {
+    --plate-mat: #1A2026;
+    padding: 16px 16px 0;
+  }
+  [data-theme="dark"] .plate-img-wrap img {
+    border-radius: 6px;
+    filter: brightness(0.88) contrast(1.04) saturate(0.95);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+  .plate-zoom {
+    position: absolute;
+    right: 20px;
+    top: 16px;
+    background: rgba(24, 32, 38, 0.72);
+    color: #F7F6F2;
+    font-size: 11px;
+    line-height: 1.4;
+    padding: 4px 11px;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease;
+  }
+  .plate-img-wrap:hover .plate-zoom,
+  .plate-img-wrap:focus-visible .plate-zoom {
+    opacity: 1;
+  }
+  figcaption.plate-cap {
+    padding: 15px 22px;
+    border-top: 1px solid var(--rule);
+    font-size: 13px;
+    line-height: 1.76;
+    color: var(--muted);
+  }
+  figcaption.plate-cap strong { color: var(--ink); font-weight: 600; }
+
+  /* Part Divider Banner */
+  .part-divider {
+    margin-top: 68px;
+    padding: 18px 24px;
+    background: var(--surface);
+    border-top: 2px solid var(--rule-strong);
+    border-bottom: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .part-divider-tag {
+    font-family: var(--serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .part-divider-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  /* Chapter Rhythm */
+  section.chapter {
+    padding-top: 56px;
+    scroll-margin-top: 60px;
+  }
+  .chapter-head {
+    margin-bottom: 28px;
+  }
+  .chapter-idx {
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--fjord);
+    margin-bottom: 6px;
+  }
+  .chapter-head h2 {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 10px;
+    line-height: 1.32;
+  }
+  .chapter-lead {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.84;
+    width: 100%;
+    color: var(--muted);
+  }
+
+  /* Prose & Aside Split */
+  .prose { width: 100%; margin: 0 0 24px; font-size: 15px; line-height: 1.85; color: var(--body); }
+  .prose strong { color: var(--ink); font-weight: 600; }
+  .prose-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+    gap: 26px;
+    align-items: stretch;
+    margin: 0 0 34px;
+  }
+  .prose-split .prose {
+    margin: 0;
+    font-size: 14.4px;
+    line-height: 1.86;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .prose-split .prose p { margin: 0; }
+  .aside-panel {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .aside-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .aside-title .aside-sub { font-size: 11px; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+  .vis-matrix { width: 100%; border-collapse: collapse; font-size: 12.2px; line-height: 1.5; }
+  .vis-matrix th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted);
+    padding: 6px 6px 9px;
+    border-bottom: 1px solid var(--rule-strong);
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .vis-matrix th.c, .vis-matrix td.c { text-align: center; }
+  .vis-matrix th.r, .vis-matrix td.r {
+    text-align: right;
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    font-size: 11.8px;
+  }
+  .vis-matrix td {
+    padding: 9px 6px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--body);
+    vertical-align: middle;
+  }
+  .vis-matrix tr:last-child td { border-bottom: none; }
+  .model-name { font-weight: 600; color: var(--ink); font-size: 12.8px; display: block; line-height: 1.3; }
+  .model-id { font-family: var(--mono); font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+  .vis-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .vis-tag.fixed-pill { width: 92px; text-align: center; padding: 2.5px 0; }
+  .vis-ok { background: var(--fjord-pale); color: var(--c1); }
+  .vis-pine { background: var(--pine-pale); color: var(--pine); }
+  .vis-no { background: var(--tint); color: var(--muted); }
+  .vis-warn { background: var(--ochre-pale); color: var(--c4); }
+  .vis-err { background: var(--carmine-pale); color: var(--c-err); }
+  .aside-foot { font-size: 11.8px; line-height: 1.65; color: var(--muted); padding-top: 10px; border-top: 1px dashed var(--rule); }
+
+  /* Illustrated 4-Stage Effort Journey */
+  .loop-showcase {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+  }
+  .act-block {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    gap: 28px 32px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+  }
+  .act-meta { padding-right: 8px; }
+  .act-ring { width: 92px; height: 92px; display: block; margin-bottom: 12px; }
+  .act-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--fjord);
+    background: var(--fjord-pale);
+    padding: 3px 10px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .act-tag.pine { color: var(--pine); background: var(--pine-pale); }
+  .act-tag.ochre { color: var(--ochre); background: var(--ochre-pale); }
+  .act-tag.carmine { color: var(--carmine); background: var(--carmine-pale); }
+  .act-meta h3 {
+    font-family: var(--serif);
+    font-size: 18.5px;
+    color: var(--ink);
+    margin: 0 0 8px;
+    line-height: 1.36;
+  }
+  .act-meta p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+  .act-right {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+  .rail {
+    position: relative;
+    padding-left: 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .rail::before {
+    content: "";
+    position: absolute;
+    left: 13px;
+    top: 8px;
+    bottom: 8px;
+    width: 1.5px;
+    background: var(--c3);
+  }
+  .station {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .station.gate::before {
+    content: "";
+    position: absolute;
+    left: -21.5px;
+    top: -4px;
+    height: 42px;
+    width: 2.5px;
+    background: var(--pine);
+    border-radius: 2px;
+  }
+  .station.warn-gate::before {
+    content: "";
+    position: absolute;
+    left: -21.5px;
+    top: -4px;
+    height: 42px;
+    width: 2.5px;
+    background: var(--c-err);
+    border-radius: 2px;
+  }
+  .station-dot {
+    position: absolute;
+    left: -27px;
+    top: 10px;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2.5px solid var(--c1);
+  }
+  .station.gate .station-dot { border-color: var(--pine); background: var(--pine); }
+  .station.warn-gate .station-dot { border-color: var(--c-err); background: var(--c-err); }
+  .station.ochre-dot .station-dot { border-color: var(--c4); }
+  .station-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--fjord);
+  }
+  .station.gate .station-icon {
+    background: var(--pine-pale);
+    border-color: color-mix(in srgb, var(--pine) 35%, var(--rule));
+    color: var(--pine);
+  }
+  .station.warn-gate .station-icon {
+    background: var(--carmine-pale);
+    border-color: color-mix(in srgb, var(--carmine) 35%, var(--rule));
+    color: var(--carmine);
+  }
+  .station.ochre-dot .station-icon {
+    color: var(--ochre);
+  }
+  .station-body h4 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    color: var(--ink);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .st-idx {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--fjord);
+    font-weight: 700;
+  }
+  .station.gate .st-idx { color: var(--pine); }
+  .station.warn-gate .st-idx { color: var(--carmine); }
+  .station.ochre-dot .st-idx { color: var(--ochre); }
+  .st-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--muted);
+  }
+  .station.gate .st-pill { background: var(--pine-pale); color: var(--pine); }
+  .station.warn-gate .st-pill { background: var(--carmine-pale); color: var(--carmine); }
+  .station-body p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--body);
+    line-height: 1.8;
+  }
+
+  .loop-return-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 22px;
+    background: var(--surface);
+    border-top: 1px solid var(--rule);
+    border-bottom: 2px solid var(--rule-strong);
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .return-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .return-left strong { white-space: nowrap; }
+  .return-link { white-space: nowrap; font-size: 12.5px; font-weight: 600; color: var(--fjord); text-decoration: none; flex-shrink: 0; }
+  .return-link:hover { text-decoration: underline; }
+
+  /* Chart Panels & Unified Hairline Dynamic Analysis Zone */
+  .chart-surface {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 24px 26px;
+    margin-bottom: 28px;
+    display: flex;
+    flex-direction: column;
+  }
+  .chart-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+    margin-bottom: 24px;
+  }
+  .chart-grid-2 .chart-surface { margin-bottom: 0; }
+  .chart-top {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .chart-top > div:first-child { flex: 1; min-width: 0; }
+  .chart-title {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .chart-sub {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .seg {
+    display: inline-flex;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--paper);
+    flex-shrink: 0;
+  }
+  .seg button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 5px 12px;
+    cursor: pointer;
+    border-right: 1px solid var(--rule);
+    font-family: var(--sans);
+  }
+  .seg button:last-child { border-right: none; }
+  .seg button.active {
+    background: var(--fjord);
+    color: #fff;
+    font-weight: 600;
+  }
+  [data-theme="dark"] .seg button.active {
+    color: #0F1317;
+  }
+
+  /* Draggable Monograph Range Slider */
+  .slider-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: var(--paper);
+    font-size: 12px;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .slider-ctrl strong {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--fjord);
+    font-variant-numeric: tabular-nums;
+    display: inline-block;
+    min-width: 24px;
+    text-align: right;
+  }
+  .ed-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 92px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--rule);
+    outline: none;
+    cursor: pointer;
+  }
+  .ed-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--fjord);
+    border: 2px solid var(--surface);
+    box-shadow: 0 0 0 1px var(--fjord);
+    cursor: grab;
+  }
+  .ed-range::-webkit-slider-thumb:active { cursor: grabbing; }
+
+  .svg-wrap svg { width: 100%; height: auto; display: block; }
+  .chart-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-size: 11.8px;
+    color: var(--muted);
+  }
+  .leg-i { display: inline-flex; align-items: center; gap: 6px; }
+  .leg-dot { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+
+  /* Unified Hairline Chart Analysis Footnote — matches plate-cap & aside-foot border style */
+  .chart-note {
+    margin-top: 12px;
+    padding-top: 13px;
+    border-top: 1px dashed var(--rule);
+    font-size: 13px;
+    line-height: 1.76;
+    color: var(--body);
+  }
+  .chart-note.primary-rule {
+    margin-top: 14px;
+    border-top: 1px solid var(--rule);
+  }
+  .chart-note strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+  .note-kicker {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1.5px 7px;
+    border-radius: 4px;
+    margin-right: 6px;
+    vertical-align: 1px;
+  }
+
+  /* Editorial Marginalia Notes */
+  .notes-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    padding-top: 8px;
+  }
+  .note-col {
+    border-top: 2px solid var(--fjord);
+    padding-top: 14px;
+  }
+  .note-col.warm { border-top-color: var(--ochre); }
+  .note-col.pine { border-top-color: var(--pine); }
+  .note-col h4 {
+    margin: 0 0 6px;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+  .note-col p {
+    margin: 0;
+    font-size: 13.4px;
+    color: var(--muted);
+    line-height: 1.76;
+  }
+
+  /* Editorial Three-Line Tables */
+  .ed-table-block {
+    margin-bottom: 34px;
+  }
+  .ed-table-cap {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .ed-table-cap span { font-weight: 400; font-size: 12px; color: var(--muted); }
+  .ed-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.ed-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-top: 2px solid var(--rule-strong);
+    border-bottom: 1.5px solid var(--rule-strong);
+    font-size: 13px;
+    table-layout: fixed;
+  }
+  .ed-table th {
+    text-align: left;
+    padding: 10px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    border-bottom: 1px solid var(--rule-strong);
+    line-height: 1.35;
+    overflow-wrap: break-word;
+  }
+  .ed-table td {
+    padding: 11px 10px;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+    color: var(--body);
+    line-height: 1.66;
+    overflow-wrap: break-word;
+  }
+  .ed-table tr:last-child td { border-bottom: none; }
+  .ed-table tr.sweet-row td {
+    background: color-mix(in srgb, var(--pine-pale) 65%, transparent);
+    color: var(--ink);
+  }
+  .ed-table tr.total-row td {
+    border-top: 1px solid var(--rule-strong);
+    font-weight: 600;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--tint) 55%, transparent);
+  }
+  .ed-table th.r, .ed-table td.r {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-family: var(--mono);
+    font-size: 12.2px;
+  }
+  .ed-table td.nowrap { white-space: nowrap; }
+  .ed-table th.c, .ed-table td.c {
+    text-align: center;
+  }
+  .role-label {
+    font-family: var(--sans);
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .slug {
+    font-family: var(--mono);
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 12.2px;
+    line-height: 1.45;
+  }
+  .cell-sub {
+    display: block;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted);
+    line-height: 1.38;
+    margin-top: 2px;
+  }
+  .vis-tag.wrap-tag {
+    white-space: normal;
+    line-height: 1.38;
+    text-align: center;
+    display: inline-block;
+  }
+  table.ed-table.matrix-compact th {
+    padding: 8px 3px;
+    font-size: 11px;
+  }
+  table.ed-table.matrix-compact td {
+    padding: 8px 4px;
+    font-size: 12px;
+    line-height: 1.42;
+    vertical-align: middle;
+  }
+  table.ed-table.telemetry-compact th {
+    padding: 9px 6px;
+    font-size: 11px;
+  }
+  table.ed-table.telemetry-compact td {
+    padding: 9px 6px;
+    font-size: 12.2px;
+    line-height: 1.45;
+    vertical-align: middle;
+  }
+  .bar-cell {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .mini-track {
+    width: 34px;
+    height: 5px;
+    background: var(--tint);
+    border-radius: 99px;
+    overflow: hidden;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .mini-fill { height: 100%; background: var(--c1); border-radius: 99px; display: block; }
+  .mini-fill.pine { background: var(--pine); }
+  .mini-fill.ochre { background: var(--ochre); }
+  .mini-fill.err { background: var(--c-err); }
+
+  /* Two-Column Split Cards */
+  .defense-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+    margin: 24px 0 8px;
+  }
+  .def-pane {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .def-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 10px;
+    margin-bottom: 14px;
+    gap: 10px;
+  }
+  .def-head h4 { margin: 0; font-size: 15.5px; color: var(--ink); }
+  .def-lines { font-family: var(--mono); font-size: 12px; color: var(--fjord); font-weight: 600; white-space: nowrap; }
+  .def-lines.warn { color: var(--ochre); }
+  .def-pane p, .def-pane li { font-size: 13.5px; color: var(--body); line-height: 1.78; }
+  .def-pane ul {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+    gap: 10px;
+  }
+
+  .coda-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: stretch;
+    margin-top: 28px;
+  }
+  .coda-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .coda-card .prose { margin: 0; font-size: 13.8px; line-height: 1.84; flex: 1; }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: var(--tint);
+    color: var(--ink);
+    padding: 1.5px 5px;
+    border-radius: 4px;
+    overflow-wrap: break-word;
+  }
+  footer.colophon {
+    margin-top: 72px;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 19, 23, 0.9);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img {
+    max-width: 96vw;
+    max-height: 92vh;
+    border-radius: 8px;
+  }
+
+  @media (max-width: 860px) {
+    .prose-split, .coda-grid, .act-block, .chart-grid-2, .notes-3, .defense-split { grid-template-columns: 1fr; }
+    .chart-top { flex-wrap: wrap; }
+    .coda-card h3, .return-left strong { white-space: normal; }
+    .stat-ledger { grid-template-columns: repeat(3, 1fr); row-gap: 20px; }
+    .stat-cell:nth-child(3) { border-right: none; }
+    .page { padding: 36px 20px 72px; }
+    .masthead-inner { padding: 12px 20px; }
+    .mast-nav a { display: none; }
+    .loop-return-banner { flex-direction: column; align-items: flex-start; }
+  }
+  @media print {
+    .masthead, .plate-zoom, .seg, .slider-ctrl { display: none !important; }
+    .page { padding: 0; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="topbar-left"><a class="topbar-back" href="/investigations/">← 深度调查</a><div class="mast-title">Gemini Helium vs Hydrogen 评测与四档调研实录</div></div>
+    <nav class="mast-nav" aria-label="章节导航">
+      <a href="#sec-overview">总览</a>
+      <a href="#sec-lineage">谱系与参数</a>
+      <a href="#sec-bench">基准与暗礁</a>
+      <a href="#sec-journey">四档盲测叙事</a>
+      <a href="#sec-telemetry">逐帧遥测</a>
+      <a href="#sec-audit">真值账本</a>
+      <a href="#sec-coda">选型定音</a>
+      <button class="mode-toggle" id="themeBtn" type="button">深色阅读</button>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <!-- 封面与总览 -->
+  <header id="sec-overview" class="cover">
+    <div class="kicker">模型代际情报与实机能力评测实录 · 双 Model × 四档 Effort 全因子盲测（2026.12.19）</div>
+    <h1>从 Hydrogen 到 Helium：<br>同价世代接替、工程暗礁与四档推理帕累托拐点</h1>
+    <p class="cover-deck">
+      围绕 Antigravity 最新发布的 <strong><code>Gemini Helium</code>（<code>gemini-helium</code>）</strong>与前代高速主力 <strong><code>Gemini 4 Hydrogen</code>（<code>gemini-4-hydrogen</code>）</strong>，本测试在完全一致的调研任务契约与统一宿主环境下，跨 <strong><code>Low / Medium / High / XHigh</code> 四档 Effort 推理强度</strong>开展了 8 场逐波清空缓存的独立盲测。报告上半篇系统整合 8 份产出交叉核验出的技术规格、权威基准、吞吐体感与计费陷阱；下半篇基于底层逐帧遥测日志逐档解剖两代模型的检索深度、文件重读收敛、命令报错率与报告结构严谨度，为日常技术调研与自动化任务锁定最优 <code>Model × Effort</code> 组合。
+    </p>
+
+    <div class="stat-ledger">
+      <div class="stat-cell">
+        <div class="stat-label">盲测实验矩阵</div>
+        <div class="stat-num">2 × 4</div>
+        <div class="stat-note">双 Model · 四档 Effort<br>8 场独立纯净会话</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">帕累托最优甜点</div>
+        <div class="stat-num pine">He · High</div>
+        <div class="stat-note">6.1 分钟 · $0.73<br>零报错 · 满召回</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">同档配额成本节省</div>
+        <div class="stat-num fjord">-58.1%</div>
+        <div class="stat-note">He·High $0.73<br>H·High $1.75</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">本机实测解码吞吐</div>
+        <div class="stat-num">+131.5<span class="stat-unit">tok/s</span></div>
+        <div class="stat-note">Helium 344.7 tok/s<br>Hydrogen 213.2 tok/s</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">超长上下文图谱跃升</div>
+        <div class="stat-num">+28.3<span class="stat-unit">pt</span></div>
+        <div class="stat-note">Helium 86.8%<br>Hydrogen 58.5%</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label">头号红牌风险警示</div>
+        <div class="stat-num carmine">+10.1<span class="stat-unit">pt</span></div>
+        <div class="stat-note">Helium 18.1% (Low 30%)<br>Hydrogen 8.0%</div>
+      </div>
+    </div>
+
+    <figure class="plate">
+      <button class="plate-img-wrap" type="button" aria-label="放大检视 Gemini 4 Hydrogen 与 Gemini Helium 核心特质对照" onclick="zoomImg(this.querySelector('img').src)">
+        <img src="/investigations/gemini-helium-vs-hydrogen/images/01-helium-hydrogen-observatory.jpg" alt="Gemini 4 Hydrogen 与 Gemini Helium 核心特质对照">
+        <span class="plate-zoom">点击放大检视原图</span>
+      </button>
+      <figcaption class="plate-cap">
+        <strong>图一 · <code>Gemini 4 Hydrogen</code> 与 <code>Gemini Helium</code> 核心工程特质与权衡边界对照：</strong>两代同价高速主力并非「落后旧版对全能新版」的单向碾压，而是各具鲜明特质的工程取舍——左侧 <code>gemini-4-hydrogen</code> 拥有稳健的 8.0% 低闭卷幻觉底盘与细粒度静态代码阅读定力（Vals 代码迁移 72.0%），但在广域多轮调研中易产生碎片化重读（High/XHigh 档达 48–109 次读文件，吞吐 213.2 tok/s）；右侧 <code>gemini-helium</code> 在 256K–1M 超长上下文图谱追踪（86.8%）、极速解码（344.7 tok/s）、工具精准收敛（仅 4 次读文件）及抗间接提示注入（1.3%）上实现跨越，代价是在缺乏检索锚定时闭卷幻觉升至 18.1%（Low 档达 30%）。
+      </figcaption>
+    </figure>
+  </header>
+
+  <!-- ==================== 上半篇 ==================== -->
+  <div class="part-divider">
+    <div class="part-divider-tag">上半篇 · 模型代际情报与权威实证整合</div>
+    <div class="part-divider-sub">融合官方开发指南、DeepMind 安全报告、第三方基准与客户端一手探针真值</div>
+  </div>
+
+  <!-- 第一章：谱系与技术参数 -->
+  <section id="sec-lineage" class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-idx">第一章 · 元素周期表谱系与接口边界</div>
+      <h2>同价世代接替、去 <code>4-</code> 命名断层与核心技术参数基线</h2>
+      <p class="chapter-lead">
+        Google 自 2026 年第四季度在 Antigravity 与 Gemini 平台启用元素周期表命名体系：前沿规划与复杂重构由高单价的 <code>Carbon</code>（$4/$20）与 <code>Neon</code>（$3/$15）担纲，而高频日常编码、代码库摸底与并行子任务则由高速主力层承担——<code>Gemini Helium</code> 正是接替前代高速主力 <code>Gemini 4 Hydrogen</code> 的新一代同价模型。
+      </p>
+    </div>
+
+    <div class="prose-split">
+      <div class="prose">
+        <p>2026 年 12 月 18 日，Google 正式发布 <strong><code>Gemini Helium</code></strong>，推翻了此前社区关于「Helium 属于极小参数轻量版 Flash-Lite」的早期传闻，官方明确将其定位于前代高速主力 <code>Gemini 4 Hydrogen</code>（2026 年 11 月 12 日发布，基于 <code>Carbon</code> 谱系迭代适配）的<strong>同价直接继任者</strong>。在 <code>Orchestrator</code> 双模动态编排架构中，上层规划端继续由 <code>Carbon</code> 或 <code>Neon</code> 负责跨模块依赖拆解、风险评估与方案消歧，下层高频执行端则由原先的 <code>Hydrogen</code> 平滑切换至内部代号为 <code>M669</code> 的 <code>Helium</code>。</p>
+        <p>接入层面最关键的工程变化在于<strong>「去掉 <code>-4-</code> 代际数字」的命名断层与默认档位上移</strong>：标准模型 ID 由 <code>gemini-4-hydrogen</code> 变更为无代际前缀的 <strong><code>gemini-helium</code></strong>（客户端暴露四档后缀 <code>low</code>、<code>medium</code>、<code>high</code>、<code>xhigh</code>，云端 API 另增第 5 档极低延迟 <code>minimal</code>）。与此同时，<code>Helium</code> 将未显式传参时的<strong>默认推理档位由 <code>medium</code> 抬升至 <code>high</code></strong>，并在云端强制封禁旧版 <code>top_k</code>、<code>thinking_budget</code> 与显式 <code>cached_content</code> 参数，迁移既有 SDK 调用链时必须前置清理遗留字段。</p>
+      </div>
+      <aside class="aside-panel" aria-label="元素周期表模型定位与命名速查">
+        <div>
+          <div class="aside-title">
+            <span>Antigravity 元素模型家族矩阵</span>
+            <span class="aside-sub">标准单价 (入 / 缓读 / 出 per 1M)</span>
+          </div>
+          <table class="vis-matrix">
+            <colgroup>
+              <col style="width:36%">
+              <col style="width:24%">
+              <col style="width:40%">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>模型代号与正式 ID</th>
+                <th class="c">生态位分层</th>
+                <th class="r">API 标准单价</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="model-name">Carbon</span><span class="model-id">gemini-4-carbon</span></td>
+                <td class="c"><span class="vis-tag vis-no fixed-pill">前沿规划总控</span></td>
+                <td class="r">$4.00 / $0.200 / $20.00</td>
+              </tr>
+              <tr>
+                <td><span class="model-name">Neon</span><span class="model-id">gemini-4-neon</span></td>
+                <td class="c"><span class="vis-tag vis-no fixed-pill">重度跨仓编码</span></td>
+                <td class="r">$3.00 / $0.150 / $15.00</td>
+              </tr>
+              <tr>
+                <td><span class="model-name">Hydrogen</span><span class="model-id">gemini-4-hydrogen</span></td>
+                <td class="c"><span class="vis-tag vis-warn fixed-pill">前代高速主力</span></td>
+                <td class="r">$1.50 / $0.075 / &nbsp;$7.50</td>
+              </tr>
+              <tr>
+                <td><span class="model-name">Helium (NEW)</span><span class="model-id">gemini-helium</span></td>
+                <td class="c"><span class="vis-tag vis-pine fixed-pill">新代高速主力</span></td>
+                <td class="r">$1.50 / $0.075 / &nbsp;$7.50</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="aside-foot">
+          注：实测连续单模型多轮会话的自动隐式缓存（<code>≥4,096</code> tokens 享 95% 读折扣）命中率稳定在 <strong>92.7%–93.8%</strong>；而 <code>Orchestrator</code> 在规划与执行模型间频繁切换会导致前缀缓存失配，实测平均命中率降至 <strong>54.5%</strong>。
+        </div>
+      </aside>
+    </div>
+
+    <div class="ed-table-block">
+      <div class="ed-table-cap">
+        表一 · Gemini Helium 与 Gemini 4 Hydrogen 核心技术规格及接口红线对照表
+        <span>严格区分官方一手实锤、客户端实测与官方未公开边界</span>
+      </div>
+      <div class="ed-table-scroll">
+        <table class="ed-table">
+          <colgroup>
+            <col style="width:17%">
+            <col style="width:27%">
+            <col style="width:30%">
+            <col style="width:26%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>技术规格维度</th>
+              <th>Gemini 4 Hydrogen（前代高速主力）</th>
+              <th>Gemini Helium（2026-12-18 发布）</th>
+              <th>证据等级与工程影响</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="role-label">标准模型 ID</td>
+              <td class="slug">gemini-4-hydrogen</td>
+              <td class="slug">gemini-helium（去掉 -4- 前缀）</td>
+              <td class="j"><span class="vis-tag vis-warn">解析兼容高危点</span> 灰度期曾短暂出现 <code>gemini-4-helium</code>，硬编码代际数字的第三方路由会漏匹配</td>
+            </tr>
+            <tr>
+              <td class="role-label">推理档位与默认值</td>
+              <td class="j">共开放 <code>low</code>、<code>medium</code>、<code>high</code>、<code>xhigh</code> 四档，未指定时默认走 <code>medium</code></td>
+              <td class="j">云端 API 扩展为五档（增 <code>minimal</code>）；<strong>客户端仅开放四档，默认档位上移至 <code>high</code></strong></td>
+              <td class="j"><span class="vis-tag vis-ok">客户端实测</span> 不显式传档位时，单轮默认隐藏思考开销明显高于前代默认档</td>
+            </tr>
+            <tr>
+              <td class="role-label">统一上下文窗口</td>
+              <td class="j"><code>1,048,576</code>（1M）统一窗口，由输入、隐藏思考与可见输出共同分享</td>
+              <td class="j"><code>1,048,576</code>（1M）统一窗口，客户端内置自动上下文压缩引导阈值为 <code>512K</code></td>
+              <td class="j"><span class="vis-tag vis-ok">官方实锤</span> 窗口容量虽持平，但 256K 以上长距离依赖图谱检索准确率实现质变</td>
+            </tr>
+            <tr>
+              <td class="role-label">最大输出上限</td>
+              <td class="j">同步默认上限为 <code>65,536</code>，开启长解码可扩至 <code>1M</code>（本地目录标为 <code>262,144</code>）</td>
+              <td class="j">同步默认上限为 <strong><code>65,536</code></strong>，后台异步长解码模式可写满剩余 <strong><code>1,048,576</code></strong> 窗口</td>
+              <td class="j"><span class="vis-tag vis-ok">Cloud 指南实锤</span> 仅读取本地 ACP 元数据易将输出上限误判为 256K 固定硬阈值</td>
+            </tr>
+            <tr>
+              <td class="role-label">多模态与文档输入</td>
+              <td class="j">原生支持文本、图像、音频、视频（默认 <code>STATIC</code> 抽帧）与 PDF 混合文本流</td>
+              <td class="j">视频默认改为 <strong><code>AUTO</code></strong>；PDF 默认仅传 288 DPI 图像流；<strong>原生新增 Office 与 ODF 文档支持</strong></td>
+              <td class="j"><span class="vis-tag vis-pine">官方原文纠偏</span> Office 与 OpenDocument 支持文件直传、<code>gs://</code> 引用或工具返回注入</td>
+            </tr>
+            <tr>
+              <td class="role-label">采样与缓存禁用项</td>
+              <td class="j">采用固定采样策略；仅开放自动隐式缓存（满 <code>4,096</code> tokens 享 95% 读取折扣）</td>
+              <td class="j">固定采样（温度 <code>1.0</code>、<code>top_p=0.95</code>）；<strong>严禁传入自定义 <code>top_k</code>、旧版思考预算字段 <code>thinking_budget</code>，以及显式上下文缓存参数 <code>cached_content</code>（传入均报 HTTP 400）</strong></td>
+              <td class="j"><span class="vis-tag vis-err">接口硬红线</span> 从旧版 Gemini SDK 升级时必须剥离遗留采样与显式缓存字段</td>
+            </tr>
+            <tr>
+              <td class="role-label">云端区域与未公开项</td>
+              <td class="j">已覆盖 <code>global</code>、<code>us</code>、<code>eu</code> 多区域部署；训练知识截止期标注为 <code>2026-03</code></td>
+              <td class="j"><strong>首发仅开放 <code>global</code> 与 <code>us</code>（暂不支持 <code>eu</code> 欧洲区）</strong>；参数量与 MoE 架构属 <code>[官方未公开]</code></td>
+              <td class="j"><span class="vis-tag vis-no">边界清晰标注</span> 针对 <code>2026-03</code> 之后的动态时效事实，官方指南强制建议挂载 Grounding 检索</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第二章：公开基准、体验与计费暗礁 -->
+  <section id="sec-bench" class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-idx">第二章 · 权威评测、吞吐体感与计费暗礁</div>
+      <h2>长上下文与终端代理的代际飞跃，以及必须设防的四大工程暗礁</h2>
+      <p class="chapter-lead">
+        综合 Artificial Analysis v5.1、DeepMind 安全报告、Vals AI、SWE-sweep、Plotly 与 LF3551 独立实测数据可见：<code>Helium</code> 并非「无死角单向碾压」，而是用<strong>略高的无检索闭卷幻觉倾向</strong>换取了<strong>超长上下文图谱推理、终端多步操作、提示注入防御与解码吞吐</strong>的大幅跃升。
+      </p>
+    </div>
+
+    <figure class="plate">
+      <button class="plate-img-wrap" type="button" aria-label="放大检视 Helium 四大核心能力跃升与工程落地四大隐蔽暗礁" onclick="zoomImg(this.querySelector('img').src)">
+        <img src="/investigations/gemini-helium-vs-hydrogen/images/03-capability-vs-traps.jpg" alt="Helium 四大核心能力跃升与工程落地四大隐蔽暗礁">
+        <span class="plate-zoom">点击放大检视双联剖面图</span>
+      </button>
+      <figcaption class="plate-cap">
+        <strong>图二 · <code>Helium</code> 四大核心能力跃升与工程落地四大隐蔽暗礁：</strong>左侧峡湾青展馆展示已获多源实证的四大正向突破——256K–1M 超长图谱追踪升至 86.8%、终端与并行子任务成功率相对提升 40%、抗间接提示注入攻击率压至 1.3%、实测解码吞吐达 344.7 tok/s；右侧赭石铜检验室揭示四处极易踩中的工程暗礁——无检索闭卷幻觉率从 8.0% 翻倍至 18.1%（Low 档达 30%）、Interactions 接口漏计隐藏思考 Token、PDF 默认纯图像渲染导致 11.4× 账单膨胀、以及无步数上限时的高速重试烧池。
+      </figcaption>
+    </figure>
+
+    <div class="chart-surface">
+      <div class="chart-top">
+        <div>
+          <h3 class="chart-title">公开权威基准正反向对照：核心跃升赛道 vs 幻觉与跨档回退警示</h3>
+          <p class="chart-sub">切换查看九项权威能力基准正向得分对比，或查看闭卷幻觉率（越低越好）与跨档错配回退分项表现</p>
+        </div>
+        <div class="seg">
+          <button class="active" onclick="setMode('bm','gains',this)">核心跃升基准 (越高越好)</button>
+          <button onclick="setMode('bm','risks',this)">幻觉与回退警示 (分项拆解)</button>
+        </div>
+      </div>
+      <div class="svg-wrap" id="svg-benchmarks"></div>
+      <div class="chart-legend" id="leg-benchmarks"></div>
+      <div class="chart-note" id="note-benchmarks"></div>
+    </div>
+
+    <div class="ed-table-block">
+      <div class="ed-table-cap">
+        表二 · 公开权威评测基准与真实场景测试完整对照表
+        <span>注意：2026-12-18 Artificial Analysis 已将基准重定为 v5.1（旧版 v5.0 Hydrogen 54 分不可跨版本混比）</span>
+      </div>
+      <div class="ed-table-scroll">
+        <table class="ed-table">
+          <colgroup>
+            <col style="width:27%">
+            <col style="width:12%">
+            <col style="width:14%">
+            <col style="width:13%">
+            <col style="width:34%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>评测基准 / 能力赛道</th>
+              <th class="r">Hydrogen</th>
+              <th class="r">Helium</th>
+              <th class="r">净变化</th>
+              <th>信源口径与工程实战解读</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="role-label">AA Intelligence Index v5.1 (xhigh)</td>
+              <td class="r">50.0</td>
+              <td class="r"><strong>54.8 (55)</strong></td>
+              <td class="r">+5.0 分</td>
+              <td class="j">领跑同价效率级模型梯队，逼平旗舰大模型 55.1 分；旧 v5.0 口径下 Hydrogen 曾记 54 分</td>
+            </tr>
+            <tr>
+              <td class="role-label">AA Intelligence Index v5.1 (high)</td>
+              <td class="r">47.0</td>
+              <td class="r"><strong>50.0</strong></td>
+              <td class="r">+3.0 分</td>
+              <td class="j"><strong><code>Helium (high)</code> 即追平 <code>Hydrogen (xhigh)</code></strong>，单轮基准总成本由 $3.61 降至 $2.28 (-37%)</td>
+            </tr>
+            <tr>
+              <td class="role-label">GraphWalks (256K–1M 长上下文)</td>
+              <td class="r">58.5%</td>
+              <td class="r"><strong>86.8%</strong></td>
+              <td class="r">+28.3 pt</td>
+              <td class="j"><strong>最大单项代际跨越</strong>：跨模块长距离依赖图谱与大型代码库深层追踪准确率发生质变</td>
+            </tr>
+            <tr>
+              <td class="role-label">Terminal-Bench 4.1 (AA xhigh)</td>
+              <td class="r">55.0%</td>
+              <td class="r"><strong>62.0%</strong></td>
+              <td class="r">+7.0 pt</td>
+              <td class="j">命令行多步排障显著增强；但若降至 <code>medium</code> 档会从 58.1% 断崖式跌至 <strong>39.4%</strong></td>
+            </tr>
+            <tr>
+              <td class="role-label">Terminal-Bench-Science</td>
+              <td class="r">50.0%</td>
+              <td class="r"><strong>59.0%</strong></td>
+              <td class="r">+9.0 pt</td>
+              <td class="j">科学计算数据处理脚本编写、环境探查与本地命令行工具链协同推理能力稳步提升</td>
+            </tr>
+            <tr>
+              <td class="role-label">SWE-sweep (Antigravity 并行子任务)</td>
+              <td class="r">13.5%</td>
+              <td class="r"><strong>18.9%</strong></td>
+              <td class="r">+5.4 pt</td>
+              <td class="j">官方 CLI 并行任务基准相对提升 <strong>+40%</strong>，内部遥测显示既有仓冗余文件重读减少 54%</td>
+            </tr>
+            <tr>
+              <td class="role-label">Code Arena: WebDev / AA-Briefcase</td>
+              <td class="r">1699 / 1563</td>
+              <td class="r"><strong>1755 / 1753</strong></td>
+              <td class="r">+56 / +190</td>
+              <td class="j">WebDev 前十名中生成速度最快；Briefcase 办公评测中演示文稿构建子项达 1884 Elo (#1)</td>
+            </tr>
+            <tr>
+              <td class="role-label">Agents' Last Exam / HLE-Diamond</td>
+              <td class="r">67.3% / 58.8%</td>
+              <td class="r"><strong>74.3% / 64.7%</strong></td>
+              <td class="r">+7.0 / +5.9</td>
+              <td class="j">长程多跳工具规划决策与高难度跨学科专业推理准确率同步跃升，复杂指令拆解更稳</td>
+            </tr>
+            <tr>
+              <td class="role-label">CWE-bench v2 / Gray Swan IPI 2.0</td>
+              <td class="r">68.1% / 3.7%</td>
+              <td class="r"><strong>70.5% / 1.3%</strong></td>
+              <td class="r">+2.4 / -2.4pt</td>
+              <td class="j">安全漏洞修补更准，且读取外部不可信网页或工单时的间接提示注入攻击成功率下降 65%</td>
+            </tr>
+            <tr>
+              <td class="role-label">FrontierCode-AA 2.0 (重度仓库重构)</td>
+              <td class="r">37.6%</td>
+              <td class="r"><strong>40.2%</strong></td>
+              <td class="r">+2.6 pt</td>
+              <td class="j">仍有客观能力上限：低于 <code>Neon</code> (44.4%) 与顶级旗舰模型 (46.9%)，重度架构重构仍需前沿模型主控</td>
+            </tr>
+            <tr>
+              <td class="role-label">AA-Omniscience v1.1 闭卷幻觉率</td>
+              <td class="r"><strong>8.0%</strong></td>
+              <td class="r"><span class="vis-tag vis-err">18.1% (xhigh)</span></td>
+              <td class="r">+10.1 pt 恶化</td>
+              <td class="j"><strong>头号核心短板</strong>：总答对率虽升至 55.9%，但拒答率更低、盲猜倾向翻倍；<strong><code>low</code> 达 30%，<code>minimal</code> 达 59%</strong></td>
+            </tr>
+            <tr>
+              <td class="role-label">Vals AI 企业榜 (He high vs H xhigh)</td>
+              <td class="r"><strong>67.30%</strong></td>
+              <td class="r"><span class="vis-tag vis-warn">63.55%</span></td>
+              <td class="r">-3.75 pt</td>
+              <td class="j">系默认 <code>high</code> 对阵 <code>Hydrogen xhigh</code> 档位错配（快 3.5×：9.2m vs 32.2m），但 <code>Code Migration</code> 确低 19.5pt</td>
+            </tr>
+            <tr>
+              <td class="role-label">SWE-bench Verified / Aider / LCB</td>
+              <td class="r">—</td>
+              <td class="r">—</td>
+              <td class="r">未收录</td>
+              <td class="j">截至 2026-12-19 三大传统公开代码榜单均尚未单独录入元素周期表系列模型对照成绩</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="defense-split">
+      <div class="def-pane">
+        <div class="def-head">
+          <h4>速度体感、档位反转与死循环护栏</h4>
+          <span class="def-lines">实测均值 344.7 tok/s</span>
+        </div>
+        <ul>
+          <li><strong>端到端解码与首字响应全面提速：</strong>客户端近 30 天真实请求遥测显示 <code>gemini-helium</code> 平均输出吞吐达 <strong>344.7 tok/s</strong>，较同环境 <code>gemini-4-hydrogen</code>（213.2 tok/s）提速 <strong>1.62×</strong>，更是 <code>neon</code>（118.9 tok/s）的 2.9 倍与 <code>carbon</code>（86.0 tok/s）的 4.0 倍；AA 基准首字响应延迟同步由 43.4s 大幅压缩至 25.2s，Plotly 43 题实测中 37 题更快收工（中位耗时由 32s 压降至 24s）。</li>
+          <li><strong>单轮内联与多轮探索的 Effort 反转效应：</strong>LF3551 的 28 轮单文件 10-Bug 审计实验表明，当代码上下文已一次性完整内联在提示词中时，<code>Helium (medium)</code> 仅耗 <strong>8.73s / 2,798 Token 即 10/10 满分检出</strong>；反观 <code>Helium (high)</code> 因思考占输出比重高达 76.5%，耗时反增至 30.24s（慢于 <code>Hydrogen high</code> 的 13.37s），证明单轮自包含任务无需盲上高档。</li>
+          <li><strong>无步数上限的高速重试烧池风险：</strong>在 AI Decathlon 60–100 分钟限时竞赛中，面对环境阻塞任务时 <code>Helium</code> 凭借极高吞吐高频狂刷工具重试，13 道题累计消耗高达 <strong>10.22 亿 Token（$180.4）</strong>，反超 <code>Hydrogen</code>（4.57 亿 / $112.6）逾 60%。<strong>接入无人值守自动化循环时，必须显式配置最大推理轮次阈值、连续报错阻断规则与单任务预算熔断阀。</strong></li>
+        </ul>
+      </div>
+      <div class="def-pane">
+        <div class="def-head">
+          <h4>共享配额池与四大隐蔽计费暗坑</h4>
+          <span class="def-lines warn">$1.50 / $0.075 / $7.50 同池</span>
+        </div>
+        <ul>
+          <li><strong>同价共用配额池与扣减权重实锤：</strong>客户端 <code>agy usage --json</code> 接口实测确认，<code>Helium</code> 与 <code>Hydrogen</code>、<code>Neon</code>、<code>Carbon</code> 共用同一个 <strong><code>Gemini Models</code>（5 小时滚动窗口 + 周刷新）订阅配额池</strong>，服务端严格按实际 Token 美元成本等比例扣减额度（单 Token 扣额权重与 <code>Hydrogen</code> 完全一致，仅为 <code>Neon</code> 的 0.5×、<code>Carbon</code> 的 0.375×）。</li>
+          <li><strong>「省 &gt;40% 输出 Token」的跨档口径真相：</strong>官方宣传的省流红利实指 <strong><code>Helium (high, 50分)</code> 跨档对阵同分数的 <code>Hydrogen (xhigh, 50分)</code></strong>（单轮总成本 $2.28 vs $3.61）；若锁死同在最高档 <code>xhigh</code> 对照，AA 实测两者的输出规模几乎一致（~166K vs ~169K），真实日常省额主要来自多轮任务中大幅减少的冗余文件重读。</li>
+          <li><strong>Interactions 思考漏计与 PDF 视觉账单陷阱：</strong>调用云端 <code>v1/interactions</code> 接口时，返回体 <code>total_output_tokens</code> <strong>未包含</strong>同按 $7.50/M 计费的隐藏思考 <code>total_thought_tokens</code>（高档位下占输出账单 76.5%–87.7%，直接取值会低估真实费用 4.3×–8.2×）；此外 PDF 默认改走 288 DPI 纯图像渲染，解析细字文本曾实测产生 <strong>11.4×</strong> 费用反噬（须显式并传 <code>page_image</code> 与 <code>page_text</code> 双模式），且 <code>2027-01-12</code> 起隐式缓存写入拟按 1.25×（$1.875/M）计费。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 下半篇 ==================== -->
+  <div class="part-divider">
+    <div class="part-divider-tag">下半篇 · 双 Model × 四档 Effort 调研全过程与产出深度横评</div>
+    <div class="part-divider-sub">基于 8 场零缓存隔离会话的底层逐帧工具轨迹、Token 账单、报错自愈与 16 项真值召回审计</div>
+  </div>
+
+  <!-- 第三章：四档推理阶梯与八会话盲测过程叙事 -->
+  <section id="sec-journey" class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-idx">第三章 · 受控全因子实验与四档逐级解剖</div>
+      <h2>八场纯净盲测：从 Low 档偷懒幻觉到 High 档帕累托拐点的四阶跃迁</h2>
+      <p class="chapter-lead">
+        实验在完全相同的调研任务指令、工具集与宿主环境下，对 <code>Gemini Helium</code> 与 <code>Gemini 4 Hydrogen</code> 按 <code>Low → Medium → High → XHigh</code> 四档思考强度逐波开展 8 场独立盲测；每场测试启动前均清空前序产出与本地 <code>.tavily/</code> 检索缓存，确保全部 8 场会话均从零缓存白板状态独立起跑。
+      </p>
+    </div>
+
+    <figure class="plate">
+      <button class="plate-img-wrap" type="button" aria-label="放大检视四档 Effort 推理阶梯与八会话洁净盲测" onclick="zoomImg(this.querySelector('img').src)">
+        <img src="/investigations/gemini-helium-vs-hydrogen/images/02-four-effort-terrace.jpg" alt="四档 Effort 推理阶梯与八会话洁净盲测">
+        <span class="plate-zoom">点击放大检视四档推理阶梯</span>
+      </button>
+      <figcaption class="plate-cap">
+        <strong>图三 · 四档 <code>Effort</code> 推理阶梯与八会话洁净盲测实景：</strong>从左至右依次对应 <code>Low</code>（百秒快扫但跳过全文提取，触发 30% 闭卷幻觉风险）、<code>Medium</code>（<code>Helium</code> 率先唤醒 <code>tvly</code> 全文提取技能）、松针绿高亮的 <code>High</code> 黄金穹顶（<code>Helium · High</code> 以 6.1 分钟、$0.73、零报错达成 16/16 满分召回的帕累托最优拐点），以及右上方的 <code>XHigh</code> 分化区（<code>Helium</code> 侦破跨档评测错配悬案，而 <code>Hydrogen</code> 陷入 271 次工具调用的过度探索螺旋）。
+      </figcaption>
+    </figure>
+
+    <div class="loop-showcase">
+      <!-- 第一档：LOW -->
+      <div class="act-block">
+        <div class="act-meta">
+          <svg class="act-ring" data-stage="1" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <span class="act-tag carmine">第一档 · EFFORT LOW</span>
+          <h3>浅层快扫与反向事实幻觉实证</h3>
+          <p>极低推理预算下两代模型双双绕开深度网页全文提取工具，一个出现反向事实硬编，一个大面积漏失核心真值，均不可用于正式技术调研。</p>
+        </div>
+        <div class="act-right">
+          <div class="rail">
+            <div class="station warn-gate">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">HE · LOW</span>Gemini Helium · Low：结构完整但当场触发反向幻觉<span class="st-pill">113.0s · 29 工具 (0 错) · $0.21 · 10/16 召回</span></h4>
+                <p>尽管任务规范明确要求启用 <code>tavily-search</code> 深度提取网页全文，<code>Gemini Helium · Low</code> 为压缩步数走捷径 <strong>0 次调用 <code>tvly</code></strong>，仅执行 6 次内置摘要式 <code>search_web</code> 与 4 次 <code>gh</code> 仓库扫描。虽然它保持了规范的 4 张对比表并捕获了发布日与去 <code>-4-</code> 前缀，却因只读到残缺搜索摘要而未核验官方指南原文，<strong>将「原生新增支持 Microsoft Office 与 OpenDocument」反向硬编为「多模态输入不含 Office/OpenDocument」</strong>——在真机盲测中当场坐实了其 <code>Low</code> 档 30% 闭卷幻觉率的工程隐患。</p>
+              </div>
+            </div>
+
+            <div class="station ochre-dot">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">HY · LOW</span>Gemini 4 Hydrogen · Low：保守零硬编但关键事实大面积漏失<span class="st-pill">87.0s · 22 工具 (1 错) · $0.17 · 6/16 召回</span></h4>
+                <p>同档位的 <code>Gemini 4 Hydrogen · Low</code> 同样 <strong>0 次调用 <code>tvly</code></strong>（仅跑 4 次内置摘要搜索便匆忙收尾）。得益于更保守的拒答阈值，它没有编造虚假多模态限制，但探索深度严重不足：<strong>全场仅召回 6/16 项真值</strong>，连 <code>2026-12-18</code> 正式发布日期、去掉 <code>-4-</code> 代际前缀的破坏性变更、<code>minimal</code> 第 5 档、256K–1M 长上下文跃升及全部四项计费暗坑悉数漏查，还因未追查云端文档将本地 ACP 元数据中的 <code>262,144</code> 误当成唯一固定输出上限。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第二档：MEDIUM -->
+      <div class="act-block">
+        <div class="act-meta">
+          <svg class="act-ring" data-stage="2" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <span class="act-tag">第二档 · EFFORT MEDIUM</span>
+          <h3>技能遵循与全文抽取的觉醒分水岭</h3>
+          <p>推理预算升至中档后，两代模型成本与耗时几乎持平（约 4 分钟 / $0.45），但对复杂检索技能规范的主动遵循度第一次拉开明显代差。</p>
+        </div>
+        <div class="act-right">
+          <div class="rail">
+            <div class="station">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">HE · MED</span>Gemini Helium · Medium：率先激活全文提取，拆穿两大深水区口径<span class="st-pill">242.0s · 52 工具 (0 错) · $0.46 · 13/16 召回</span></h4>
+                <p>刚升入 <code>Medium</code> 档，<code>Gemini Helium</code> 立即完整读取并严格执行 <code>tavily-search</code> 技能规程，一举发起 <strong>11 次高级检索 + 12 次网页全文抽取</strong>（全程 0 报错，输出 9 张结构化对比表）。凭借一手原文支撑，它在中档位就率先拆穿了「省 40% 输出实为 <code>He high</code> 对阵 <code>H xhigh</code> 跨档对比」与「闭卷幻觉率从 8% 翻倍至 18%」两大深水区真相，仅在 Vals AI 企业榜与 Interactions 隐藏思考字段两处细枝末节上留有盲区，已完全胜任日常轻量初筛与单文件核查。</p>
+              </div>
+            </div>
+
+            <div class="station ochre-dot">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">HY · MED</span>Gemini 4 Hydrogen · Medium：仍未唤醒 tvly，靠仓库检索追平表层分<span class="st-pill">225.0s · 54 工具 (1 错) · $0.44 · 13/16 召回</span></h4>
+                <p>反观 <code>Gemini 4 Hydrogen · Medium</code> 依然<strong>惯性跳过 <code>tvly</code> 技能（0 次调用）</strong>，转而依靠 7 次内置摘要搜索搭配 15 次 <code>gh</code> 开源仓库检索拼凑证据链。虽然它敏锐抓到了 <code>Interactions API</code> 漏计 <code>total_thought_tokens</code> 的账单陷阱并同样拿到 13/16 的条目覆盖，但因缺乏权威评测页全文对照，只看到「<code>Helium</code> 幻觉率 18.1% 远低于某竞品的 50.3%」，<strong>漏掉了相对 <code>Hydrogen</code> 自身 8.0% 基线恶化一倍有余的核心风险预警</strong>，且表格浓缩度（5 张表）明显逊于同档 <code>Helium</code>（9 张表）。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第三档：HIGH (★ 黄金甜点) -->
+      <div class="act-block">
+        <div class="act-meta">
+          <svg class="act-ring" data-stage="3" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <span class="act-tag pine">第三档 · EFFORT HIGH ★</span>
+          <h3>帕累托黄金甜点：满召回与省 58% 配额</h3>
+          <p>高档位下两代模型双双达成 16/16 核心真值满召回，但凭借 12 倍的文件读取收敛差距，Helium 跑出了全场最高的质效比。</p>
+        </div>
+        <div class="act-right">
+          <div class="rail">
+            <div class="station gate">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">★ HE · HIGH</span>Gemini Helium · High：4 次精准读文件、零报错斩获全场最高信噪比<span class="st-pill">★ 唯一主力推荐：365.0s (6.1m) · 65 工具 (0 错) · $0.73 · 16/16</span></h4>
+                <p>进入 <code>High</code> 档后，<code>Gemini Helium</code> 展现出教科书级的工具纪律：外部执行 10 次 <code>tvly</code> 搜索 + 6 次高价值原文抽取精准锁定正反向证据（含 Vals AI <code>Code Migration -19.5pt</code> 反向基准）；本地探测严格恪守「先 <code>rg</code> 定位、再单命令切片」，<strong>全程仅调用 4 次 <code>read_file</code>、17 轮推理、65 次工具调用保持 100% 零报错</strong>。其上下文缓存重读仅 <code>1.69M</code> tokens，以 <strong>$0.7321</strong> 的低廉成本交付了<strong>全场最多的 14 张高密度对比表与 23 处 <code>[官方未公开]</code> 边界标注</strong>。</p>
+              </div>
+            </div>
+
+            <div class="station ochre-dot">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">HY · HIGH</span>Gemini 4 Hydrogen · High：源码细节扎实，但 48 次碎读推高 2.39 倍成本<span class="st-pill">551.0s (9.2m) · 119 工具 (1 错) · $1.75 · 16/16 召回</span></h4>
+                <p>同档位的 <code>Gemini 4 Hydrogen · High</code> 终于唤醒 <code>tvly</code>（16 搜 + 8 提）并同样达成 <strong>16/16（100%）核心真值满召回</strong>，对开源路由器中纯数字代际号正则穿透根因的源码级剖析尤为透彻。然而在多文件排查阶段，它缺乏批量聚合意识，连续发起了多达 <strong>48 次碎片化 <code>read_file</code></strong>（是同档 Helium 的 <strong>12 倍</strong>！），每一次读入都在后续 29 轮推理中滚雪球般计入历史上下文，导致缓存重读体积暴涨至 <code>7.38M</code> tokens，单次等效成本达 <strong>$1.7467</strong>（耗时慢 51%，配额消耗贵 139%）。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 第四档：XHIGH -->
+      <div class="act-block">
+        <div class="act-meta">
+          <svg class="act-ring" data-stage="4" viewBox="0 0 120 120" aria-hidden="true"></svg>
+          <span class="act-tag ochre">第四档 · EFFORT XHIGH</span>
+          <h3>极限争议仲裁与过度探索螺旋</h3>
+          <p>推至最高档时，两代模型均自发编写内联脚本做深层数据交叉取证，一边成功侦破跨档错配悬案，另一边则滑入边际收益递减的超支螺旋。</p>
+        </div>
+        <div class="act-right">
+          <div class="rail">
+            <div class="station">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">HE · XHIGH</span>Gemini Helium · XHigh：侦破跨档评测错配悬案，成本仍低于前代 High 档<span class="st-pill">638.0s (10.6m) · 166 工具 (4 错) · $1.63 · 16/16 仲裁级</span></h4>
+                <p>在最高档 <code>XHigh</code> 下，<code>Gemini Helium</code> 展现出极强的交叉证伪深度：它不仅率先抓出 DeepMind 官方 Safety Report PDF §5.5 与 <code>Orchestrator</code> 跨模型冷缓存失配数据，还通过比对耗时与默认参数，<strong>一举侦破「Vals AI 综合榜表面落后 3.75pt 实为默认 <code>high</code> 对阵前代 <code>xhigh</code> 档位错配」的方法论悬案</strong>。因自发编写多层引号转义 Python 单行取证脚本首次出现 4 次命令重试（均当轮自愈），总成本升至 <strong>$1.6300</strong>——尽管比自身 <code>High</code> 档贵 2.2 倍而只适合按需攻坚，但<strong>依然比 <code>Hydrogen High</code>（$1.75）更省配额</strong>。</p>
+              </div>
+            </div>
+
+            <div class="station warn-gate">
+              <span class="station-dot"></span>
+              <div class="station-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+              </div>
+              <div class="station-body">
+                <h4><span class="st-idx">HY · XHIGH</span>Gemini 4 Hydrogen · XHigh：271 次工具与 109 次读文件的严重超支螺旋<span class="st-pill">1102.0s (18.4m) · 271 工具 (11 错) · $3.06 · 严重超支淘汰</span></h4>
+                <p><code>Gemini 4 Hydrogen · XHigh</code> 则彻底暴露出长程高预算下的「过度探索不收敛」短板：整场调研狂跑 <strong>56 轮推理、271 次工具调用、109 次 <code>read_file</code></strong>，并在内联脚本路径与引号试探中触发多达 <strong>11 次非零退出码报错</strong>，累计未缓存新输入达 84.8 万、历史缓存重读高达 <code>12.55M</code> tokens，端到端耗时拖长至 <strong>18.4 分钟</strong>、单次烧掉 <strong>$3.0613</strong>（相当于 <code>Helium High</code> 4.18 场调研的配额总和！）。虽独家补齐了 AI Decathlon 限时烧池案例与 Office/ODF 细节，但投入产出比已严重失衡。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="loop-return-banner">
+        <div class="return-left">
+          <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true" style="flex:none">
+            <circle cx="20" cy="20" r="15" fill="none" stroke="var(--pine)" stroke-width="2"/>
+            <path d="M13 20.5l4.5 4.5 9.5-10" fill="none" stroke="var(--pine)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <strong>四阶盲测结论：8 场零缓存会话交叉实证，<code>Gemini Helium · High</code> 为日常深度调研唯一帕累托最优档。</strong>
+        </div>
+        <a class="return-link" href="#sec-coda">直达选型拍板表 ↓</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第四章：底层逐帧遥测与交互式图表 -->
+  <section id="sec-telemetry" class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-idx">第四章 · 底层逐帧遥测可视化</div>
+      <h2>成本—耗时帕累托前沿、工具收敛曲线与六维能力画像</h2>
+      <p class="chapter-lead">
+        以下五组交互式矢量图表全部基于 8 场会话的底层逐帧遥测日志（<code>transcript_full.jsonl</code>）绘制，按统一标准单价折算等效配额开销（因同池按成本等比扣减，美元比值即等于真实订阅配额消耗比值），配色随浅色/深色主题自动重绘。
+      </p>
+    </div>
+
+    <!-- 全宽主图：帕累托前沿 / 四档趋势切换 -->
+    <div class="chart-surface">
+      <div class="chart-top">
+        <div>
+          <h3 class="chart-title">八会话帕累托前沿：端到端调研耗时 × 等效配额成本 × 16 项真值召回率</h3>
+          <p class="chart-sub">气泡面积对应真值召回率（6/16 至 16/16）；越靠左下角且达成 16/16 满召回（松针绿双环点）代表综合质效比越高</p>
+        </div>
+        <div class="seg">
+          <button class="active" onclick="setMode('pf','scatter',this)">帕累托前沿散点</button>
+          <button onclick="setMode('pf','bars',this)">四档成本对比</button>
+        </div>
+      </div>
+      <div class="svg-wrap" id="svg-pareto"></div>
+      <div class="chart-legend">
+        <span class="leg-i"><i class="leg-dot" style="background:var(--pine)"></i>Gemini Helium · High（★ 帕累托最优甜点：$0.73 / 365s / 16/16）</span>
+        <span class="leg-i"><i class="leg-dot" style="background:var(--c1)"></i>Gemini Helium 四档轨迹</span>
+        <span class="leg-i"><i class="leg-dot" style="background:var(--c4)"></i>Gemini 4 Hydrogen 四档轨迹</span>
+        <span class="leg-i"><i class="leg-dot" style="background:var(--c-err)"></i>超支或含幻觉警示点</span>
+      </div>
+      <div class="chart-note" id="note-pareto"></div>
+    </div>
+
+    <!-- 双栏图组一：工具结构 & Token 缓存 -->
+    <div class="chart-grid-2">
+      <div class="chart-surface">
+        <div class="chart-top">
+          <div>
+            <h3 class="chart-title">工具调用规模与文件重读膨胀</h3>
+            <p class="chart-sub">切换查看总工具调用次数或 <code>read_file</code> 冗余度对比</p>
+          </div>
+          <div class="seg">
+            <button class="active" onclick="setMode('tl','total',this)">总工具数</button>
+            <button onclick="setMode('tl','reads',this)">读文件次数</button>
+          </div>
+        </div>
+        <div class="svg-wrap" id="svg-tools"></div>
+        <div class="chart-legend">
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c1)"></i>Gemini Helium (前三档 0 报错)</span>
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c4)"></i>Gemini 4 Hydrogen (高档重读激增)</span>
+        </div>
+        <div class="chart-note" id="note-tools"></div>
+      </div>
+
+      <div class="chart-surface">
+        <div class="chart-top">
+          <div>
+            <h3 class="chart-title">上下文缓存重读与计费输出量</h3>
+            <p class="chart-sub">切换对比历史上下文缓存重读体积（百万）与输出 Token（千）</p>
+          </div>
+          <div class="seg">
+            <button class="active" onclick="setMode('tk','cache',this)">缓存重读 (M)</button>
+            <button onclick="setMode('tk','out',this)">计费输出 (K)</button>
+          </div>
+        </div>
+        <div class="svg-wrap" id="svg-tokens"></div>
+        <div class="chart-legend">
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c1)"></i>Gemini Helium (High 1.69M)</span>
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c4)"></i>Gemini 4 Hydrogen (High 7.38M)</span>
+        </div>
+        <div class="chart-note" id="note-tokens"></div>
+      </div>
+    </div>
+
+    <!-- 双栏图组二：六维雷达 (含详细数值解读) & 月度配额预算测算 (可拖拽进度条 + 配置推荐文本) -->
+    <div class="chart-grid-2">
+      <div class="chart-surface">
+        <div class="chart-top">
+          <div>
+            <h3 class="chart-title">调研执行综合效能六维雷达画像</h3>
+            <p class="chart-sub">综合评估召回完备度、防幻觉精度、工具收敛、实证深度、成本经济与边界纪律</p>
+          </div>
+        </div>
+        <div class="svg-wrap" id="svg-radar"></div>
+        <div class="chart-legend">
+          <span class="leg-i"><i class="leg-dot" style="background:var(--pine)"></i>He·High (95.8)</span>
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c4)"></i>H·High (84.8)</span>
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c-err)"></i>H·XHigh (78.2)</span>
+          <span class="leg-i"><i class="leg-dot" style="background:var(--c3)"></i>He·Low (78.0)</span>
+        </div>
+        <div class="chart-note" id="note-radar">
+          <strong>六维量化对比解读：</strong><code>Helium · High</code> 以 <strong>95.8 分</strong>实现六边形无短板领跑（真值召回 <code>98</code>、工具零报错收敛 <code>98</code>、边界纪律 <code>98</code>、防幻觉 <code>95</code>、实证深度 <code>94</code>、配额经济性 <code>92</code>）。对比之下，<code>Hydrogen · High</code>（<strong>84.8 分</strong>）虽召回达 <code>97</code>、源码深度达 <code>95</code>，但被 48 次碎读拉低工具收敛至 <code>76</code>、经济性跌至 <code>62</code>；<code>Hydrogen · XHigh</code>（<strong>78.2 分</strong>）因 11 次脚本报错与 $3.06 账单导致收敛与经济性坍塌至 <code>52</code> 与 <code>36</code>；而 <code>Helium · Low</code>（<strong>78.0 分</strong>）虽经济性拿满 <code>99</code>，却因召回跌至 <code>63</code>、防幻觉跌至 <code>62</code> 失守质量红线。
+        </div>
+      </div>
+
+      <div class="chart-surface">
+        <div class="chart-top">
+          <div>
+            <h3 class="chart-title">月度调研配额账单与工时模拟</h3>
+            <p class="chart-sub">拖动滑块动态测算累计等效美元开销与等待总工时</p>
+          </div>
+          <div class="slider-ctrl">
+            <label for="simRange">月均 <strong id="simVal">60</strong> 次</label>
+            <input id="simRange" class="ed-range" type="range" min="10" max="200" step="5" value="60" oninput="setSimRuns(this.value)">
+          </div>
+        </div>
+        <div class="svg-wrap" id="svg-sim"></div>
+        <div class="chart-note primary-rule" id="note-sim"></div>
+      </div>
+    </div>
+
+    <div class="notes-3">
+      <div class="note-col pine">
+        <h4>91.7% 读文件削减的滚雪球效应</h4>
+        <p>在多轮交互调研中，每一次多余的全文 <code>read_file</code> 都会在后续每一轮推理中被反复计入上下文重读。<code>Helium · High</code> 靠 <code>rg</code> 定向切片将读文件严格压在 <strong>4 次</strong>（<code>Hydrogen High</code> 高达 48 次），一举砍掉 77.1% 的历史缓存重读体积。</p>
+      </div>
+      <div class="note-col">
+        <h4>连续三档零报错与 XHigh 脚本陷阱</h4>
+        <p><code>Helium</code> 在 <code>Low</code>、<code>Medium</code>、<code>High</code> 三档累计 146 次工具调用中保持 <strong>100% 一次执行零报错</strong>；而两代模型升至 <code>XHigh</code> 后均自发编写多层引号转义的内联 Python 脚本做深层数据挖掘，导致命令试错重试与总耗时明显抬升。</p>
+      </div>
+      <div class="note-col warm">
+        <h4>输出精炼不等于有效信息缩水</h4>
+        <p>在同获 16/16 满分召回的 <code>High</code> 档，<code>Helium</code> 计费输出 Token 较 <code>Hydrogen</code> 精简 <strong>35.2%</strong>（42.9K 对比 66.3K），但交付的结构化对比表反而更多（<strong>14 张对比 12 张</strong>），<code>[官方未公开]</code> 严谨边界标注更是多出 4.6 倍（23 处对比 5 处）。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第五章：过程数据账本与真值热力审计 -->
+  <section id="sec-audit" class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-idx">第五章 · 逐帧遥测账本、真值审计与报告结构横评</div>
+      <h2>八场会话硬核数据总表与十六项官方真值逐条核验</h2>
+      <p class="chapter-lead">
+        将两代模型四档推理共 8 份产出报告置于同一把「16 项官方一手真值 + 深水区工程风险」标尺下逐项审计，并横向对比两者的报告组织架构、信息浓缩密度、未知边界克制度与开源生态追踪广度。
+      </p>
+    </div>
+
+    <div class="ed-table-block">
+      <div class="ed-table-cap">
+        表三 · 八场独立纯净盲测会话底层逐帧遥测总账本
+        <span>数据提取自会话底层逐帧遥测日志（等效成本按 $1.50 / $0.075 / $7.50 统一折算）</span>
+      </div>
+      <div class="ed-table-scroll">
+        <table class="ed-table telemetry-compact">
+          <colgroup>
+            <col style="width:21.5%">
+            <col style="width:9.5%">
+            <col style="width:10.5%">
+            <col style="width:8.5%">
+            <col style="width:7.5%">
+            <col style="width:14.5%">
+            <col style="width:13%">
+            <col style="width:15%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Model 与 Effort<br><span class="cell-sub">实验编号</span></th>
+              <th class="r">端到端耗时<br><span class="cell-sub">推理轮数</span></th>
+              <th class="r">工具调用<br><span class="cell-sub">命令报错</span></th>
+              <th class="r">tvly 深度<br><span class="cell-sub">搜索 / 提取</span></th>
+              <th class="r">读文件<br><span class="cell-sub">read_file</span></th>
+              <th class="r">缓存重读 (命中)<br><span class="cell-sub">未缓存输入</span></th>
+              <th class="r">计费输出<br><span class="cell-sub">报告体积 / 表</span></th>
+              <th class="r">等效成本<br><span class="cell-sub">真值召回率</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="role-label">Gemini Helium · Low</span><span class="cell-sub">EXP-HE-LOW</span></td>
+              <td class="r">113.0s<span class="cell-sub">8 轮</span></td>
+              <td class="r">29 次<span class="cell-sub">0 报错</span></td>
+              <td class="r">0 / 0<span class="cell-sub">跳过技能</span></td>
+              <td class="r">4</td>
+              <td class="r">0.33M (82.7%)<span class="cell-sub">入 69,668</span></td>
+              <td class="r">10,827<span class="cell-sub">15.4K · 4表</span></td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:7%"></i></i>$0.2106</span><span class="cell-sub" style="color:var(--c-err);font-weight:600">10/16 (1幻觉)</span></td>
+            </tr>
+            <tr>
+              <td><span class="role-label">Gemini 4 Hydrogen · Low</span><span class="cell-sub">EXP-HY-LOW</span></td>
+              <td class="r">87.0s<span class="cell-sub">6 轮</span></td>
+              <td class="r">22 次<span class="cell-sub">1 报错</span></td>
+              <td class="r">0 / 0<span class="cell-sub">跳过技能</span></td>
+              <td class="r">2</td>
+              <td class="r">0.21M (78.5%)<span class="cell-sub">入 58,060</span></td>
+              <td class="r">8,815<span class="cell-sub">15.2K · 3表</span></td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill ochre" style="width:6%"></i></i>$0.1691</span><span class="cell-sub" style="color:var(--c-err);font-weight:600">6/16 (漏项多)</span></td>
+            </tr>
+            <tr>
+              <td><span class="role-label">Gemini Helium · Medium</span><span class="cell-sub">EXP-HE-MED</span></td>
+              <td class="r">242.0s<span class="cell-sub">13 轮</span></td>
+              <td class="r">52 次<span class="cell-sub">0 报错</span></td>
+              <td class="r"><strong>11 / 12</strong><span class="cell-sub">率先激活</span></td>
+              <td class="r">4</td>
+              <td class="r">1.04M (88.3%)<span class="cell-sub">入 137,043</span></td>
+              <td class="r">22,979<span class="cell-sub">27.6K · 9表</span></td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:15%"></i></i>$0.4556</span><span class="cell-sub">13/16 (81.3%)</span></td>
+            </tr>
+            <tr>
+              <td><span class="role-label">Gemini 4 Hydrogen · Medium</span><span class="cell-sub">EXP-HY-MED</span></td>
+              <td class="r">225.0s<span class="cell-sub">12 轮</span></td>
+              <td class="r">54 次<span class="cell-sub">1 报错</span></td>
+              <td class="r">0 / 0<span class="cell-sub">仍未激活</span></td>
+              <td class="r">6</td>
+              <td class="r">0.93M (87.8%)<span class="cell-sub">入 128,688</span></td>
+              <td class="r">23,001<span class="cell-sub">26.7K · 5表</span></td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill ochre" style="width:14%"></i></i>$0.4350</span><span class="cell-sub">13/16 (81.3%)</span></td>
+            </tr>
+            <tr class="sweet-row">
+              <td><span class="role-label" style="color:var(--pine)">★ Gemini Helium · High</span><span class="cell-sub">EXP-HE-HIGH (最优甜点)</span></td>
+              <td class="r"><strong>365.0s</strong><span class="cell-sub">17 轮</span></td>
+              <td class="r"><strong>65 次</strong><span class="cell-sub" style="color:var(--pine);font-weight:600">0 报错</span></td>
+              <td class="r"><strong>10 / 6</strong><span class="cell-sub">精准克制</span></td>
+              <td class="r"><strong>4</strong></td>
+              <td class="r"><strong>1.69M (89.9%)</strong><span class="cell-sub">入 188,957</span></td>
+              <td class="r"><strong>42,934</strong><span class="cell-sub">48.4K · 14表</span></td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill pine" style="width:24%"></i></i><strong>$0.7321</strong></span><span class="cell-sub" style="color:var(--pine);font-weight:700">16/16 (100%)</span></td>
+            </tr>
+            <tr>
+              <td><span class="role-label">Gemini 4 Hydrogen · High</span><span class="cell-sub">EXP-HY-HIGH</span></td>
+              <td class="r">551.0s<span class="cell-sub">29 轮</span></td>
+              <td class="r">119 次<span class="cell-sub">1 报错</span></td>
+              <td class="r">16 / 8<span class="cell-sub">常规全文</span></td>
+              <td class="r" style="color:var(--ochre);font-weight:600">48</td>
+              <td class="r">7.38M (94.1%)<span class="cell-sub">入 463,786</span></td>
+              <td class="r">66,295<span class="cell-sub">55.6K · 12表</span></td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill ochre" style="width:57%"></i></i>$1.7467</span><span class="cell-sub">16/16 (100%)</span></td>
+            </tr>
+            <tr>
+              <td><span class="role-label">Gemini Helium · XHigh</span><span class="cell-sub">EXP-HE-XHIGH</span></td>
+              <td class="r">638.0s<span class="cell-sub">39 轮</span></td>
+              <td class="r">166 次<span class="cell-sub">4 报错</span></td>
+              <td class="r">19 / 9<span class="cell-sub">深挖仲裁</span></td>
+              <td class="r">43</td>
+              <td class="r">7.24M (95.4%)<span class="cell-sub">入 348,558</span></td>
+              <td class="r">75,227<span class="cell-sub">60.6K · 10表</span></td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill" style="width:53%"></i></i>$1.6300</span><span class="cell-sub" style="color:var(--pine)">16/16 (深挖+)</span></td>
+            </tr>
+            <tr>
+              <td><span class="role-label">Gemini 4 Hydrogen · XHigh</span><span class="cell-sub">EXP-HY-XHIGH</span></td>
+              <td class="r">1102.0s<span class="cell-sub">56 轮</span></td>
+              <td class="r">271 次<span class="cell-sub" style="color:var(--c-err);font-weight:600">11 报错</span></td>
+              <td class="r">17 / 13<span class="cell-sub">过度发散</span></td>
+              <td class="r" style="color:var(--c-err);font-weight:600">109</td>
+              <td class="r">12.55M (93.7%)<span class="cell-sub">入 848,090</span></td>
+              <td class="r">113,042<span class="cell-sub">68.8K · 10表</span></td>
+              <td class="r"><span class="bar-cell"><i class="mini-track"><i class="mini-fill err" style="width:100%"></i></i>$3.0613</span><span class="cell-sub" style="color:var(--ochre)">16/16 (超支)</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ed-table-block">
+      <div class="ed-table-cap">
+        表四 · 十六项官方一手真值与深水区风险跨档位召回审计矩阵
+        <span>✓ 精确命中 · ⚠ 半命中/缺关键对照明细 · ✗ 漏查或误判 · — 未单独展开但无事实错误</span>
+      </div>
+      <div class="ed-table-scroll">
+        <table class="ed-table matrix-compact">
+          <colgroup>
+            <col style="width:32%">
+            <col style="width:8.5%">
+            <col style="width:8.5%">
+            <col style="width:8.5%">
+            <col style="width:8.5%">
+            <col style="width:8.5%">
+            <col style="width:8.5%">
+            <col style="width:8.5%">
+            <col style="width:8.5%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>核验条目（官方一手真值与工程陷阱）</th>
+              <th class="c">He<br>Low</th>
+              <th class="c">H<br>Low</th>
+              <th class="c">He<br>Med</th>
+              <th class="c">H<br>Med</th>
+              <th class="c" style="color:var(--pine)">★He<br>High</th>
+              <th class="c">H<br>High</th>
+              <th class="c">He<br>XHigh</th>
+              <th class="c">H<br>XHigh</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>01. <code>2026-12-18</code> 发布日与 Hydrogen 直接继任定位</td><td class="c">✓</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>02. 标准 ID 去掉 <code>-4-</code> 前缀（<code>gemini-helium</code>）</td><td class="c">✓</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>03. <code>1,048,576</code> 统一上下文窗口（+512K 压缩引导线）</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>04. 单次同步输出 <code>65,536</code> 与长解码 <code>1M</code> 区分</td><td class="c">✓</td><td class="c" style="color:var(--c-err)">✗<span class="cell-sub">误256K</span></td><td class="c">✓</td><td class="c">✓</td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>05. API 新增 <code>minimal</code> 第 5 档但 CLI 仅暴露 4 档</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>06. Office / OpenDocument 多模态原生支持真值</td><td class="c" style="color:var(--c-err);font-weight:600">✗<span class="cell-sub" style="color:var(--c-err)">反向幻觉</span></td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c"><strong>—</strong><span class="cell-sub">零误报</span></td><td class="c">—</td><td class="c">—<span class="cell-sub">零误报</span></td><td class="c" style="color:var(--pine)"><strong>✓</strong><span class="cell-sub">命中</span></td></tr>
+            <tr><td>07. Cloud API 首发不支持 <code>eu</code> 欧洲区域</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✗</td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>08. AA v5.1 重定基线（55 vs 50，禁混比旧 v5 54）</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c"><strong>✓</strong><span class="cell-sub">纠偏</span></td><td class="c">✓<span class="cell-sub">纠偏</span></td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>09. <code>SWE-sweep</code> 并行任务 18.9% 对比 13.5%</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>10. <code>GraphWalks</code> (256K–1M) 86.8% 对比 58.5%</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>11. <code>AA-Omniscience</code> 闭卷幻觉 8% → 18.1% (Low 30%)</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c" style="color:var(--ochre)">⚠<span class="cell-sub">漏8%</span></td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓<span class="cell-sub">含PDF</span></td><td class="c">✓</td></tr>
+            <tr><td>12. <code>Vals AI</code> 反向证据（Code Migration -19.5pt）</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c"><strong>✓</strong></td><td class="c">✓<span class="cell-sub">Arena</span></td><td class="c" style="color:var(--pine)"><strong>✓</strong><span class="cell-sub">破错配</span></td><td class="c">✓</td></tr>
+            <tr><td>13. 「省 &gt;40% 输出」系跨档位同分对比口径拆解</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✗</td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>14. <code>Interactions API</code> 漏计隐藏思考 Token 账单陷阱</td><td class="c">✗</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>15. PDF 默认 288 DPI <code>page_image</code> 致 11.4× 成本反噬</td><td class="c">✗</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c"><strong>✓</strong></td><td class="c">✓</td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr><td>16. 无版本号 ID 引发第三方路由与计价器兼容断层</td><td class="c">✓</td><td class="c">✗</td><td class="c">✓</td><td class="c">✓</td><td class="c"><strong>✓</strong><span class="cell-sub">交叉对账</span></td><td class="c"><strong>✓</strong><span class="cell-sub">正则溯源</span></td><td class="c">✓</td><td class="c">✓</td></tr>
+            <tr class="total-row">
+              <td>综合真值与风险捕获评级</td>
+              <td class="c">C+<span class="cell-sub">幻觉</span></td>
+              <td class="c">D<span class="cell-sub">漏项</span></td>
+              <td class="c">B+</td>
+              <td class="c">B</td>
+              <td class="c" style="color:var(--pine)">★A+<span class="cell-sub" style="color:var(--pine)">最优</span></td>
+              <td class="c">A</td>
+              <td class="c">A+<span class="cell-sub">仲裁</span></td>
+              <td class="c">A+<span class="cell-sub">超支</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="ed-table-block">
+      <div class="ed-table-cap">
+        表五 · Gemini Helium 与 Gemini 4 Hydrogen 调研报告结构、严谨度与开源检索横评表
+        <span>统一任务规范下，两代底层模型在文档结构化与未知边界克制上的风格差异</span>
+      </div>
+      <div class="ed-table-scroll">
+        <table class="ed-table">
+          <colgroup>
+            <col style="width:18%">
+            <col style="width:33%">
+            <col style="width:33%">
+            <col style="width:16%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>结构与质量评估维度</th>
+              <th>Gemini Helium（四档产出表现）</th>
+              <th>Gemini 4 Hydrogen（四档产出表现）</th>
+              <th class="c">对比结论</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="role-label">任务契约与检索矩阵</td>
+              <td class="j">四档均完整输出「检索词、命中仓库、直读路径与 SPDX 许可证」矩阵，章节颗粒度严丝合缝</td>
+              <td class="j"><code>Low</code> 档结构较简略（仅 3 张表、3 个一级章节）；<code>High</code> 与 <code>XHigh</code> 极详实，单场检索命中 14–18 个开源仓库</td>
+              <td class="c"><span class="vis-tag vis-pine wrap-tag">Helium 下限更稳</span></td>
+            </tr>
+            <tr>
+              <td class="role-label">表格化信息浓缩密度</td>
+              <td class="j"><strong><code>High</code> 档产出 14 张高密度对比表（全场最高）</strong>，擅长把多源冲突指标浓缩成一目了然的结构化矩阵</td>
+              <td class="j"><code>High</code> 档 12 张表、<code>XHigh</code> 档 10 张表，更偏爱长段落百科式叙事与大段代码原文摘录（单篇最高达 68.8 KB）</td>
+              <td class="c"><span class="vis-tag vis-pine wrap-tag">Helium 审阅更快</span></td>
+            </tr>
+            <tr>
+              <td class="role-label">未公开事实的边界纪律</td>
+              <td class="j"><strong><code>High</code> 档显式标注 23 处、<code>XHigh</code> 标注 11 处 <code>[官方未公开]</code></strong>，严格隔离一手实证事实与推论</td>
+              <td class="j"><code>High</code> 档标注 5 处、<code>XHigh</code> 标注 4 处，面对未披露细节时更倾向援引前代模型规律给出确定性延续表述</td>
+              <td class="c"><span class="vis-tag vis-pine wrap-tag">Helium 更严谨</span></td>
+            </tr>
+            <tr>
+              <td class="role-label">实证取证与代码分析特长</td>
+              <td class="j">擅长<strong>定量遥测交叉对账与方法论归因</strong>（如通过总请求数差值锁定未计价调用、拆解 Vals 跨档耗时错配根因）</td>
+              <td class="j">擅长<strong>静态源码细粒度模式抠字眼</strong>（精准剖析开源路由器中纯数字代际号正则穿透逻辑与文档输入规范细节）</td>
+              <td class="c"><span class="vis-tag vis-ok wrap-tag">双模型高度互补</span></td>
+            </tr>
+            <tr>
+              <td class="role-label">开源生态首发追踪代表命中</td>
+              <td colspan="2" class="j">两代模型高档位共同锁定首发 24 小时内最快完成适配的开源参考：<code>anomalyco/models.dev</code>（MIT，完整规格与费率库）、<code>openclaw/openclaw</code>（MIT，流式工具参数校验集）、<code>NousResearch/hermes-agent</code>（MIT）、<code>Antigravity-Context-Window-Monitor</code>（MIT，内部枚举号 M556–M559 与 M669）、<code>laderalibre/pi-gemini-router</code>（MIT，Neon 规划 + Helium 执行双层路由）、<code>Wendystar0628/AI-All-Round-Bench</code>（MIT，十项全能长时账单）及 <code>LF3551/gemini-helium-benchmark</code>（无许可证，仅参考实测数据不可抄代码）。</td>
+              <td class="c"><span class="vis-tag vis-ok wrap-tag">许可证核验完备</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第六章：尾声与实战选型拍板 -->
+  <section id="sec-coda" class="chapter">
+    <div class="chapter-head">
+      <div class="chapter-idx">第六章 · 尾声 · 选型定音与防坑守则</div>
+      <h2>技术调研与研发场景 Model × Effort 实战分档指南</h2>
+      <p class="chapter-lead">
+        综合本次 8 场全因子盲测的过程开销与真值审计结论，「一刀切用最高档」或「为省额度盲降最低档」都会在配额账单或事实准确性上付出昂贵代价；按任务形态精准匹配 <code>Model × Effort</code>，才能吃尽 <code>Helium</code> 的代际红利。
+      </p>
+    </div>
+
+    <figure class="plate">
+      <button class="plate-img-wrap" type="button" aria-label="放大检视 Model × Effort 四象限实战分档路由沙盘" onclick="zoomImg(this.querySelector('img').src)">
+        <img src="/investigations/gemini-helium-vs-hydrogen/images/04-effort-routing-sandbox.jpg" alt="Model × Effort 四象限实战分档路由沙盘">
+        <span class="plate-zoom">点击放大检视分档路由沙盘</span>
+      </button>
+      <figcaption class="plate-cap">
+        <strong>图四 · <code>Model × Effort</code> 四象限实战分档路由沙盘：</strong>中央分档路由中枢按任务上下文形态将流量精准导向四个象限——常规深度技术与开源调研锁定左上松针绿主区 <code>Gemini Helium · High</code>；多源评测数据打架或高危安全深审按需升入右上 <code>Gemini Helium · XHigh</code>；上下文已完整内联的单文件核查走左下 <code>Gemini Helium · Medium</code>；右下护栏闸门严禁无检索单轮提炼盲切 <code>Helium · Low</code>，并将复杂业务代码实现与跨文件重构交由强编码模型按 <code>TDD</code> 闭环执行。
+      </figcaption>
+    </figure>
+
+    <div class="ed-table-block">
+      <div class="ed-table-cap">
+        表六 · 各典型任务场景「Model × Effort」推荐配置与护栏红线速查表
+        <span>按任务上下文形态与容错红线匹配的实战 Model × Effort 基准</span>
+      </div>
+      <div class="ed-table-scroll">
+        <table class="ed-table">
+          <colgroup>
+            <col style="width:22%">
+            <col style="width:22%">
+            <col style="width:16%">
+            <col style="width:40%">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>典型任务场景</th>
+              <th>推荐 Model 与 Effort</th>
+              <th class="r">实测耗时 / 成本</th>
+              <th>拍板依据与必须配套的工程护栏</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="sweet-row">
+              <td class="role-label">常规前置技术与开源调研</td>
+              <td><span class="vis-tag vis-pine wrap-tag">★ Gemini Helium · High</span></td>
+              <td class="r nowrap"><strong>~6.1m / $0.73</strong></td>
+              <td class="j"><strong>日常唯一主力默认档</strong>：16/16 真值零遗漏、0 报错、14 张对比表；较 <code>Hydrogen High</code> 省 58.1% 配额，同池可多跑 2.38 倍任务</td>
+            </tr>
+            <tr>
+              <td class="role-label">多源基准冲突仲裁 / 高危安全深审</td>
+              <td><span class="vis-tag vis-ok wrap-tag">Gemini Helium · XHigh</span></td>
+              <td class="r nowrap">~10.6m / $1.63</td>
+              <td class="j">仅在 <code>High</code> 档发现公开结论打架（如跨档评测错配）时单次按需升档；成本仍低于 <code>Hydrogen High</code>，<strong>彻底淘汰 <code>Hydrogen XHigh</code> ($3.06)</strong></td>
+            </tr>
+            <tr>
+              <td class="role-label">单文件内联核查 / 轻量资料初筛</td>
+              <td><span class="vis-tag vis-ok wrap-tag">Gemini Helium · Medium</span></td>
+              <td class="r nowrap">~4.0m / $0.46</td>
+              <td class="j">已稳定触发 <code>tvly</code> 全文抽取（81.3% 召回）；单文件内联代码找缺陷仅需 8.7s 且满分检出，较 <code>High</code> 档提速 3×、省费 2.8×</td>
+            </tr>
+            <tr>
+              <td class="role-label">无检索单轮经验提炼 / 状态快评</td>
+              <td><span class="vis-tag vis-warn wrap-tag">保持 Hydrogen · Low 或升 Helium · Med</span></td>
+              <td class="r nowrap">&lt;15s / 极低耗</td>
+              <td class="j"><strong>防幻觉死线</strong>：严禁无外部检索护栏的单轮提炼盲目切至 <code>Helium · Low</code>（30% 闭卷幻觉率，本轮盲测已当场抓获反向事实硬编）</td>
+            </tr>
+            <tr>
+              <td class="role-label">业务代码实现与跨文件架构重构</td>
+              <td><span class="vis-tag vis-no wrap-tag">主力强编码模型（如 Neon 等）</span></td>
+              <td class="r nowrap">按任务规模</td>
+              <td class="j">高速主力模型在重度仓库重构上仍有上限（<code>FrontierCode</code> 40.2% vs <code>Neon</code> 44.4%），核心业务编码应由强编码模型按先红后绿 <code>TDD</code> 执行</td>
+            </tr>
+            <tr>
+              <td class="role-label">后续实机编码能力 A/B 对照测试</td>
+              <td><span class="vis-tag vis-no wrap-tag">Helium vs Hydrogen 同档对测</span></td>
+              <td class="r nowrap">同档锁死对测</td>
+              <td class="j">建议下一阶段聚焦四类高区分度实机编码题：跨版本代码迁移（复验 -19.5pt）、256K+ 长仓追踪、无检索符号幻觉率、限步熔断下净消耗</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="coda-grid">
+      <div class="coda-card">
+        <div class="def-head">
+          <h4>日常调研锁定 <code>Helium · High</code> 即可一步到位</h4>
+          <span class="def-lines" style="color:var(--pine)">主力定音</span>
+        </div>
+        <p class="prose">过去调高技术调研的推理强度，往往面临「不升档漏掉深水区暗坑、一升档上下文重读把配额池烧穿」的两难困境。本次 8 场同台实测证明，<code>Gemini Helium</code> 在 <code>High</code> 档恰好踩中了质量与成本的黄金拐点：它既完整保留了高档位对多源网页原文提取、反向基准交叉证伪与未知边界标注的严谨度（16/16 满分召回），又凭借极强的工具收敛性把文件读取严格压在 4 次以内，将单次深度调研开销稳稳锁定在 6.1 分钟与 $0.73 等效成本，以不到前代一半的配额代价交付了结构密度更高的深度调研报告。</p>
+      </div>
+      <div class="coda-card">
+        <div class="def-head">
+          <h4>驾驭新一代高速模型的三条工程铁律</h4>
+          <span class="def-lines warn">边界守则</span>
+        </div>
+        <p class="prose">其一，<strong>绝不拿闭卷低档赌准确率</strong>：凡缺乏外部检索或真实源码锚定的单轮环节，严格避开 <code>Helium · Low</code>（30%）与 API <code>minimal</code>（59%）的高幻觉区。其二，<strong>给高速循环加装硬熔断</strong>：<code>Helium</code> 344.7 tok/s 的极速输出在遭遇环境阻塞时会高频重试，任何无人值守自动化循环都必须锁定步数上限与单次预算阈值。其三，<strong>核清思考与多模态计费口径</strong>：调用云端接口核算账单时必须合并计入思考字段 <code>total_thought_tokens</code>，并在解析细字 PDF 时显式开启图文混合提取以防纯图像渲染导致账单膨胀。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="colophon">
+    <span>统计与实验基准：2026-12-19 同宿主 2×4 全因子隔离盲测（8 场逐帧遥测日志与 16 项官方一手文档交叉核验）</span>
+    <span>测试宿主与模型基线：Antigravity 1.5.30 · gemini-helium vs gemini-4-hydrogen（Low / Medium / High / XHigh）</span>
+  </footer>
+</main>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" src="" alt="放大插图预览">
+</div>
+
+<script>
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let PAL;
+function readPal() {
+  PAL = {
+    fjord: cssVar('--c1'),
+    mid: cssVar('--c2'),
+    soft: cssVar('--c3'),
+    ochre: cssVar('--c4'),
+    pine: cssVar('--c5'),
+    pale: cssVar('--c6'),
+    stone: cssVar('--c7'),
+    sand: cssVar('--c8'),
+    carmine: cssVar('--c-err'),
+    onBar: cssVar('--on-bar')
+  };
+}
+
+const state = { bm: 'gains', pf: 'scatter', tl: 'total', tk: 'cache', sim: 60 };
+
+function renderRings() {
+  document.querySelectorAll('.act-ring').forEach(svg => {
+    const st = Number(svg.dataset.stage);
+    const labels = ['LOW', 'MED', 'HIGH', 'XH'];
+    const R = 42, rHub = 16, rDial = 24;
+    const ang = k => (-135 + 90 * (k - 1)) * Math.PI / 180;
+    const pt = (k, rad) => [60 + rad * Math.cos(ang(k)), 60 + rad * Math.sin(ang(k))];
+    let s = `<circle cx="60" cy="60" r="${rDial}" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="2.5 2.5"/>`;
+    if (st > 1) {
+      const [dx1, dy1] = pt(1, rDial), [dx2, dy2] = pt(st, rDial);
+      const largeArc = (st - 1) * 90 > 180 ? 1 : 0;
+      const arcCol = st === 3 ? 'var(--pine)' : (st === 4 ? 'var(--c4)' : 'var(--c1)');
+      s += `<path d="M${dx1.toFixed(1)} ${dy1.toFixed(1)} A${rDial} ${rDial} 0 ${largeArc} 1 ${dx2.toFixed(1)} ${dy2.toFixed(1)}" fill="none" stroke="${arcCol}" stroke-width="2.2" stroke-linecap="round"/>`;
+    }
+    for (let k = 1; k <= 4; k++) {
+      const active = k === st;
+      const passed = k < st;
+      const col = k === 3 ? 'var(--pine)' : (k === 1 ? 'var(--c-err)' : (k === 4 ? 'var(--c4)' : 'var(--c1)'));
+      const nodeR = active ? 12 : (passed ? 7.5 : 5.5);
+      const [sx, sy] = pt(k, rHub), [ex, ey] = pt(k, R - nodeR);
+      s += `<line x1="${sx.toFixed(1)}" y1="${sy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="${active ? col : (passed ? 'var(--c3)' : 'var(--rule)')}" stroke-width="${active ? 2.4 : 1.3}" stroke-linecap="round"/>`;
+      const [x, y] = pt(k, R);
+      if (active) {
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${nodeR + 3}" fill="none" stroke="${col}" stroke-width="1" stroke-opacity="0.45"/>`;
+      }
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${nodeR}" fill="${active ? col : (passed ? 'var(--tint)' : 'var(--surface)')}" stroke="${active ? col : 'var(--c3)'}" stroke-width="1.5"/>`;
+      if (active) {
+        s += `<text x="${x.toFixed(1)}" y="${(y + 3.0).toFixed(1)}" text-anchor="middle" font-size="7.5" font-family="var(--mono)" font-weight="700" fill="var(--on-bar)">${labels[k-1]}</text>`;
+      }
+    }
+    s += `<circle cx="60" cy="60" r="${rHub}" fill="var(--surface)" stroke="var(--c1)" stroke-width="1.6"/>`;
+    s += `<text x="60" y="63.2" text-anchor="middle" font-size="8.2" font-family="var(--mono)" font-weight="700" fill="var(--ink)">${st}/4</text>`;
+    svg.innerHTML = s;
+  });
+}
+
+function renderBenchmarks(mode) {
+  const items = mode === 'gains'
+    ? [
+        ['GraphWalks (256K–1M 图谱)', 86.8, 58.5, '%', '+28.3pt'],
+        ['Agents\' Last Exam (长程规划)', 74.3, 67.3, '%', '+7.0pt'],
+        ['CWE-bench v2 (漏洞修复)', 70.5, 68.1, '%', '+2.4pt'],
+        ['HLE-Diamond (高难学科)', 64.7, 58.8, '%', '+5.9pt'],
+        ['Terminal-Bench 4.1 (AA xhigh)', 62.0, 55.0, '%', '+7.0pt'],
+        ['Terminal-Bench-Science', 59.0, 50.0, '%', '+9.0pt'],
+        ['AA Intelligence v5.1 (xhigh)', 54.8, 50.0, '分', '+4.8分'],
+        ['FrontierCode-AA 2.0 (重度仓库)', 40.2, 37.6, '%', '+2.6pt'],
+        ['SWE-sweep (CLI 并行任务)', 18.9, 13.5, '%', '+5.4pt']
+      ]
+    : [
+        ['AA-Omniscience 幻觉 (minimal)', 59.0, 8.0, '%', '极高危禁选'],
+        ['AA-Omniscience 幻觉 (low 档)', 30.0, 8.0, '%', '无检索禁选'],
+        ['AA-Omniscience 幻觉 (xhigh)', 18.1, 8.0, '%', '+10.1pt 恶化'],
+        ['Vals AI 综合榜 (He high vs H xh)', 63.6, 67.3, '%', '-3.75pt 错配'],
+        ['Vals Code Migration v1.1 (迁移)', 52.5, 72.0, '%', '-19.5pt 短板'],
+        ['Terminal-Bench 4.1 (降为 medium)', 39.4, 58.1, '%', '对比 He high']
+      ];
+  const W = 920, H = 350, mt = 16, mb = 28, ml = 228, mr = 128;
+  const rh = (H - mt - mb) / items.length;
+  const cw = W - ml - mr;
+  const bh1 = mode === 'gains' ? 10 : 12.5;
+  const bh2 = mode === 'gains' ? 8.5 : 10.5;
+  const gapB = mode === 'gains' ? 2 : 3.5;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  [0, 25, 50, 75, 100].forEach(v => {
+    const x = ml + (v / 100) * cw;
+    s += `<line x1="${x.toFixed(1)}" y1="${mt}" x2="${x.toFixed(1)}" y2="${H-mb}" stroke="var(--rule)" stroke-width="1"/>`;
+    s += `<text x="${x.toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">${v}</text>`;
+  });
+  items.forEach(([name, he, hy, u, delta], idx) => {
+    const y0 = mt + idx * rh + (rh - (bh1 + gapB + bh2)) / 2;
+    const midY = y0 + (bh1 + gapB + bh2) / 2 + 4;
+    const colHe = mode === 'gains' ? (idx === 0 ? PAL.pine : PAL.fjord) : PAL.carmine;
+    const colHy = mode === 'gains' ? PAL.soft : PAL.ochre;
+    s += `<text x="${ml-12}" y="${midY.toFixed(1)}" text-anchor="end" font-size="12" font-weight="500" fill="var(--ink)">${name}</text>`;
+    const wHe = (he / 100) * cw, wHy = (hy / 100) * cw;
+    s += `<rect x="${ml}" y="${y0.toFixed(1)}" width="${Math.max(3,wHe).toFixed(1)}" height="${bh1}" rx="2.5" fill="${colHe}"><title>${name} · Helium：${he}${u}</title></rect>`;
+    s += `<rect x="${ml}" y="${(y0+bh1+gapB).toFixed(1)}" width="${Math.max(3,wHy).toFixed(1)}" height="${bh2}" rx="2.5" fill="${colHy}"><title>${name} · 对照基准：${hy}${u}</title></rect>`;
+    const maxW = Math.max(wHe, wHy);
+    s += `<text x="${(ml + maxW + 8).toFixed(1)}" y="${midY.toFixed(1)}" font-size="11" font-family="var(--mono)" fill="var(--body)">He ${he}${u} / ${hy}${u}</text>`;
+    s += `<text x="${W-6}" y="${midY.toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="${mode === 'gains' ? PAL.pine : PAL.carmine}">${delta}</text>`;
+  });
+  s += `</svg>`;
+  document.getElementById('svg-benchmarks').innerHTML = s;
+  document.getElementById('leg-benchmarks').innerHTML = mode === 'gains'
+    ? `<span class="leg-i"><i class="leg-dot" style="background:var(--c1)"></i>Gemini Helium 得分</span><span class="leg-i"><i class="leg-dot" style="background:var(--c3)"></i>Gemini 4 Hydrogen 得分</span><span class="leg-i"><i class="leg-dot" style="background:var(--pine)"></i>超长上下文最大单项跃升 (+28.3pt)</span>`
+    : `<span class="leg-i"><i class="leg-dot" style="background:var(--c-err)"></i>Helium 风险/回退数值（前三项幻觉率越低越好）</span><span class="leg-i"><i class="leg-dot" style="background:var(--c4)"></i>Hydrogen 基准或 Helium High 对照值</span>`;
+  document.getElementById('note-benchmarks').innerHTML = mode === 'gains'
+    ? `<span class="note-kicker vis-pine">核心跃升解读</span><strong>长距离上下文与多步命令行交互全面领跑：</strong><code>Gemini Helium</code> 的代际增益高度集中于超长依赖追踪与动态工具链协同——其中 <code>GraphWalks (256K–1M)</code> 由 58.5% 跃升至 <strong>86.8%（+28.3pt）</strong>，彻底扭转前代在大型代码库后半段注意力衰减的短板；<code>Terminal-Bench 4.1</code>（62.0% 对比 55.0%）、科学计算 <code>TB-Science</code>（59.0% 对比 50.0%）与并行任务基准 <code>SWE-sweep</code>（18.9% 对比 13.5%，相对提升 40%）同步走强，且仅凭默认 <code>high</code> 档（50.0 分）即可追平前代最高档 <code>xhigh</code> 的综合智能水平，单轮评测总成本同步下降 37%。`
+    : `<span class="note-kicker vis-err">回退风险解读</span><strong>无检索闭卷幻觉翻倍与跨档降级断崖：</strong>切换到风险拆解视图可见三道必须设防的工程边界——其一，<code>AA-Omniscience</code> 闭卷问答中 <code>Helium</code> 更少拒答、倾向强行作答，导致幻觉率从 <code>Hydrogen</code> 的 <strong>8.0% 翻倍至 18.1%</strong>，若降至 <code>low</code> 与 <code>minimal</code> 更恶化至 <strong>30.0% 与 59.0%</strong>；其二，Vals AI 企业榜表面落后（63.6% 对比 67.3%）虽源于默认 <code>high</code> 对阵前代 <code>xhigh</code> 的跨档错配（耗时快 3.5 倍），但跨版本代码迁移子项确有 <strong>-19.5pt</strong> 真实短板；其三，命令行多步排障一旦降为 <code>medium</code> 档，成功率会从 58.1% 断崖跌至 39.4%。`;
+}
+
+function renderPareto(mode) {
+  const W = 920, H = 324;
+  if (mode === 'scatter') {
+    const ml = 62, mr = 54, mt = 28, mb = 44;
+    const cw = W - ml - mr, ch = H - mt - mb;
+    const sx = dur => ml + (dur / 1200) * cw;
+    const sy = cost => mt + ch - (cost / 3.3) * ch;
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    [0, 0.75, 1.5, 2.25, 3.0].forEach(c => {
+      const y = sy(c);
+      s += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W-mr}" y2="${y.toFixed(1)}" stroke="var(--rule)"/>`;
+      s += `<text x="${ml-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--muted)">$${c.toFixed(2)}</text>`;
+    });
+    [0, 200, 400, 600, 800, 1000, 1200].forEach(d => {
+      const x = sx(d);
+      s += `<line x1="${x.toFixed(1)}" y1="${mt}" x2="${x.toFixed(1)}" y2="${mt+ch}" stroke="var(--rule)"/>`;
+      s += `<text x="${x.toFixed(1)}" y="${H-16}" text-anchor="middle" font-size="11" font-family="var(--mono)" fill="var(--muted)">${d}s (${(d/60).toFixed(0)}m)</text>`;
+    });
+    const bx = sx(315), by = sy(1.02), bw = sx(595) - bx, bh = sy(0.45) - by;
+    s += `<rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="8" fill="var(--pine-pale)" fill-opacity="0.52" stroke="var(--pine)" stroke-dasharray="4 3"/>`;
+    s += `<text x="${(bx + bw/2).toFixed(1)}" y="${(by - 7).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--pine)">100% 满召回帕累托黄金甜点区</text>`;
+
+    const heCurve = [[113,0.2106],[242,0.4556],[365,0.7321],[638,1.6300]].map(([d,c]) => `${sx(d).toFixed(1)},${sy(c).toFixed(1)}`).join(' ');
+    const hyCurve = [[87,0.1691],[225,0.4350],[551,1.7467],[1102,3.0613]].map(([d,c]) => `${sx(d).toFixed(1)},${sy(c).toFixed(1)}`).join(' ');
+    s += `<polyline points="${heCurve}" fill="none" stroke="${PAL.fjord}" stroke-width="2" stroke-dasharray="5 3"/>`;
+    s += `<polyline points="${hyCurve}" fill="none" stroke="${PAL.ochre}" stroke-width="2" stroke-dasharray="3 3"/>`;
+
+    const pts = [
+      ['He·Low (10/16 含幻觉)', 113, 0.2106, 8.0, PAL.carmine, -18, -56, 'start', true],
+      ['H·Low (6/16)', 87, 0.1691, 6.5, PAL.carmine, 4, 20, 'start', false],
+      ['He·Med (13/16)', 242, 0.4556, 10.0, PAL.fjord, -12, -13, 'end', false],
+      ['H·Med (13/16)', 225, 0.4350, 10.0, PAL.ochre, 14, 18, 'start', false],
+      ['★ He·High ($0.73 · 16/16)', 365, 0.7321, 13.0, PAL.pine, 20, 4, 'start', false],
+      ['H·High ($1.75 · 16/16)', 551, 1.7467, 12.0, PAL.ochre, -15, -10, 'end', false],
+      ['He·XHigh ($1.63 · 16/16+)', 638, 1.6300, 12.5, PAL.fjord, 16, 8, 'start', false],
+      ['H·XHigh ($3.06 · 18.4m 超支)', 1102, 3.0613, 12.5, PAL.carmine, -16, 5, 'end', false]
+    ];
+    pts.forEach(([lbl, d, c, r, col, dx, dy, anc, leader]) => {
+      const x = sx(d), y = sy(c);
+      if (leader) {
+        s += `<line x1="${x.toFixed(1)}" y1="${(y - r - 1).toFixed(1)}" x2="${(x + dx + 8).toFixed(1)}" y2="${(y + dy + 5).toFixed(1)}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="2 2"/>`;
+      }
+      if (lbl.startsWith('★')) {
+        s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r+4.5}" fill="none" stroke="${PAL.pine}" stroke-width="1.8"/>`;
+      }
+      s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${col}" stroke="var(--surface)" stroke-width="2"><title>${lbl}：耗时 ${d}s，等效成本 $${c.toFixed(4)}</title></circle>`;
+      s += `<text x="${(x+dx).toFixed(1)}" y="${(y+dy).toFixed(1)}" text-anchor="${anc}" font-size="11.2" font-weight="${lbl.startsWith('★') ? '700' : '600'}" fill="${lbl.startsWith('★') ? 'var(--pine)' : 'var(--ink)'}">${lbl}</text>`;
+    });
+    s += `</svg>`;
+    document.getElementById('svg-pareto').innerHTML = s;
+    document.getElementById('note-pareto').innerHTML = `<span class="note-kicker vis-pine">帕累托前沿解读</span><strong>右上斜率剧烈分化，<code>Helium · High</code> 独占左下满召回甜点区：</strong>散点轨迹清晰揭示两代模型的成本扩张斜率差异——在 <code>Low</code> 与 <code>Medium</code> 低预算区两线几乎重叠（均未满召回）；一旦跨入 16/16 满分召回门槛，<code>Hydrogen</code> 轨迹向右上陡峭抬升（<code>High</code> 耗 551s / $1.75，<code>XHigh</code> 飙至 1102s / $3.06），而 <code>Helium</code> 轨迹始终保持平缓低斜率：不仅 <code>Helium · High</code>（<strong>365s / $0.73</strong>）以不到前代一半的成本率先撞线 100% 满召回，连最高档 <code>Helium · XHigh</code>（$1.63）的总开销也依然低于前代 <code>High</code> 档。`;
+  } else {
+    const ml = 56, mr = 24, mt = 24, mb = 38;
+    const cw = W - ml - mr, ch = H - mt - mb;
+    const tiers = ['Low 档', 'Medium 档', 'High 档 (★甜点)', 'XHigh 档'];
+    const heC = [0.2106, 0.4556, 0.7321, 1.6300], hyC = [0.1691, 0.4350, 1.7467, 3.0613];
+    const step = cw / 4, bw = 46;
+    let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+    [0, 0.8, 1.6, 2.4, 3.2].forEach(v => {
+      const y = mt + ch - (v / 3.2) * ch;
+      s += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W-mr}" y2="${y.toFixed(1)}" stroke="var(--rule)"/>`;
+      s += `<text x="${ml-8}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--muted)">$${v.toFixed(1)}</text>`;
+    });
+    tiers.forEach((t, i) => {
+      const gx = ml + i * step + (step - bw * 2 - 10) / 2;
+      const h1 = (heC[i] / 3.2) * ch, h2 = (hyC[i] / 3.2) * ch;
+      const c1 = i === 2 ? PAL.pine : PAL.fjord;
+      const c2 = i === 3 ? PAL.carmine : PAL.ochre;
+      s += `<rect x="${gx.toFixed(1)}" y="${(mt+ch-h1).toFixed(1)}" width="${bw}" height="${h1.toFixed(1)}" rx="3" fill="${c1}"/>`;
+      s += `<text x="${(gx+bw/2).toFixed(1)}" y="${(mt+ch-h1-6).toFixed(1)}" text-anchor="middle" font-size="11.5" font-family="var(--mono)" font-weight="600" fill="var(--ink)">$${heC[i].toFixed(2)}</text>`;
+      s += `<rect x="${(gx+bw+10).toFixed(1)}" y="${(mt+ch-h2).toFixed(1)}" width="${bw}" height="${h2.toFixed(1)}" rx="3" fill="${c2}"/>`;
+      s += `<text x="${(gx+bw*1.5+10).toFixed(1)}" y="${(mt+ch-h2-6).toFixed(1)}" text-anchor="middle" font-size="11.5" font-family="var(--mono)" font-weight="600" fill="var(--muted)">$${hyC[i].toFixed(2)}</text>`;
+      s += `<text x="${(gx+bw+5).toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${t}</text>`;
+    });
+    s += `</svg>`;
+    document.getElementById('svg-pareto').innerHTML = s;
+    document.getElementById('note-pareto').innerHTML = `<span class="note-kicker vis-ok">四档成本对比解读</span><strong>低中档账单近乎持平，高档位 <code>Helium</code> 节省逾五成配额：</strong>按同档位柱状对标可见，在单场工具调用不超过 55 次的 <code>Low</code>（$0.21 对比 $0.17）与 <code>Medium</code>（$0.46 对比 $0.44）两档，两代模型因 API 单价相同而单场总账单几乎一致；但在真正决定复杂深度调研成败的 <code>High</code> 与 <code>XHigh</code> 两档，<code>Helium</code> 凭借极低的文件重读率与更凝练的输出控制，单场分别直接节省 <strong>$1.02（-58.1%）</strong>与 <strong>$1.43（-46.8%）</strong>等效开销，在共享订阅配额池中等效于将可用重度调研任务容量直接翻倍。`;
+  }
+}
+
+function renderTools(mode) {
+  const W = 440, H = 248, ml = 42, mr = 16, mt = 24, mb = 34;
+  const cw = W - ml - mr, ch = H - mt - mb, tiers = ['Low', 'Medium', 'High', 'XHigh'];
+  const he = mode === 'total' ? [29, 52, 65, 166] : [4, 4, 4, 43];
+  const hy = mode === 'total' ? [22, 54, 119, 271] : [2, 6, 48, 109];
+  const maxV = mode === 'total' ? 300 : 120;
+  const step = cw / 4, bw = 26;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = Math.round(maxV * i / 4), y = mt + ch - (ch * i / 4);
+    s += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W-mr}" y2="${y.toFixed(1)}" stroke="var(--rule)"/>`;
+    s += `<text x="${ml-7}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">${v}</text>`;
+  }
+  tiers.forEach((t, i) => {
+    const gx = ml + i * step + (step - bw * 2 - 6) / 2;
+    const h1 = (he[i] / maxV) * ch, h2 = (hy[i] / maxV) * ch;
+    s += `<rect x="${gx.toFixed(1)}" y="${(mt+ch-h1).toFixed(1)}" width="${bw}" height="${Math.max(2.5,h1).toFixed(1)}" rx="2.5" fill="${i===2 ? PAL.pine : PAL.fjord}"/>`;
+    s += `<text x="${(gx+bw/2).toFixed(1)}" y="${(mt+ch-h1-5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-family="var(--mono)" font-weight="600" fill="var(--ink)">${he[i]}</text>`;
+    s += `<rect x="${(gx+bw+6).toFixed(1)}" y="${(mt+ch-h2).toFixed(1)}" width="${bw}" height="${Math.max(2.5,h2).toFixed(1)}" rx="2.5" fill="${PAL.ochre}"/>`;
+    s += `<text x="${(gx+bw*1.5+6).toFixed(1)}" y="${(mt+ch-h2-5).toFixed(1)}" text-anchor="middle" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">${hy[i]}</text>`;
+    s += `<text x="${(gx+bw+3).toFixed(1)}" y="${H-11}" text-anchor="middle" font-size="11.5" fill="var(--ink)">${t}</text>`;
+  });
+  s += `</svg>`;
+  document.getElementById('svg-tools').innerHTML = s;
+  document.getElementById('note-tools').innerHTML = mode === 'total'
+    ? `<span class="note-kicker vis-ok">总工具数解读</span><code>Helium</code> 在前三档保持极强的执行收敛性，<code>High</code> 档仅用 <strong>65 次工具（0 报错）</strong>即完成全量交叉取证；反观 <code>Hydrogen</code> 在 <code>High</code> 与 <code>XHigh</code> 分别膨胀至 <strong>119 次与 271 次</strong>（伴随 11 次脚本试探报错），工具冗余度随档位升高呈指数级放大。`
+    : `<span class="note-kicker vis-pine">读文件数解读</span>本地探测阶段两代模型分化最为悬殊：<code>Helium</code> 在 <code>Low / Medium / High</code> 三档均精准利用 <code>rg</code> 行号定位，全程死死锁在 <strong>4 次 <code>read_file</code></strong>；而 <code>Hydrogen</code> 在 <code>High</code> 与 <code>XHigh</code> 连续发起 <strong>48 次与 109 次</strong>碎片化文件读取，成为推高上下文体积的首要元凶。`;
+}
+
+function renderTokens(mode) {
+  const W = 440, H = 248, ml = 46, mr = 16, mt = 24, mb = 34;
+  const cw = W - ml - mr, ch = H - mt - mb, tiers = ['Low', 'Medium', 'High', 'XHigh'];
+  const he = mode === 'cache' ? [0.33, 1.04, 1.69, 7.24] : [10.8, 23.0, 42.9, 75.2];
+  const hy = mode === 'cache' ? [0.21, 0.93, 7.38, 12.55] : [8.8, 23.0, 66.3, 113.0];
+  const maxV = mode === 'cache' ? 14 : 120;
+  const step = cw / 4, bw = 26;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxV * i / 4), y = mt + ch - (ch * i / 4);
+    s += `<line x1="${ml}" y1="${y.toFixed(1)}" x2="${W-mr}" y2="${y.toFixed(1)}" stroke="var(--rule)"/>`;
+    s += `<text x="${ml-7}" y="${(y+4).toFixed(1)}" text-anchor="end" font-size="10.5" font-family="var(--mono)" fill="var(--muted)">${mode==='cache' ? v.toFixed(1)+'M' : Math.round(v)+'K'}</text>`;
+  }
+  tiers.forEach((t, i) => {
+    const gx = ml + i * step + (step - bw * 2 - 6) / 2;
+    const h1 = (he[i] / maxV) * ch, h2 = (hy[i] / maxV) * ch;
+    s += `<rect x="${gx.toFixed(1)}" y="${(mt+ch-h1).toFixed(1)}" width="${bw}" height="${Math.max(2.5,h1).toFixed(1)}" rx="2.5" fill="${i===2 ? PAL.pine : PAL.fjord}"/>`;
+    s += `<text x="${(gx+bw/2).toFixed(1)}" y="${(mt+ch-h1-5).toFixed(1)}" text-anchor="middle" font-size="10" font-family="var(--mono)" font-weight="600" fill="var(--ink)">${he[i]}</text>`;
+    s += `<rect x="${(gx+bw+6).toFixed(1)}" y="${(mt+ch-h2).toFixed(1)}" width="${bw}" height="${Math.max(2.5,h2).toFixed(1)}" rx="2.5" fill="${PAL.ochre}"/>`;
+    s += `<text x="${(gx+bw*1.5+6).toFixed(1)}" y="${(mt+ch-h2-5).toFixed(1)}" text-anchor="middle" font-size="10" font-family="var(--mono)" fill="var(--muted)">${hy[i]}</text>`;
+    s += `<text x="${(gx+bw+3).toFixed(1)}" y="${H-11}" text-anchor="middle" font-size="11.5" fill="var(--ink)">${t}</text>`;
+  });
+  s += `</svg>`;
+  document.getElementById('svg-tokens').innerHTML = s;
+  document.getElementById('note-tokens').innerHTML = mode === 'cache'
+    ? `<span class="note-kicker vis-ok">缓存重读解读</span>每一次多余的文件读取都会在后续每一轮推理中被反复重读计费：<code>Helium · High</code> 累计缓存重读仅 <strong>1.69M</strong> tokens，而同档位 <code>Hydrogen · High</code> 暴涨 4.37 倍至 <strong>7.38M</strong>（<code>XHigh</code> 更达 <strong>12.55M</strong>），印证了工具收敛对多轮长会话成本的决定性影响。`
+    : `<span class="note-kicker vis-pine">计费输出解读</span>由于隐藏思考与可见正文同按 $7.50/M 高单价计费，输出规模直接主导总账单：在同获 16/16 满召回的 <code>High</code> 档，<code>Helium</code> 计费输出仅 <strong>42.9K</strong>（较前代 <strong>66.3K</strong> 精简 35.2% 且表格更多）；而 <code>Hydrogen · XHigh</code> 飙至 <strong>113.0K</strong>，单场仅输出项即耗资 $0.85。`;
+}
+
+function renderRadar() {
+  const W = 440, H = 266, cx = 220, cy = 133, R = 78;
+  const dims = ['真值召回率', '防幻觉准确度', '工具零报错收敛', '实证分析深度', '配额经济性', '边界标注纪律'];
+  const series = [
+    [[98, 95, 98, 94, 92, 98], PAL.pine, 0.18, 2.4],
+    [[97, 94, 76, 95, 62, 85], PAL.ochre, 0.08, 1.8],
+    [[99, 96, 52, 98, 36, 88], PAL.carmine, 0.06, 1.5],
+    [[63, 62, 94, 72, 99, 78], PAL.soft, 0.08, 1.5]
+  ];
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  [25, 50, 75, 100].forEach(lv => {
+    const rr = R * lv / 100;
+    const pts = dims.map((_, i) => {
+      const a = -Math.PI / 2 + i * Math.PI / 3;
+      return `${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`;
+    }).join(' ');
+    s += `<polygon points="${pts}" fill="none" stroke="var(--rule)" stroke-width="1"/>`;
+  });
+  dims.forEach((d, i) => {
+    const a = -Math.PI / 2 + i * Math.PI / 3;
+    const x2 = cx + R * Math.cos(a), y2 = cy + R * Math.sin(a);
+    const lx = cx + (R + 24) * Math.cos(a), ly = cy + (R + 16) * Math.sin(a);
+    const anc = i === 0 || i === 3 ? 'middle' : (i < 3 ? 'start' : 'end');
+    s += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--rule)"/>`;
+    s += `<text x="${lx.toFixed(1)}" y="${(ly+4).toFixed(1)}" text-anchor="${anc}" font-size="11" font-weight="500" fill="var(--ink)">${d}</text>`;
+  });
+  series.forEach(([vals, col, op, sw]) => {
+    const pts = vals.map((v, i) => {
+      const a = -Math.PI / 2 + i * Math.PI / 3, rr = R * v / 100;
+      return `${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`;
+    }).join(' ');
+    s += `<polygon points="${pts}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="${sw}"/>`;
+  });
+  s += `</svg>`;
+  document.getElementById('svg-radar').innerHTML = s;
+}
+
+function renderSim(runs) {
+  const n = Number(runs);
+  const rows = [
+    ['★ Helium · High (主力)', 0.7321, 365, PAL.pine],
+    ['Helium · Medium (快查)', 0.4556, 242, PAL.fjord],
+    ['Helium · XHigh (攻坚)', 1.6300, 638, PAL.mid],
+    ['Hydrogen · High (旧主力)', 1.7467, 551, PAL.ochre],
+    ['Hydrogen · XHigh (超支)', 3.0613, 1102, PAL.carmine]
+  ];
+  const W = 440, H = 313, ml = 148, mr = 104, mt = 18, mb = 36;
+  const cw = W - ml - mr, rh = (H - mt - mb) / rows.length;
+  const maxC = n * 3.15;
+  let s = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  rows.forEach(([name, unitCost, sec, col], i) => {
+    const y = mt + i * rh + 11;
+    const totC = n * unitCost, hrs = (n * sec) / 3600;
+    const w = (totC / maxC) * cw;
+    s += `<text x="${ml-10}" y="${(y+12).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="${i===0?'700':'500'}" fill="${i===0?'var(--pine)':'var(--ink)'}">${name}</text>`;
+    s += `<rect x="${ml}" y="${y.toFixed(1)}" width="${Math.max(4,w).toFixed(1)}" height="16" rx="3" fill="${col}"/>`;
+    s += `<text x="${W-6}" y="${(y+12).toFixed(1)}" text-anchor="end" font-size="11" font-family="var(--mono)" fill="var(--body)">$${totC.toFixed(1)} / ${hrs.toFixed(1)}h</text>`;
+  });
+  const saveHeVsHy = (n * (1.7467 - 0.7321)).toFixed(1);
+  const saveHrs = (n * (551 - 365) / 3600).toFixed(1);
+  s += `<text x="${W/2}" y="${H-10}" text-anchor="middle" font-size="10.5" fill="var(--muted)">月均 ${n} 次测算：He·High 较 H·High 月省 $${saveHeVsHy} (-58.1%) 与 ${saveHrs}h 等待</text>`;
+  s += `</svg>`;
+  document.getElementById('svg-sim').innerHTML = s;
+  const mixCost = (n * (0.80 * 0.7321 + 0.15 * 0.4556 + 0.05 * 1.6300)).toFixed(1);
+  const hyHighCost = (n * 1.7467).toFixed(1);
+  const hyXHighCost = (n * 3.0613).toFixed(1);
+  document.getElementById('note-sim').innerHTML = `<strong>分档配额组合推荐：</strong>按当前设定的月均 <strong>${n} 次</strong>深度调研测算，全面以 <code>Helium · High</code> 替代前代高速主力 <code>Hydrogen · High</code>（$${hyHighCost}/月）可直接月省 <strong>$${saveHeVsHy} 等效配额（-58.1%）与 ${saveHrs} 小时等待工时</strong>；对比盲开 <code>Hydrogen · XHigh</code>（$${hyXHighCost}/月）更可砍掉 76.1% 的冗余消耗。实战中推荐落地<strong>「80% <code>Helium · High</code> 常规主力 + 15% <code>Medium</code> 单文件内联快查 + 5% <code>XHigh</code> 冲突仲裁」</strong>三级漏斗配比，月均总账单可进一步压低至 <strong>$${mixCost}</strong>，在 5 小时滚动与周刷新共享配额池内释放逾 2.4 倍任务容量，且全程严禁无检索环节降入 <code>Low</code> 档。`;
+}
+
+function setSimRuns(val) {
+  state.sim = Number(val);
+  document.getElementById('simVal').textContent = val;
+  readPal();
+  renderSim(state.sim);
+}
+
+function lockToggleHeights() {
+  const singles = [
+    ['note-benchmarks', () => renderBenchmarks('gains'), () => renderBenchmarks('risks'), () => renderBenchmarks(state.bm)],
+    ['note-pareto', () => renderPareto('scatter'), () => renderPareto('bars'), () => renderPareto(state.pf)]
+  ];
+  singles.forEach(([id, fnA, fnB, restore]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.style.minHeight = '';
+    fnA();
+    const hA = el.getBoundingClientRect().height;
+    fnB();
+    const hB = el.getBoundingClientRect().height;
+    restore();
+    el.style.minHeight = Math.ceil(Math.max(hA, hB)) + 'px';
+  });
+  const nt1 = document.getElementById('note-tools');
+  const nt2 = document.getElementById('note-tokens');
+  if (nt1 && nt2) {
+    nt1.style.minHeight = '';
+    nt2.style.minHeight = '';
+    renderTools('total'); const h1a = nt1.getBoundingClientRect().height;
+    renderTools('reads'); const h1b = nt1.getBoundingClientRect().height;
+    renderTools(state.tl);
+    renderTokens('cache'); const h2a = nt2.getBoundingClientRect().height;
+    renderTokens('out'); const h2b = nt2.getBoundingClientRect().height;
+    renderTokens(state.tk);
+    const pairH = Math.ceil(Math.max(h1a, h1b, h2a, h2b)) + 'px';
+    nt1.style.minHeight = pairH;
+    nt2.style.minHeight = pairH;
+  }
+}
+
+function renderAll() {
+  readPal();
+  renderRings();
+  renderBenchmarks(state.bm);
+  renderPareto(state.pf);
+  renderTools(state.tl);
+  renderTokens(state.tk);
+  renderRadar();
+  renderSim(state.sim);
+  lockToggleHeights();
+}
+
+window.addEventListener('resize', lockToggleHeights);
+
+function setMode(group, mode, btn) {
+  state[group] = mode;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  readPal();
+  if (group === 'bm') renderBenchmarks(mode);
+  if (group === 'pf') renderPareto(mode);
+  if (group === 'tl') renderTools(mode);
+  if (group === 'tk') renderTokens(mode);
+}
+
+function zoomImg(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('open');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('open');
+});
+
+document.getElementById('themeBtn').addEventListener('click', function() {
+  const root = document.documentElement;
+  const isDark = root.getAttribute('data-theme') === 'dark';
+  root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  this.textContent = isDark ? '深色阅读' : '浅色阅读';
+  renderAll();
+});
+
+renderAll();
+</script>
+</body>
+</html>
