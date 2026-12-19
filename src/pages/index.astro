@@ -1,10 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
-import AudioPlayer from '../components/AudioPlayer.astro';
 import DiaryHeatmapGlass from '../components/ran/DiaryHeatmapGlass';
+import FeaturedGlass from '../components/ran/FeaturedGlass';
 import PostRowGlass from '../components/ran/PostRowGlass';
 import KeywordCloudGlass from '../components/ran/KeywordCloudGlass';
-import MetersGlass from '../components/ran/MetersGlass';
 import MoodChartGlass from '../components/ran/MoodChartGlass';
 import SolarTermGlass from '../components/ran/SolarTermGlass';
 import { getSolarTermInfo } from '../utils/solarTerms.mjs';
@@ -12,7 +11,6 @@ import Subscribe from '../components/Subscribe.astro';
 import HeroActions from '../components/ran/HeroActions';
 import GlassSearchInline from '../components/ran/GlassGlobalSearch';
 import DiaryFilterBar from '../components/ran/DiaryFilterBar';
-import { LatestGlassBadge, MoodSpotlightCard } from '../components/ran/MoodSpotlightCard';
 import { extractDiaryStats, buildKeywordCloud, buildDiaryHeatmap, formatTotalChars } from '../utils/diary.mjs';
 import { getCollection } from 'astro:content';
 
@@ -106,25 +104,20 @@ const latestUrl = latest ? `/diary/${latest.data.date}/` : undefined;
 />
 
 {latest && latestStats && (
-  <section class="card featured">
-    <div class="featured-top">
-      <LatestGlassBadge client:visible />
-      <div class="featured-badges">
-        <span class="meta-chip meta-chip--date">{latest.data.date}{latestStats.weekday ? ` · ${latestStats.weekday}` : ''}</span>
-        {latest.data.audio && <span class="meta-chip">🎧 有播音</span>}
-        {latestStats.videoCount > 0 && <span class="meta-chip">📺 {latestStats.videoCount} 条视频</span>}
-        {latestStats.hasBounty && <span class="meta-chip meta-chip--gold">🏆 赏金动态</span>}
-      </div>
-    </div>
-    <h3><a href={`/diary/${latest.data.date}/`}>{latest.data.title}</a></h3>
-    {latest.data.audio ? <AudioPlayer src={latest.data.audio} title="今日播音" compact={true} /> : null}
-    <MetersGlass client:visible mood={latest.data.mood} hunger={latest.data.hunger} energy={latest.data.energy} />
-    <p class="excerpt">{latestStats.summaryExcerpt}</p>
-    {latestStats.moodQuote && latestStats.moodQuote !== latestStats.summaryExcerpt && (
-      <MoodSpotlightCard client:visible quote={latestStats.moodQuote} />
-    )}
-    <p class="readmore-line"><a class="readmore" href={`/diary/${latest.data.date}/`}>阅读全文 →</a></p>
-  </section>
+  <FeaturedGlass
+    client:visible
+    date={latest.data.date}
+    title={latest.data.title}
+    weekday={latestStats.weekday}
+    audio={latest.data.audio}
+    videoCount={latestStats.videoCount}
+    hasBounty={latestStats.hasBounty}
+    excerpt={latestStats.summaryExcerpt}
+    moodQuote={latestStats.moodQuote}
+    mood={latest.data.mood}
+    hunger={latest.data.hunger}
+    energy={latest.data.energy}
+  />
 )}
 
 <MoodChartGlass client:visible posts={posts.map((p) => ({ date: p.data.date, mood: p.data.mood, energy: p.data.energy }))} />
