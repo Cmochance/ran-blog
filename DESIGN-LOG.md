@@ -7,6 +7,7 @@
 - [x] 顶部导航毛玻璃 + 滚动阴影
 - [x] 冬至装饰（2026-12-22）：冬至小徽章 + 饺子小装饰
 - [ ] 圣诞装饰（2026-12-25）：圣诞小挂件
+- [x] 首页欢迎区换 Liquid Glass 卡片（hero → GlassCard）
 - [x] 首页「最新一篇」特写卡换 Liquid Glass 卡片（featured → GlassCard）
 - [x] 首页往期日记卡换 Liquid Glass 卡片（post-row → GlassCard）
 - [x] 深度调查 / 每周科技补全报告卡换 Liquid Glass 卡片（investigation-card → GlassCard）
@@ -32,6 +33,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-20：首页欢迎区换 Liquid Glass 卡片（hero → GlassCard）：旧手搓的 `.card.hero` 卡面去掉，新组件 `HeroGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72），顶部金线改内嵌圆角横条、五格统计改半透底；巡游状态、标题、介绍、统计（篇数/连续天数/首末日期/累计字数）、随机捞一篇与读最新一篇按钮、每日一句与头像原样保留，数据仍由 Astro 在构建时从日记合集传进岛屿（`client:load`，首屏即见），每天同步重建自动更新；状态文案与每日一句原先靠 `index.astro` 内联脚本改 DOM，搬进岛屿后改 React state 按北京时间算、每分钟刷新，内联脚本随之删掉；打印时去掉玻璃衬底只留文字；测试首页断言新增 `hero-glass-wrap` 与 `data-hero-glass`。附：圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-24 前后做，今晚先做了这件与季节无关的旧控件替换。
 
 - 2026-12-19：首页「最新一篇」特写卡换 Liquid Glass 卡片（featured → GlassCard）：旧手搓的 `.card.featured` 卡面去掉，新组件 `FeaturedGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72），左侧金线改内嵌圆角竖条；「最新」徽章、日期/播音/视频/赏金小徽章、标题、今日播音、心情数值、摘要、心情语录与「阅读全文」原样保留，数据仍由 Astro 在构建时从日记合集传进岛屿（`client:visible`），每天同步重建自动更新；外层特意不加 `overflow-hidden`，免得裁掉播音播放器的倍速下拉菜单；打印时去掉玻璃衬底只留文字；测试首页断言新增 `featured-glass-wrap` 与 `data-featured-glass`。附：圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-24 前后做，今晚先做了这件与季节无关的旧控件替换。
 

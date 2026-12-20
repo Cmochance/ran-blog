@@ -114,6 +114,8 @@ test('homepage retains core branding, navigation, widgets, and diary links', () 
     'data-post-glass',
     'featured-glass-wrap',
     'data-featured-glass',
+    'hero-glass-wrap',
+    'data-hero-glass',
     'data-diary-heatmap-glass',
     '写日记打卡',
     '今日节气',
