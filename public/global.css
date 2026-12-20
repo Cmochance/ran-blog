@@ -554,6 +554,30 @@ html[data-theme="dark"] .hero {
   background: linear-gradient(135deg, rgba(16, 29, 52, 0.78) 0%, rgba(22, 42, 74, 0.76) 70%, rgba(34, 34, 48, 0.74) 100%);
 }
 
+/* Hero GlassCard 面：玻璃即卡面，旧渐变底去掉，金线改内嵌横条 */
+.hero.hero-glass,
+html[data-theme="dark"] .hero.hero-glass {
+  background: transparent;
+  border-top: none;
+  overflow: visible;
+  padding-top: 8px;
+}
+
+.hero-glass::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 0;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(196, 154, 88, 0.55);
+}
+
+.hero-glass .stat {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
 .hero-text {
   flex: 1;
   min-width: 0;
@@ -3477,6 +3501,7 @@ a.diary-heatmap-cell:hover {
     max-width: 100%;
     padding: 0;
   }
+  .hero-glass-wrap,
   .submission-glass-wrap,
   .post-glass-wrap,
   .featured-glass-wrap,
