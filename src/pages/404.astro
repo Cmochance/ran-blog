@@ -1,15 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import NotFoundActions from '../components/ran/NotFoundActions';
+import NotFoundGlass from '../components/ran/NotFoundGlass';
 ---
 <Base title="404 · 这片海域空荡荡的" description="没找到这页日记，游回首页看看吧">
-<section class="card not-found-card">
-  <div class="not-found-avatar-wrap">
-    <img src="/xiaoran.png" alt="小然" class="not-found-avatar" />
-  </div>
-  <p class="not-found-code">404</p>
-  <h2>这片海域空荡荡的</h2>
-  <p class="not-found-desc">小然翻了一圈，好像没找到这页日记……是不是走错方向啦？</p>
-  <NotFoundActions client:load />
-</section>
+<NotFoundGlass client:load />
 </Base>
