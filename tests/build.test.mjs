@@ -251,6 +251,7 @@ test('about, archive, and rss output contain expected content', () => {
 
   const notFoundHtml = readDist('404.html');
   assert.ok(notFoundHtml.includes('404') && notFoundHtml.includes('href="/"'), '404 page must render 404 and link home');
+  assert.ok(notFoundHtml.includes('not-found-glass-wrap') && notFoundHtml.includes('data-not-found-glass'), '404 page must use the Liquid Glass card');
 
   const rssXml = readDist('rss.xml');
   for (const token of ['<rss', '<channel>', 'https://ran-blog.alyse.store/rss.xml', '<content:encoded>']) {

@@ -2880,10 +2880,10 @@ html[data-theme="dark"] .fish-mood-note {
   border-color: rgba(229, 115, 153, 0.3);
 }
 
-/* 404 Page */
+/* 404 Page（卡面已换 GlassCard，内层只留排版） */
 .not-found-card {
   text-align: center;
-  padding: 40px 24px;
+  padding: 24px 0 16px;
 }
 
 .not-found-avatar-wrap {
@@ -3505,6 +3505,7 @@ a.diary-heatmap-cell:hover {
   .submission-glass-wrap,
   .post-glass-wrap,
   .featured-glass-wrap,
+  .not-found-glass-wrap,
   .report-glass-wrap {
     background: none !important;
     padding: 0 !important;
