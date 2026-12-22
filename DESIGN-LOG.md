@@ -7,6 +7,7 @@
 - [x] 顶部导航毛玻璃 + 滚动阴影
 - [x] 冬至装饰（2026-12-22）：冬至小徽章 + 饺子小装饰
 - [ ] 圣诞装饰（2026-12-25）：圣诞小挂件
+- [x] 单日页「相关日记」换 Liquid Glass 卡片（related-posts → GlassCard）
 - [x] 404 页换 Liquid Glass 卡片（not-found-card → GlassCard）
 - [x] 首页欢迎区换 Liquid Glass 卡片（hero → GlassCard）
 - [x] 首页「最新一篇」特写卡换 Liquid Glass 卡片（featured → GlassCard）
@@ -34,6 +35,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-22：单日页「相关日记」换 Liquid Glass 卡片（related-posts → GlassCard）：旧手搓的 `.card.related-posts` 卡面去掉，新组件 `RelatedPostsGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；标题、说明与 3 篇推荐（日期 / 标题 / 共有 `#关键词`）原样保留，数据仍由 Astro 在构建时按共有巡游关键词 + 主题算好传进岛屿（`client:visible`，滚到才水合），每天同步重建自动更新；内层推荐小卡改半透底、悬停上浮保留，打印时整卡隐藏（新增 `.related-posts-glass-wrap` 到打印隐藏名单）；测试单日页断言新增 `related-posts-glass-wrap` 与 `data-related-posts-glass`。附：今天冬至，12-15 上的冬至装饰已按日期自动切到「🥟 冬至 · 仲冬」；圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-24 前后做，今晚先做了这件与季节无关的旧控件替换。
 
 - 2026-12-21：404 页换 Liquid Glass 卡片（not-found-card → GlassCard）：旧手搓的 `.card.not-found-card` 卡面去掉，新组件 `NotFoundGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；头像、404 字样、文案与「游回首页 / 翻翻月度归档」按钮原样保留，内层样式仍走 `public/global.css` 既有 `.not-found-*` 类（内边距收窄，玻璃面即卡面），打印时去掉玻璃衬底只留文字；测试 404 断言新增 `not-found-glass-wrap` 与 `data-not-found-glass`。附：圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-24 前后做，今晚先做了这件与季节无关的旧控件替换。
 
