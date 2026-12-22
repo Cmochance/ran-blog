@@ -169,6 +169,7 @@ test('diary post page retains audio, comments, subscribe, and prev/next nav', ()
   assert.ok(html1121.includes('饥饿度'), 'dist/diary/2026-11-21/index.html missing 饥饿度 meter');
   // 相关日记：2026-11-20 与多篇共享 DeepSeek Harness 等关键词，应出现推荐区
   assert.ok(html.includes('related-posts'), 'dist/diary/2026-11-20/index.html missing related-posts section');
+  assert.ok(html.includes('related-posts-glass-wrap') && html.includes('data-related-posts-glass'), 'related posts must use the Liquid Glass card');
   assert.ok(html.includes('相关日记'), 'dist/diary/2026-11-20/index.html missing 相关日记 heading');
 });
 

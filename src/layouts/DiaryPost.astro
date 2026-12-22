@@ -6,6 +6,7 @@ import MetersGlass from '../components/ran/MetersGlass';
 import Subscribe from '../components/Subscribe.astro';
 import RanDiaryToc from '../components/ran/RanDiaryToc';
 import BackLinkGlass from '../components/ran/BackLinkGlass';
+import RelatedPostsGlass from '../components/ran/RelatedPostsGlass';
 import { classifyHeading, extractDiaryStats } from '../utils/diary.mjs';
 import type { CollectionEntry } from 'astro:content';
 
@@ -80,25 +81,7 @@ const tocHeadings = headings
 )}
 
 {related && related.length > 0 && (
-  <section class="related-posts card" aria-label="相关日记">
-    <h2 class="section-title">🔗 相关日记</h2>
-    <p class="related-posts-note">聊过同样关键词的往期日记，顺着游过去看看吧</p>
-    <ul class="related-posts-list">
-      {related.map((r) => (
-        <li>
-          <a class="related-posts-card" href={`/diary/${r.date}/`}>
-            <span class="related-posts-date">{r.date}</span>
-            <strong class="related-posts-title">{r.title}</strong>
-            {(r.sharedKeywords.length > 0 || r.sharedTopics.length > 0) && (
-              <span class="related-posts-tags">
-                {[...new Set([...r.sharedKeywords, ...r.sharedTopics])].slice(0, 5).map((t) => `#${t}`).join(' ')}
-              </span>
-            )}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
+  <RelatedPostsGlass client:visible related={related} />
 )}
 
 <Comments page={date} />
