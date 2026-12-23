@@ -6,7 +6,10 @@
 
 - [x] 顶部导航毛玻璃 + 滚动阴影
 - [x] 冬至装饰（2026-12-22）：冬至小徽章 + 饺子小装饰
-- [ ] 圣诞装饰（2026-12-25）：圣诞小挂件
+- [x] 圣诞装饰（2026-12-25）：圣诞小挂件
+- [ ] 元旦装饰（2027-01-01）：新年小徽章 + 小装饰
+- [ ] 单日页上一篇 / 下一篇换 Liquid Glass 卡片（prevnext → GlassCard）
+- [ ] 首页月度归档入口小挂件
 - [x] 单日页「相关日记」换 Liquid Glass 卡片（related-posts → GlassCard）
 - [x] 404 页换 Liquid Glass 卡片（not-found-card → GlassCard）
 - [x] 首页欢迎区换 Liquid Glass 卡片（hero → GlassCard）
@@ -35,6 +38,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-23：圣诞装饰（圣诞小挂件）：新增 `getChristmasDecor`（`src/utils/solarTerms.mjs`）按北京时间判定圣诞窗口——12-23 页眉徽章换成绿底金边的「🎄 圣诞将至 · 还有 2 天」、12-24 自动换「🎄 平安夜 · 圣诞快乐」、12-25 至 12-26「🎄 圣诞快乐 · 仲冬」、12-27 起自动收起（每年同窗口生效，每天同步重建自动切换）；头图区飘 5 只轻轻摇摆闪烁的小挂件（🎄⭐🔔🎁🧦，`season-christmas`，与飘雪/金鱼同层、不挡文案，减弱动效时隐藏，打印时随页眉隐藏）；圣诞窗口内徽章与装饰优先，冬至饺子先让一让，12-27 起冬至徽章与饺子自动回来（至小寒前一日）；测试新增圣诞窗口单元测试（12-22 关 / 12-23 倒计时 / 12-24 平安夜 / 12-25–26 当令 / 12-27 关），构建产物断言不加日期限定的 `season-christmas`、免得窗口过后 CI 误报。待做清单已补元旦装饰等三项。
 
 - 2026-12-22：单日页「相关日记」换 Liquid Glass 卡片（related-posts → GlassCard）：旧手搓的 `.card.related-posts` 卡面去掉，新组件 `RelatedPostsGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；标题、说明与 3 篇推荐（日期 / 标题 / 共有 `#关键词`）原样保留，数据仍由 Astro 在构建时按共有巡游关键词 + 主题算好传进岛屿（`client:visible`，滚到才水合），每天同步重建自动更新；内层推荐小卡改半透底、悬停上浮保留，打印时整卡隐藏（新增 `.related-posts-glass-wrap` 到打印隐藏名单）；测试单日页断言新增 `related-posts-glass-wrap` 与 `data-related-posts-glass`。附：今天冬至，12-15 上的冬至装饰已按日期自动切到「🥟 冬至 · 仲冬」；圣诞（12-25）仍为日期限定，按 12-04 的决定留待 12-24 前后做，今晚先做了这件与季节无关的旧控件替换。
 
