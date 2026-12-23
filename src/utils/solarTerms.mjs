@@ -137,3 +137,17 @@ export function getWinterSolsticeDecor(info) {
   }
   return { show: false, phase: 'off', daysTo: null, date: null };
 }
+
+// 圣诞装饰（页眉小徽章 + 圣诞树/星星/铃铛/礼物）：12-23 起倒计时，
+// 12-24 平安夜，12-25 至 12-26 圣诞快乐，12-27 起自动收起。
+// 入参为 getSolarTermInfo() 的返回值（用其中的北京时间 today），
+// 构建时算好、每天同步重建自动切换；每年同窗口生效。
+export function getChristmasDecor(info) {
+  const [y, m, d] = info.today.split('-').map(Number);
+  const date = `${y}-12-25`;
+  if (m !== 12) return { show: false, phase: 'off', daysTo: null, date: null };
+  if (d === 23) return { show: true, phase: 'countdown', daysTo: 2, date };
+  if (d === 24) return { show: true, phase: 'eve', daysTo: 1, date };
+  if (d === 25 || d === 26) return { show: true, phase: 'current', daysTo: 0, date };
+  return { show: false, phase: 'off', daysTo: null, date: null };
+}

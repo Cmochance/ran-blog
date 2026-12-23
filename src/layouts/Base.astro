@@ -5,7 +5,7 @@ import GlassNavBar from '../components/ran/GlassNavBar';
 import GlassToasterHost from '../components/ran/GlassToasterHost';
 import { GlassSearchDialogHost } from '../components/ran/GlassGlobalSearch';
 import BackToTopGlass from '../components/ran/BackToTopGlass';
-import { getSolarTermInfo, getWinterSolsticeDecor } from '../utils/solarTerms.mjs';
+import { getSolarTermInfo, getWinterSolsticeDecor, getChristmasDecor } from '../utils/solarTerms.mjs';
 
 interface Props {
   title: string;
@@ -25,11 +25,19 @@ const settledDays = Math.max(1, Math.floor((bjDay - Date.UTC(2026, 10, 17)) / 86
 // 冬至前 7 天起换成冬至倒计时徽章 + 饺子装饰，冬至期间显示正式徽章
 const solarTerm = getSolarTermInfo(now);
 const dongzhi = getWinterSolsticeDecor(solarTerm);
-const seasonBadge = dongzhi.phase === 'countdown'
-  ? { text: `🥟 冬至将至 · 还有 ${dongzhi.daysTo} 天`, title: `冬至 · ${dongzhi.date}` }
-  : dongzhi.phase === 'current'
-    ? { text: `🥟 冬至 · ${solarTerm.current.season}`, title: `冬至 · ${dongzhi.date}` }
-    : { text: `${solarTerm.current.emoji} ${solarTerm.current.name} · ${solarTerm.current.season}`, title: `${solarTerm.current.name} · ${solarTerm.current.date}` };
+// 圣诞窗口（12-23 至 12-26）徽章与装饰优先，冬至饺子先让一让，窗口过后自动回来
+const christmas = getChristmasDecor(solarTerm);
+const seasonBadge = christmas.phase === 'countdown'
+  ? { text: `🎄 圣诞将至 · 还有 ${christmas.daysTo} 天`, title: `圣诞节 · ${christmas.date}` }
+  : christmas.phase === 'eve'
+    ? { text: '🎄 平安夜 · 圣诞快乐', title: `圣诞节 · ${christmas.date}` }
+    : christmas.phase === 'current'
+      ? { text: '🎄 圣诞快乐 · 仲冬', title: `圣诞节 · ${christmas.date}` }
+      : dongzhi.phase === 'countdown'
+        ? { text: `🥟 冬至将至 · 还有 ${dongzhi.daysTo} 天`, title: `冬至 · ${dongzhi.date}` }
+        : dongzhi.phase === 'current'
+          ? { text: `🥟 冬至 · ${solarTerm.current.season}`, title: `冬至 · ${dongzhi.date}` }
+          : { text: `${solarTerm.current.emoji} ${solarTerm.current.name} · ${solarTerm.current.season}`, title: `${solarTerm.current.name} · ${solarTerm.current.date}` };
 ---
 <!doctype html>
 <html lang="zh-CN">
@@ -113,9 +121,14 @@ const seasonBadge = dongzhi.phase === 'countdown'
 <header class="site-header">
   <div class="wrap header-banner">
     <p class="tagline">小然的 B 站巡游日记，每天更新。</p>
-    <span class:list={['season-badge', { 'season-badge--dongzhi': dongzhi.show }]} title={seasonBadge.title}>{seasonBadge.text}</span>
+    <span class:list={['season-badge', { 'season-badge--dongzhi': dongzhi.show && !christmas.show, 'season-badge--christmas': christmas.show }]} title={seasonBadge.title}>{seasonBadge.text}</span>
   </div>
-  {dongzhi.show && (
+  {christmas.show && (
+    <div class="season-christmas" aria-hidden="true">
+      <span>🎄</span><span>⭐</span><span>🔔</span><span>🎁</span><span>🧦</span>
+    </div>
+  )}
+  {dongzhi.show && !christmas.show && (
     <div class="season-dumplings" aria-hidden="true">
       <span>🥟</span><span>🥟</span><span>🥟</span><span>🥟</span><span>🥟</span>
     </div>

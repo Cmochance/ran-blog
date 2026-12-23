@@ -521,6 +521,46 @@ html[data-theme="dark"] .wave-back {
   }
 }
 
+/* Seasonal Decoration: Christmas (圣诞 · 小挂件) */
+.season-badge--christmas {
+  color: #eafff1;
+  background: rgba(38, 122, 78, 0.42);
+  border-color: rgba(240, 196, 128, 0.8);
+}
+
+.season-christmas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.season-christmas span {
+  position: absolute;
+  line-height: 1;
+  filter: drop-shadow(0 2px 5px rgba(10, 18, 36, 0.35));
+  animation: christmasTwinkle ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.season-christmas span:nth-child(1) { left: 34%; top: 42%; font-size: 24px; opacity: 0.95; animation-duration: 2.8s; }
+.season-christmas span:nth-child(2) { left: 46%; top: 56%; font-size: 15px; opacity: 0.85; animation-duration: 1.9s; animation-delay: -0.7s; }
+.season-christmas span:nth-child(3) { left: 57%; top: 38%; font-size: 18px; opacity: 0.95; animation-duration: 2.4s; animation-delay: -1.2s; }
+.season-christmas span:nth-child(4) { left: 68%; top: 54%; font-size: 19px; opacity: 0.9; animation-duration: 3.1s; animation-delay: -0.4s; }
+.season-christmas span:nth-child(5) { left: 79%; top: 42%; font-size: 18px; opacity: 0.9; animation-duration: 2.6s; animation-delay: -1.7s; }
+
+@keyframes christmasTwinkle {
+  0% { transform: translateY(0) rotate(-5deg) scale(1); }
+  100% { transform: translateY(-6px) rotate(5deg) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-christmas span {
+    animation: none;
+    opacity: 0;
+  }
+}
+
 /* Main Container & Plain Translucent Panels */
 main {
   max-width: 900px;
