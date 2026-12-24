@@ -7,6 +7,7 @@ import Subscribe from '../components/Subscribe.astro';
 import RanDiaryToc from '../components/ran/RanDiaryToc';
 import BackLinkGlass from '../components/ran/BackLinkGlass';
 import RelatedPostsGlass from '../components/ran/RelatedPostsGlass';
+import PrevNextGlass from '../components/ran/PrevNextGlass';
 import { classifyHeading, extractDiaryStats } from '../utils/diary.mjs';
 import type { CollectionEntry } from 'astro:content';
 
@@ -59,22 +60,7 @@ const tocHeadings = headings
 
 <Subscribe />
 
-<nav class="prevnext">
-  {prev ? (
-    <a href={`/diary/${prev.date}/`} data-nav="prev">
-      <span class="prevnext-dir">← 前一篇</span>
-      <span class="prevnext-date">{prev.date}</span>
-      <strong class="prevnext-title">{prev.title}</strong>
-    </a>
-  ) : <span />}
-  {next ? (
-    <a href={`/diary/${next.date}/`} data-nav="next">
-      <span class="prevnext-dir">下一篇 →</span>
-      <span class="prevnext-date">{next.date}</span>
-      <strong class="prevnext-title">{next.title}</strong>
-    </a>
-  ) : <span />}
-</nav>
+<PrevNextGlass client:visible prev={prev} next={next} />
 
 {(prev || next) && (
   <p class="prevnext-hint">💡 小提示：按 ← → 键也能翻到上一篇 / 下一篇哦</p>

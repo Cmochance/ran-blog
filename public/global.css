@@ -973,25 +973,41 @@ nav.prevnext {
   margin-bottom: 18px;
 }
 
+/* 上一篇 / 下一篇：卡面已换 GlassCard，内层链接只留排版 */
+.prevnext-glass-item,
+.prevnext-glass-spacer {
+  flex: 1 1 0;
+  max-width: 48%;
+}
+
+.prevnext-glass-item {
+  transition: transform 0.15s ease;
+}
+
+.prevnext-glass-item:hover {
+  transform: translateY(-2px);
+}
+
 nav.prevnext a {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  height: 100%;
+  box-sizing: border-box;
   padding: 13px 16px;
-  box-shadow: var(--shadow-sm);
   text-decoration: none;
   font-size: 14px;
-  max-width: 48%;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
 }
 
-nav.prevnext a:hover {
-  transform: translateY(-2px);
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-md);
+.prevnext-glass-item--next a {
+  align-items: flex-end;
+  text-align: right;
+}
+
+nav.prevnext a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 20px;
 }
 
 .prevnext-dir {
@@ -3038,8 +3054,11 @@ html[data-theme="dark"] .fish-mood-note {
   nav.prevnext {
     flex-direction: column;
   }
-  nav.prevnext a {
+  .prevnext-glass-item {
     max-width: 100%;
+  }
+  .prevnext-glass-spacer {
+    display: none;
   }
   .audio-disc {
     display: none;
