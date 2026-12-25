@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import DiaryHeatmapGlass from '../components/ran/DiaryHeatmapGlass';
+import MonthlyArchiveGlass from '../components/ran/MonthlyArchiveGlass';
 import FeaturedGlass from '../components/ran/FeaturedGlass';
 import PostRowGlass from '../components/ran/PostRowGlass';
 import KeywordCloudGlass from '../components/ran/KeywordCloudGlass';
@@ -58,6 +59,20 @@ if (daySet.size) {
 // 节气挂件：构建时按北京时间算好，传给玻璃卡片（每天同步重建自动更新）
 const solarTerm = getSolarTermInfo();
 const fmtTermDate = (s: string) => `${Number(s.slice(5, 7))}月${Number(s.slice(8, 10))}日`;
+
+// 月度归档入口：按月分组（新到旧），构建时算好，每天同步重建自动更新
+const monthlyArchive = [];
+for (const post of posts) {
+  const [y, m] = post.data.date.split('-');
+  const key = `${y}-${m}`;
+  let entry = monthlyArchive.find((x) => x.key === key);
+  if (!entry) {
+    entry = { key, label: `${y}年${Number(m)}月`, count: 0, audioCount: 0 };
+    monthlyArchive.push(entry);
+  }
+  entry.count += 1;
+  if (post.data.audio) entry.audioCount += 1;
+}
 
 const allPostUrls = posts.map((p) => `/diary/${p.data.date}/`);
 const latestUrl = latest ? `/diary/${latest.data.date}/` : undefined;
@@ -117,6 +132,8 @@ const latestUrl = latest ? `/diary/${latest.data.date}/` : undefined;
 <KeywordCloudGlass client:visible cloud={keywordCloud} />
 
 <DiaryHeatmapGlass client:visible heatmap={heatmap} />
+
+<MonthlyArchiveGlass client:visible months={monthlyArchive} total={total} />
 
 <div class="section-header-row">
   <h2 class="section-title">全部日记</h2>

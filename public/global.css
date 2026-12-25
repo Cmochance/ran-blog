@@ -3460,6 +3460,87 @@ a.diary-heatmap-cell:hover {
   height: 11px;
 }
 
+/* 首页月度归档入口：月份小徽章直达归档页对应月份
+   （卡面是 GlassCard，内层只留排版；徽章半透底搭玻璃面） */
+.monthly-archive-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.monthly-archive-head .section-title {
+  margin: 0;
+}
+
+.monthly-archive-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.monthly-archive-all {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--blue);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.monthly-archive-all:hover {
+  text-decoration: underline;
+}
+
+.monthly-archive-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.monthly-archive-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.monthly-archive-chip:hover,
+.monthly-archive-chip:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.monthly-archive-chip-label {
+  font-weight: 600;
+}
+
+.monthly-archive-chip-count {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.monthly-archive-chip-audio {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monthly-archive-chip {
+    transition: none;
+  }
+
+  .monthly-archive-chip:hover {
+    transform: none;
+  }
+}
+
 /* 相关日记：单日页底部，按共有巡游关键词 + 主题挑最相关的 3 篇
    （卡面已换 GlassCard，内层只留排版） */
 .related-posts {
@@ -3548,6 +3629,7 @@ a.diary-heatmap-cell:hover {
   .keyword-cloud-glass-wrap,
   .diary-heatmap,
   .diary-heatmap-glass-wrap,
+  .monthly-archive-glass-wrap,
   .related-posts,
   .related-posts-glass-wrap,
   .filter-bar {

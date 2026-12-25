@@ -9,7 +9,7 @@
 - [x] 圣诞装饰（2026-12-25）：圣诞小挂件
 - [ ] 元旦装饰（2027-01-01）：新年小徽章 + 小装饰
 - [x] 单日页上一篇 / 下一篇换 Liquid Glass 卡片（prevnext → GlassCard）
-- [ ] 首页月度归档入口小挂件
+- [x] 首页月度归档入口小挂件
 - [x] 单日页「相关日记」换 Liquid Glass 卡片（related-posts → GlassCard）
 - [x] 404 页换 Liquid Glass 卡片（not-found-card → GlassCard）
 - [x] 首页欢迎区换 Liquid Glass 卡片（hero → GlassCard）
@@ -38,6 +38,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-25：首页月度归档入口小挂件：打卡日历下方新增 `MonthlyArchiveGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；月份与篇数（含🎧播音篇数）由 Astro 在构建时从日记合集按月分组算好传进岛屿（`client:visible`，滚到才水合），每天同步重建自动更新、新月份自动多出一枚徽章；点月份直达归档页对应锚点（`/archive/#month-YYYY-MM`），右上角另有「去归档页看看 →」，徽章半透底搭玻璃面、悬停上浮、键盘聚焦描边同款，减弱动效时取消上浮，打印时整卡隐藏（新增 `.monthly-archive-glass-wrap` 到打印隐藏名单）；测试首页断言新增 `monthly-archive-glass-wrap`、`data-monthly-archive-glass`、「月度归档」与 `/archive/#month-`。附：元旦（2027-01-01）仍为日期限定，按节气 / 节日装饰临近才做的惯例留待 12-28 前后做，今晚先做了这件与季节无关的小挂件；今天圣诞，圣诞装饰已按日期自动切到「🎄 圣诞快乐 · 仲冬」。
 
 - 2026-12-24：单日页上一篇 / 下一篇换 Liquid Glass 卡片（prevnext → GlassCard）：旧手搓的 `nav.prevnext a` 卡面去掉，新组件 `PrevNextGlass.tsx`（`src/components/ran/`，Hold 动词），左右两张卡各是外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；前一篇 / 下一篇的方向、日期、标题、链接与 `data-nav` 键盘 ← → 翻页标记原样保留，数据仍由 Astro 在构建时从日记合集传进岛屿（`client:visible`，滚到才水合），每天同步重建自动更新；下一篇卡改右对齐、悬停上浮保留、另补键盘聚焦描边，首篇 / 末篇缺的一侧用占位保持对齐、移动端上下排布时占位隐藏，打印时整组仍隐藏（既有 `nav.prevnext` 打印规则）；测试单日页断言新增 `prevnext-glass-wrap` 与 `data-prevnext-glass`。附：元旦（2027-01-01）仍为日期限定，按节气 / 节日装饰临近才做的惯例留待 12-28 前后做，今晚先做了这件与季节无关的旧控件替换；今天平安夜，圣诞装饰已按日期自动切到「🎄 平安夜 · 圣诞快乐」。
 
