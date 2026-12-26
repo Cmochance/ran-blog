@@ -202,6 +202,24 @@ export function formatTotalChars(n) {
 }
 
 /**
+ * Homepage patrol ledger: aggregate the per-diary stats from
+ * extractDiaryStats across every diary. Video mentions are already
+ * de-duplicated within each diary (unique BV ids), then summed, so the
+ * same video mentioned on two days counts once per day it was mentioned.
+ * @param {Array<{patrolCount?: number, videoCount?: number, hasAudio?: boolean, hasBounty?: boolean}>} statsList
+ */
+export function buildPatrolLedger(statsList) {
+  const list = Array.isArray(statsList) ? statsList : [];
+  return {
+    totalPosts: list.length,
+    patrolRounds: list.reduce((sum, s) => sum + (Number(s?.patrolCount) || 0), 0),
+    videoMentions: list.reduce((sum, s) => sum + (Number(s?.videoCount) || 0), 0),
+    audioPosts: list.filter((s) => s?.hasAudio).length,
+    bountyPosts: list.filter((s) => s?.hasBounty).length,
+  };
+}
+
+/**
  * Keyword cloud: diary patrol rounds declare their keywords either in the
  * round heading ("## 10:30 巡游（A+C 组：独立游戏评测、DeepSeek Harness）",
  * 2026-11-19–11-25) or in a "关键词：" line (before 11-19 and from 11-26).

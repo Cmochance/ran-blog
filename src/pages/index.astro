@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import DiaryHeatmapGlass from '../components/ran/DiaryHeatmapGlass';
 import MonthlyArchiveGlass from '../components/ran/MonthlyArchiveGlass';
+import PatrolLedgerGlass from '../components/ran/PatrolLedgerGlass';
 import FeaturedGlass from '../components/ran/FeaturedGlass';
 import PostRowGlass from '../components/ran/PostRowGlass';
 import KeywordCloudGlass from '../components/ran/KeywordCloudGlass';
@@ -12,7 +13,7 @@ import Subscribe from '../components/Subscribe.astro';
 import HeroGlass from '../components/ran/HeroGlass';
 import GlassSearchInline from '../components/ran/GlassGlobalSearch';
 import DiaryFilterBar from '../components/ran/DiaryFilterBar';
-import { extractDiaryStats, buildKeywordCloud, buildDiaryHeatmap, formatTotalChars } from '../utils/diary.mjs';
+import { extractDiaryStats, buildKeywordCloud, buildDiaryHeatmap, buildPatrolLedger, formatTotalChars } from '../utils/diary.mjs';
 import { getCollection } from 'astro:content';
 
 const posts = await getCollection('diary');
@@ -74,6 +75,9 @@ for (const post of posts) {
   if (post.data.audio) entry.audioCount += 1;
 }
 
+// 巡游小账本：全部日记的巡游轮次 / 视频 / 播音 / 赏金累计，构建时算好
+const patrolLedger = buildPatrolLedger(enriched.map((e) => e.stats));
+
 const allPostUrls = posts.map((p) => `/diary/${p.data.date}/`);
 const latestUrl = latest ? `/diary/${latest.data.date}/` : undefined;
 
@@ -134,6 +138,15 @@ const latestUrl = latest ? `/diary/${latest.data.date}/` : undefined;
 <DiaryHeatmapGlass client:visible heatmap={heatmap} />
 
 <MonthlyArchiveGlass client:visible months={monthlyArchive} total={total} />
+
+<PatrolLedgerGlass
+  client:visible
+  totalPosts={patrolLedger.totalPosts}
+  patrolRounds={patrolLedger.patrolRounds}
+  videoMentions={patrolLedger.videoMentions}
+  audioPosts={patrolLedger.audioPosts}
+  bountyPosts={patrolLedger.bountyPosts}
+/>
 
 <div class="section-header-row">
   <h2 class="section-title">全部日记</h2>

@@ -7,7 +7,9 @@
 - [x] 顶部导航毛玻璃 + 滚动阴影
 - [x] 冬至装饰（2026-12-22）：冬至小徽章 + 饺子小装饰
 - [x] 圣诞装饰（2026-12-25）：圣诞小挂件
+- [x] 首页「巡游小账本」小挂件
 - [ ] 元旦装饰（2027-01-01）：新年小徽章 + 小装饰
+- [ ] 小寒装饰（2027-01-05）：小寒小徽章 + 小装饰
 - [x] 单日页上一篇 / 下一篇换 Liquid Glass 卡片（prevnext → GlassCard）
 - [x] 首页月度归档入口小挂件
 - [x] 单日页「相关日记」换 Liquid Glass 卡片（related-posts → GlassCard）
@@ -38,6 +40,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-26：首页「巡游小账本」小挂件：月度归档下方新增 `PatrolLedgerGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；四格累计数（记下的巡游轮次、日记里提到的视频、有播音的日记、聊到赏金的日记）由新函数 `buildPatrolLedger` 在构建时从全部日记的 `extractDiaryStats` 汇总传进岛屿（`client:visible`，滚到才水合），每天同步重建自动更新；视频数口径是每篇内按 BV 号去重后相加（同一视频隔天再提到会再记一次），目前 35 篇日记共 183 轮巡游、438 条视频、30 篇有播音、29 篇聊到赏金；四格半透底、移动端两列，打印时整卡隐藏（新增 `.patrol-ledger-glass-wrap` 到打印隐藏名单）；测试新增 `buildPatrolLedger` 单元测试，首页断言新增 `patrol-ledger-glass-wrap`、`data-patrol-ledger-glass`、「巡游小账本」与「记下的巡游」。附：元旦（2027-01-01）仍为日期限定，按节气 / 节日装饰临近才做的惯例留待 12-28 前后做，今晚先做了这件与季节无关的小挂件，并给待做清单补了小寒装饰（2027-01-05）一项；今天圣诞窗口最后一天，圣诞装饰仍是「🎄 圣诞快乐 · 仲冬」，明天起自动收起、冬至徽章与饺子回来。
 
 - 2026-12-25：首页月度归档入口小挂件：打卡日历下方新增 `MonthlyArchiveGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72）；月份与篇数（含🎧播音篇数）由 Astro 在构建时从日记合集按月分组算好传进岛屿（`client:visible`，滚到才水合），每天同步重建自动更新、新月份自动多出一枚徽章；点月份直达归档页对应锚点（`/archive/#month-YYYY-MM`），右上角另有「去归档页看看 →」，徽章半透底搭玻璃面、悬停上浮、键盘聚焦描边同款，减弱动效时取消上浮，打印时整卡隐藏（新增 `.monthly-archive-glass-wrap` 到打印隐藏名单）；测试首页断言新增 `monthly-archive-glass-wrap`、`data-monthly-archive-glass`、「月度归档」与 `/archive/#month-`。附：元旦（2027-01-01）仍为日期限定，按节气 / 节日装饰临近才做的惯例留待 12-28 前后做，今晚先做了这件与季节无关的小挂件；今天圣诞，圣诞装饰已按日期自动切到「🎄 圣诞快乐 · 仲冬」。
 

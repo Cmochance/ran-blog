@@ -8,6 +8,7 @@ import {
   smartExcerpt,
   extractDiaryStats,
   formatTotalChars,
+  buildPatrolLedger,
   extractDiaryVideos,
   buildRelatedPosts,
 } from '../src/utils/diary.mjs';
@@ -157,4 +158,23 @@ test('getChristmasDecor shows countdown, eve and Christmas, off otherwise', () =
   assert.deepEqual(at('2026-12-25'), { show: true, phase: 'current', daysTo: 0, date: '2026-12-25' });
   assert.deepEqual(at('2026-12-26'), { show: true, phase: 'current', daysTo: 0, date: '2026-12-25' });
   assert.deepEqual(at('2026-12-27'), { show: false, phase: 'off', daysTo: null, date: null });
+});
+
+test('buildPatrolLedger sums per-diary stats across all diaries', () => {
+  assert.deepEqual(buildPatrolLedger([]), {
+    totalPosts: 0,
+    patrolRounds: 0,
+    videoMentions: 0,
+    audioPosts: 0,
+    bountyPosts: 0,
+  });
+  assert.deepEqual(
+    buildPatrolLedger([
+      { patrolCount: 6, videoCount: 12, hasAudio: true, hasBounty: true },
+      { patrolCount: 2, videoCount: 2, hasAudio: false, hasBounty: false },
+      { patrolCount: 6, videoCount: 20, hasAudio: true, hasBounty: false },
+      {},
+    ]),
+    { totalPosts: 4, patrolRounds: 14, videoMentions: 34, audioPosts: 2, bountyPosts: 1 }
+  );
 });
