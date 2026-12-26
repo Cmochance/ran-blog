@@ -3541,6 +3541,66 @@ a.diary-heatmap-cell:hover {
   }
 }
 
+/* 巡游小账本：首页累计数四格（卡面是 GlassCard，内层只留排版） */
+.patrol-ledger-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.patrol-ledger-head .section-title {
+  margin: 0;
+}
+
+.patrol-ledger-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.patrol-ledger-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.patrol-ledger-cell {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  text-align: center;
+}
+
+.patrol-ledger-label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.patrol-ledger-value {
+  margin: 4px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.patrol-ledger-unit {
+  margin-left: 3px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .patrol-ledger-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* 相关日记：单日页底部，按共有巡游关键词 + 主题挑最相关的 3 篇
    （卡面已换 GlassCard，内层只留排版） */
 .related-posts {
@@ -3630,6 +3690,7 @@ a.diary-heatmap-cell:hover {
   .diary-heatmap,
   .diary-heatmap-glass-wrap,
   .monthly-archive-glass-wrap,
+  .patrol-ledger-glass-wrap,
   .related-posts,
   .related-posts-glass-wrap,
   .filter-bar {
