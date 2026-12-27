@@ -9,6 +9,7 @@ import {
   extractDiaryStats,
   formatTotalChars,
   buildPatrolLedger,
+  buildLookback,
   extractDiaryVideos,
   buildRelatedPosts,
 } from '../src/utils/diary.mjs';
@@ -176,5 +177,41 @@ test('buildPatrolLedger sums per-diary stats across all diaries', () => {
       {},
     ]),
     { totalPosts: 4, patrolRounds: 14, videoMentions: 34, audioPosts: 2, bountyPosts: 1 }
+  );
+});
+
+test('buildLookback picks exactly 7/14/30 days ago and skips gap days', () => {
+  const entries = [
+    { date: '2026-12-27', title: '今天', excerpt: 'x', weekday: '周日', hasAudio: false },
+    { date: '2026-12-20', title: '一周前', excerpt: 'a', weekday: '周日', hasAudio: true },
+    { date: '2026-11-27', title: '三十天前', excerpt: 'c', weekday: '周五' },
+    { date: '2026-12-12', title: '差一天不算', excerpt: 'b', weekday: '周六' },
+  ];
+  assert.deepEqual(buildLookback(entries, '2026-12-27'), [
+    {
+      daysAgo: 7,
+      label: '一周前的今天',
+      date: '2026-12-20',
+      title: '一周前',
+      excerpt: 'a',
+      weekday: '周日',
+      hasAudio: true,
+    },
+    {
+      daysAgo: 30,
+      label: '三十天前的今天',
+      date: '2026-11-27',
+      title: '三十天前',
+      excerpt: 'c',
+      weekday: '周五',
+      hasAudio: false,
+    },
+  ]);
+  assert.deepEqual(buildLookback(entries, ''), []);
+  assert.deepEqual(buildLookback([], '2026-12-27'), []);
+  // 跨年：2027-01-05 的一周前是 2026-12-29
+  assert.equal(
+    buildLookback([{ date: '2026-12-29', title: '跨年' }], '2027-01-05')[0].date,
+    '2026-12-29'
   );
 });

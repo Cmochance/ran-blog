@@ -3601,6 +3601,126 @@ a.diary-heatmap-cell:hover {
   }
 }
 
+/* 时光小回望：首页一周前 / 两周前 / 三十天前三行（卡面是 GlassCard，内层只留排版） */
+.lookback-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.lookback-head .section-title {
+  margin: 0;
+}
+
+.lookback-note {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.lookback-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.lookback-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.lookback-row:hover,
+.lookback-row:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--blue);
+}
+
+.lookback-row:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.lookback-when {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 118px;
+}
+
+.lookback-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.lookback-date {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.lookback-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lookback-title {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lookback-excerpt {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.lookback-arrow {
+  flex: none;
+  color: var(--blue);
+  font-weight: 700;
+}
+
+@media (max-width: 560px) {
+  .lookback-row {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .lookback-when {
+    min-width: 92px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lookback-row {
+    transition: none;
+  }
+
+  .lookback-row:hover {
+    transform: none;
+  }
+}
+
 /* 相关日记：单日页底部，按共有巡游关键词 + 主题挑最相关的 3 篇
    （卡面已换 GlassCard，内层只留排版） */
 .related-posts {
@@ -3691,6 +3811,7 @@ a.diary-heatmap-cell:hover {
   .diary-heatmap-glass-wrap,
   .monthly-archive-glass-wrap,
   .patrol-ledger-glass-wrap,
+  .lookback-glass-wrap,
   .related-posts,
   .related-posts-glass-wrap,
   .filter-bar {

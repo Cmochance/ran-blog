@@ -220,6 +220,40 @@ export function buildPatrolLedger(statsList) {
 }
 
 /**
+ * Homepage lookback: the diaries from exactly 7 / 14 / 30 days before
+ * `today` (a Beijing YYYY-MM-DD date), for the 「时光小回望」 widget.
+ * Slots with no diary on that exact day are skipped, so a gap day just
+ * shows fewer rows instead of pointing at the wrong date.
+ * @param {{ date: string, title: string, excerpt?: string, weekday?: string, hasAudio?: boolean }[]} entries
+ * @param {string} today
+ * @param {number[]} [offsets]
+ */
+export function buildLookback(entries, today, offsets = [7, 14, 30]) {
+  const labels = { 7: '一周前的今天', 14: '两周前的今天', 30: '三十天前的今天' };
+  const byDate = new Map((entries || []).map((e) => [e.date, e]));
+  const [y, m, d] = String(today || '').split('-').map(Number);
+  if (!y || !m || !d) return [];
+  const todayNum = Date.UTC(y, m - 1, d) / 86400000;
+  const out = [];
+  for (const daysAgo of offsets) {
+    const t = new Date((todayNum - daysAgo) * 86400000);
+    const date = `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`;
+    const entry = byDate.get(date);
+    if (!entry) continue;
+    out.push({
+      daysAgo,
+      label: labels[daysAgo] || `${daysAgo} 天前的今天`,
+      date,
+      title: entry.title,
+      excerpt: entry.excerpt || '',
+      weekday: entry.weekday || '',
+      hasAudio: Boolean(entry.hasAudio),
+    });
+  }
+  return out;
+}
+
+/**
  * Keyword cloud: diary patrol rounds declare their keywords either in the
  * round heading ("## 10:30 巡游（A+C 组：独立游戏评测、DeepSeek Harness）",
  * 2026-11-19–11-25) or in a "关键词：" line (before 11-19 and from 11-26).
