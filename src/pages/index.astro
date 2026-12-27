@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import DiaryHeatmapGlass from '../components/ran/DiaryHeatmapGlass';
 import MonthlyArchiveGlass from '../components/ran/MonthlyArchiveGlass';
 import PatrolLedgerGlass from '../components/ran/PatrolLedgerGlass';
+import LookbackGlass from '../components/ran/LookbackGlass';
 import FeaturedGlass from '../components/ran/FeaturedGlass';
 import PostRowGlass from '../components/ran/PostRowGlass';
 import KeywordCloudGlass from '../components/ran/KeywordCloudGlass';
@@ -13,7 +14,7 @@ import Subscribe from '../components/Subscribe.astro';
 import HeroGlass from '../components/ran/HeroGlass';
 import GlassSearchInline from '../components/ran/GlassGlobalSearch';
 import DiaryFilterBar from '../components/ran/DiaryFilterBar';
-import { extractDiaryStats, buildKeywordCloud, buildDiaryHeatmap, buildPatrolLedger, formatTotalChars } from '../utils/diary.mjs';
+import { extractDiaryStats, buildKeywordCloud, buildDiaryHeatmap, buildPatrolLedger, buildLookback, formatTotalChars } from '../utils/diary.mjs';
 import { getCollection } from 'astro:content';
 
 const posts = await getCollection('diary');
@@ -77,6 +78,18 @@ for (const post of posts) {
 
 // 巡游小账本：全部日记的巡游轮次 / 视频 / 播音 / 赏金累计，构建时算好
 const patrolLedger = buildPatrolLedger(enriched.map((e) => e.stats));
+
+// 时光小回望：一周前 / 两周前 / 三十天前的今天（北京时间），构建时算好
+const lookback = buildLookback(
+  enriched.map(({ post, stats }) => ({
+    date: post.data.date,
+    title: post.data.title,
+    excerpt: stats.summaryExcerpt,
+    weekday: stats.weekday,
+    hasAudio: Boolean(post.data.audio),
+  })),
+  solarTerm.today
+);
 
 const allPostUrls = posts.map((p) => `/diary/${p.data.date}/`);
 const latestUrl = latest ? `/diary/${latest.data.date}/` : undefined;
@@ -147,6 +160,8 @@ const latestUrl = latest ? `/diary/${latest.data.date}/` : undefined;
   audioPosts={patrolLedger.audioPosts}
   bountyPosts={patrolLedger.bountyPosts}
 />
+
+<LookbackGlass client:visible items={lookback} />
 
 <div class="section-header-row">
   <h2 class="section-title">全部日记</h2>
