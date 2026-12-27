@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://ran-blog.alyse.store/sitemap-index.xml
