@@ -17,7 +17,7 @@ export function NotFoundGlass() {
       <GlassCard blur={4} tint={0.72} className="rounded-[24px] px-6 py-5">
         <div className="not-found-card">
           <div className="not-found-avatar-wrap">
-            <img src="/xiaoran.png" alt="小然" className="not-found-avatar" />
+            <img src="/xiaoran.png" alt="小然头像：蓝发少女戴着耳机玩电脑" className="not-found-avatar" />
           </div>
           <p className="not-found-code">404</p>
           <h2>这片海域空荡荡的</h2>

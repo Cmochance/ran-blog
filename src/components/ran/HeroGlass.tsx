@@ -118,7 +118,7 @@ export function HeroGlass({
             <HeroActions postUrls={postUrls} latestUrl={latestUrl} />
             <p className="daily-quote"><span className="daily-quote-label">🐟 每日一句 · 小然说</span><span id="daily-quote-text" className="daily-quote-text signature-hand">{quote}</span></p>
           </div>
-          <img className="hero-avatar" src="/xiaoran.png" alt="小然" />
+          <img className="hero-avatar" src="/xiaoran.png" alt="小然头像：蓝发少女戴着耳机玩电脑" />
         </div>
       </GlassCard>
     </section>

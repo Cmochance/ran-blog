@@ -3831,6 +3831,7 @@ a.diary-heatmap-cell:hover {
   .post-glass-wrap,
   .featured-glass-wrap,
   .not-found-glass-wrap,
+  .privacy-glass-wrap,
   .report-glass-wrap {
     background: none !important;
     padding: 0 !important;

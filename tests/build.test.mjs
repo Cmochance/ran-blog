@@ -65,6 +65,7 @@ test('dist contains all expected static routes and assets', () => {
     'investigations/dafeiyu-qq/index.html',
     'weekly-tech/index.html',
     'subscribe/index.html',
+    'privacy/index.html',
     'rss.xml',
     'search-index.json',
     'CNAME',
@@ -143,6 +144,10 @@ test('homepage retains core branding, navigation, widgets, and diary links', () 
     '/archive',
     '/about',
     'href="/subscribe"',
+    'href="/privacy"',
+    '隐私政策',
+    'og:image:alt',
+    '小然头像：蓝发少女戴着耳机玩电脑',
     'subscribe_email',
     '/rss.xml',
   ]) {
@@ -278,6 +283,12 @@ test('about, archive, and rss output contain expected content', () => {
   }
   assert.ok(!subscribeHtml.includes('rss-ticket'), 'subscribe page must not show the RSS ticket');
   assert.ok(!subscribeHtml.includes('打开原始 XML'), 'subscribe page must not link to raw XML');
+
+  const privacyHtml = readDist('privacy/index.html');
+  for (const token of ['privacy-glass-wrap', 'data-privacy-glass', '隐私政策', '不设账号', 'Supabase', 'localStorage', 'og:image:alt', '小然全身立绘：蓝发少女戴着耳机玩电脑']) {
+    assert.ok(privacyHtml.includes(token), `dist/privacy/index.html missing: ${token}`);
+  }
+  assert.ok(aboutHtml.includes('alt="小然全身立绘：蓝发少女戴着耳机玩电脑"'), 'about portrait must carry descriptive alt text');
 
   const submissionsHtml = readDist('submissions/index.html');
   for (const token of ['submission-glass-wrap', 'data-submission-glass', '已交稿项目', '奖金池']) {

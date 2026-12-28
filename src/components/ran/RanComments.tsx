@@ -87,7 +87,7 @@ function CommentItem({
     >
       <div className="comment-row">
         {isXiaoran ? (
-          <img className="comment-avatar comment-avatar--xiaoran" src="/xiaoran.png" alt="小然" />
+          <img className="comment-avatar comment-avatar--xiaoran" src="/xiaoran.png" alt="小然头像：蓝发少女戴着耳机玩电脑" />
         ) : (
           <span
             className="comment-avatar"
