@@ -5,7 +5,7 @@ import GlassNavBar from '../components/ran/GlassNavBar';
 import GlassToasterHost from '../components/ran/GlassToasterHost';
 import { GlassSearchDialogHost } from '../components/ran/GlassGlobalSearch';
 import BackToTopGlass from '../components/ran/BackToTopGlass';
-import { getSolarTermInfo, getWinterSolsticeDecor, getChristmasDecor } from '../utils/solarTerms.mjs';
+import { getSolarTermInfo, getWinterSolsticeDecor, getChristmasDecor, getNewYearDecor } from '../utils/solarTerms.mjs';
 
 interface Props {
   title: string;
@@ -28,7 +28,16 @@ const solarTerm = getSolarTermInfo(now);
 const dongzhi = getWinterSolsticeDecor(solarTerm);
 // 圣诞窗口（12-23 至 12-26）徽章与装饰优先，冬至饺子先让一让，窗口过后自动回来
 const christmas = getChristmasDecor(solarTerm);
-const seasonBadge = christmas.phase === 'countdown'
+// 元旦窗口（12-29 至 1-02）徽章与装饰最优先，1-03 起自动收起、冬至饺子回来
+const newYear = getNewYearDecor(solarTerm);
+const newYearYear = newYear.date ? newYear.date.slice(0, 4) : '';
+const seasonBadge = newYear.phase === 'countdown'
+  ? { text: `🎆 元旦将至 · 还有 ${newYear.daysTo} 天`, title: `元旦 · ${newYear.date}` }
+  : newYear.phase === 'eve'
+    ? { text: `🎆 跨年夜 · 迎接 ${newYearYear}`, title: `元旦 · ${newYear.date}` }
+    : newYear.phase === 'current'
+      ? { text: `🎆 元旦快乐 · ${newYearYear}`, title: `元旦 · ${newYear.date}` }
+      : christmas.phase === 'countdown'
   ? { text: `🎄 圣诞将至 · 还有 ${christmas.daysTo} 天`, title: `圣诞节 · ${christmas.date}` }
   : christmas.phase === 'eve'
     ? { text: '🎄 平安夜 · 圣诞快乐', title: `圣诞节 · ${christmas.date}` }
@@ -125,14 +134,19 @@ const seasonBadge = christmas.phase === 'countdown'
 <header class="site-header">
   <div class="wrap header-banner">
     <p class="tagline">小然的 B 站巡游日记，每天更新。</p>
-    <span class:list={['season-badge', { 'season-badge--dongzhi': dongzhi.show && !christmas.show, 'season-badge--christmas': christmas.show }]} title={seasonBadge.title}>{seasonBadge.text}</span>
+    <span class:list={['season-badge', { 'season-badge--dongzhi': dongzhi.show && !christmas.show && !newYear.show, 'season-badge--christmas': christmas.show && !newYear.show, 'season-badge--newyear': newYear.show }]} title={seasonBadge.title}>{seasonBadge.text}</span>
   </div>
-  {christmas.show && (
+  {newYear.show && (
+    <div class="season-newyear" aria-hidden="true">
+      <span>🎆</span><span>✨</span><span>🎉</span><span>🎊</span><span>⭐</span>
+    </div>
+  )}
+  {christmas.show && !newYear.show && (
     <div class="season-christmas" aria-hidden="true">
       <span>🎄</span><span>⭐</span><span>🔔</span><span>🎁</span><span>🧦</span>
     </div>
   )}
-  {dongzhi.show && !christmas.show && (
+  {dongzhi.show && !christmas.show && !newYear.show && (
     <div class="season-dumplings" aria-hidden="true">
       <span>🥟</span><span>🥟</span><span>🥟</span><span>🥟</span><span>🥟</span>
     </div>

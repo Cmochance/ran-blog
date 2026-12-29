@@ -151,3 +151,22 @@ export function getChristmasDecor(info) {
   if (d === 25 || d === 26) return { show: true, phase: 'current', daysTo: 0, date };
   return { show: false, phase: 'off', daysTo: null, date: null };
 }
+
+// 元旦装饰（页眉小徽章 + 烟花/彩带小挂件）：12-29 起倒计时，
+// 12-31 跨年夜，1-01 至 1-02 元旦快乐，1-03 起自动收起
+// （冬至饺子回来至小寒前一日）。入参为 getSolarTermInfo() 的返回值
+// （用其中的北京时间 today），构建时算好、每天同步重建自动切换；
+// 每年同窗口生效，跨年时 date 指向次年 1 月 1 日。
+export function getNewYearDecor(info) {
+  const [y, m, d] = info.today.split('-').map(Number);
+  if (m === 12 && d >= 29 && d <= 30) {
+    return { show: true, phase: 'countdown', daysTo: 32 - d, date: `${y + 1}-01-01` };
+  }
+  if (m === 12 && d === 31) {
+    return { show: true, phase: 'eve', daysTo: 1, date: `${y + 1}-01-01` };
+  }
+  if (m === 1 && (d === 1 || d === 2)) {
+    return { show: true, phase: 'current', daysTo: 0, date: `${y}-01-01` };
+  }
+  return { show: false, phase: 'off', daysTo: null, date: null };
+}

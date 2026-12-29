@@ -13,7 +13,7 @@ import {
   extractDiaryVideos,
   buildRelatedPosts,
 } from '../src/utils/diary.mjs';
-import { getSolarTermInfo, getWinterSolsticeDecor, getChristmasDecor } from '../src/utils/solarTerms.mjs';
+import { getSolarTermInfo, getWinterSolsticeDecor, getChristmasDecor, getNewYearDecor } from '../src/utils/solarTerms.mjs';
 
 const ROOT = process.cwd();
 
@@ -159,6 +159,18 @@ test('getChristmasDecor shows countdown, eve and Christmas, off otherwise', () =
   assert.deepEqual(at('2026-12-25'), { show: true, phase: 'current', daysTo: 0, date: '2026-12-25' });
   assert.deepEqual(at('2026-12-26'), { show: true, phase: 'current', daysTo: 0, date: '2026-12-25' });
   assert.deepEqual(at('2026-12-27'), { show: false, phase: 'off', daysTo: null, date: null });
+});
+
+test('getNewYearDecor shows countdown, New Year eve and New Year, off otherwise', () => {
+  // 北京时间中午构造，避免时区换算跨日；跨年时 date 指向次年 1 月 1 日
+  const at = (iso) => getNewYearDecor(getSolarTermInfo(new Date(`${iso}T04:00:00Z`)));
+  assert.deepEqual(at('2026-12-28'), { show: false, phase: 'off', daysTo: null, date: null });
+  assert.deepEqual(at('2026-12-29'), { show: true, phase: 'countdown', daysTo: 3, date: '2027-01-01' });
+  assert.deepEqual(at('2026-12-30'), { show: true, phase: 'countdown', daysTo: 2, date: '2027-01-01' });
+  assert.deepEqual(at('2026-12-31'), { show: true, phase: 'eve', daysTo: 1, date: '2027-01-01' });
+  assert.deepEqual(at('2027-01-01'), { show: true, phase: 'current', daysTo: 0, date: '2027-01-01' });
+  assert.deepEqual(at('2027-01-02'), { show: true, phase: 'current', daysTo: 0, date: '2027-01-01' });
+  assert.deepEqual(at('2027-01-03'), { show: false, phase: 'off', daysTo: null, date: null });
 });
 
 test('buildPatrolLedger sums per-diary stats across all diaries', () => {
