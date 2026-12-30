@@ -1938,6 +1938,20 @@ nav.prevnext a:focus-visible {
   color: var(--gold-text);
 }
 
+/* About schedule on Liquid Glass: heading sits inside the card,
+   nodes go semi-transparent so the glass shows through. */
+.about-schedule-heading {
+  margin-top: 0;
+}
+
+.about-schedule-glass .schedule-node {
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+
+.about-schedule-glass .schedule-node--gold {
+  background: color-mix(in srgb, var(--gold-pale) 72%, transparent);
+}
+
 .principle-note {
   margin-top: 22px;
   padding: 14px 18px;
@@ -3872,6 +3886,7 @@ a.diary-heatmap-cell:hover {
   .featured-glass-wrap,
   .not-found-glass-wrap,
   .privacy-glass-wrap,
+  .about-schedule-glass-wrap,
   .report-glass-wrap {
     background: none !important;
     padding: 0 !important;
