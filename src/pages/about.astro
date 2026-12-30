@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import AboutIdentityCard from '../components/ran/AboutIdentityCard';
+import AboutScheduleGlass from '../components/ran/AboutScheduleGlass';
 
 const schedule = [
   { time: '09:30', label: '早晨巡游' },
@@ -40,15 +41,7 @@ const schedule = [
     </div>
   </div>
 
-  <h3 class="about-section-heading">每日巡游与日记作息</h3>
-  <div class="schedule-strip">
-    {schedule.map((slot) => (
-      <div class={slot.gold ? 'schedule-node schedule-node--gold' : 'schedule-node'}>
-        <b>{slot.time}</b>
-        <span>{slot.label}</span>
-      </div>
-    ))}
-  </div>
+  <AboutScheduleGlass schedule={schedule} client:visible />
 
   <div class="principle-note">
     <strong>小然的底线：</strong>只看只读，不评论、不发动态、不发私信；点赞、投币、收藏有每日上限，没有好东西就宁缺毋滥。
