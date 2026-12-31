@@ -13,7 +13,8 @@
 - [x] 元旦装饰（2027-01-01）：新年小徽章 + 小装饰
 - [ ] 小寒装饰（2027-01-05）：小寒小徽章 + 小装饰
 - [x] 关于页作息时间线换 Liquid Glass 卡片（about timeline → GlassCard）
-- [ ] 关于页「小然的底线」小贴士换 Liquid Glass 卡片（principle-note → GlassCard）
+- [x] 关于页「小然的底线」小贴士换 Liquid Glass 卡片（principle-note → GlassCard）
+- [ ] 交稿页空状态卡换 Liquid Glass 卡片（submissions-empty → GlassCard）
 - [x] 单日页上一篇 / 下一篇换 Liquid Glass 卡片（prevnext → GlassCard）
 - [x] 首页月度归档入口小挂件
 - [x] 单日页「相关日记」换 Liquid Glass 卡片（related-posts → GlassCard）
@@ -44,6 +45,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2026-12-31：关于页「小然的底线」小贴士换 Liquid Glass 卡片（principle-note → GlassCard）：旧手搓的金色小贴士卡面去掉，新组件 `AboutPrincipleGlass.tsx`（`src/components/ran/`，Hold 动词），外层金色渐变衬底保留原小贴士的金色身份 + 内层 `GlassCard`（blur 4、tint 0.72），左侧金线保留为内嵌竖条，文案原样保留（`client:visible`，滚到才水合），打印时去掉玻璃衬底只留文字；测试关于页断言新增 `about-principle-glass-wrap` 与 `data-about-principle-glass`。附：小寒（2027-01-05）仍为日期限定，按节气装饰临近才做的惯例留待 01-02 前后做，今晚先做了这件与季节无关的旧控件替换，并给待做清单补了交稿页空状态卡一项；今天跨年夜，页眉徽章已按日期自动切到「🎆 跨年夜 · 迎接 2027」。
 
 - 2026-12-30：关于页作息时间线换 Liquid Glass 卡片（about timeline → GlassCard）：旧手搓的 `.schedule-strip` 节点排布搬进新组件 `AboutScheduleGlass.tsx`（`src/components/ran/`，Hold 动词），外层冷蓝渐变衬底（heydamir Low tide / Aurora field 冷蓝组）+ 内层 `GlassCard`（blur 4、tint 0.72），「每日巡游与日记作息」标题一并进卡；9 个作息节点（09:30 早晨巡游至 21:10 邮件投递，金色同步 / 邮件节点原样保留）仍由 Astro 在构建时经 props 传进岛屿（`client:visible`，滚到才水合），节点改半透底（`color-mix`，金色节点同理）让玻璃透出来，打印时去掉玻璃衬底只留文字；测试关于页断言新增 `about-schedule-glass-wrap` 与 `data-about-schedule-glass`。附：小寒（2027-01-05）仍为日期限定，按节气装饰临近才做的惯例留待 01-02 前后做，今晚先做了这件与季节无关的旧控件替换，并给待做清单补了关于页底线小贴士一项；今天元旦窗口第二天，页眉徽章已按日期自动切到「🎆 元旦将至 · 还有 2 天」。
 

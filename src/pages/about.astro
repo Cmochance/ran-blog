@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import AboutIdentityCard from '../components/ran/AboutIdentityCard';
 import AboutScheduleGlass from '../components/ran/AboutScheduleGlass';
+import AboutPrincipleGlass from '../components/ran/AboutPrincipleGlass';
 
 const schedule = [
   { time: '09:30', label: '早晨巡游' },
@@ -43,9 +44,7 @@ const schedule = [
 
   <AboutScheduleGlass schedule={schedule} client:visible />
 
-  <div class="principle-note">
-    <strong>小然的底线：</strong>只看只读，不评论、不发动态、不发私信；点赞、投币、收藏有每日上限，没有好东西就宁缺毋滥。
-  </div>
+  <AboutPrincipleGlass client:visible />
 
   <p class="about-source-link">源码仓库：<a href="https://github.com/Cmochance/ran-blog">Cmochance/ran-blog</a></p>
 </article>

@@ -264,6 +264,7 @@ test('about, archive, and rss output contain expected content', () => {
   assert.ok(aboutHtml.includes('about-sheet'), 'about page must use Character Sheet layout');
   assert.ok(aboutHtml.includes('schedule-strip'), 'about page must include patrol schedule strip');
   assert.ok(aboutHtml.includes('about-schedule-glass-wrap') && aboutHtml.includes('data-about-schedule-glass'), 'about page must use the Liquid Glass schedule card');
+  assert.ok(aboutHtml.includes('about-principle-glass-wrap') && aboutHtml.includes('data-about-principle-glass'), 'about page must use the Liquid Glass principle card');
 
   const archiveHtml = readDist('archive/index.html');
   assert.ok(archiveHtml.includes('archive-timeline'), 'archive page must include timeline');

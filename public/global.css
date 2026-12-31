@@ -1967,6 +1967,17 @@ nav.prevnext a:focus-visible {
   color: var(--gold-text);
 }
 
+/* About principle note on Liquid Glass: glass is the card face,
+   only the gold rule on the left stays. */
+.principle-note-glass {
+  margin-top: 0;
+  padding: 2px 0 2px 14px;
+  border: none;
+  border-left: 4px solid var(--gold);
+  border-radius: 0;
+  background: transparent;
+}
+
 .about-source-link {
   margin: 16px 0 0;
   font-size: 14px;
@@ -3887,6 +3898,7 @@ a.diary-heatmap-cell:hover {
   .not-found-glass-wrap,
   .privacy-glass-wrap,
   .about-schedule-glass-wrap,
+  .about-principle-glass-wrap,
   .report-glass-wrap {
     background: none !important;
     padding: 0 !important;
