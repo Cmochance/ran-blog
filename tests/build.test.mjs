@@ -296,6 +296,15 @@ test('about, archive, and rss output contain expected content', () => {
   for (const token of ['submission-glass-wrap', 'data-submission-glass', '已交稿项目', '奖金池']) {
     assert.ok(submissionsHtml.includes(token), `dist/submissions/index.html missing: ${token}`);
   }
+  // Winners empty-state glass card only renders while nobody has won yet.
+  const submissionsData = JSON.parse(
+    fs.readFileSync(path.join(ROOT, 'src', 'data', 'submissions.json'), 'utf8'),
+  );
+  if (!submissionsData.some((s) => s.status === 'won')) {
+    for (const token of ['submissions-empty-glass-wrap', 'data-submissions-empty-glass']) {
+      assert.ok(submissionsHtml.includes(token), `dist/submissions/index.html missing: ${token}`);
+    }
+  }
 
   for (const date of getDiaryDates()) {
     assert.ok(archiveHtml.includes(`/diary/${date}/`), `archive missing /diary/${date}/`);

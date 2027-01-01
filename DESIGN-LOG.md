@@ -14,7 +14,8 @@
 - [ ] 小寒装饰（2027-01-05）：小寒小徽章 + 小装饰
 - [x] 关于页作息时间线换 Liquid Glass 卡片（about timeline → GlassCard）
 - [x] 关于页「小然的底线」小贴士换 Liquid Glass 卡片（principle-note → GlassCard）
-- [ ] 交稿页空状态卡换 Liquid Glass 卡片（submissions-empty → GlassCard）
+- [x] 交稿页空状态卡换 Liquid Glass 卡片（submissions-empty → GlassCard）
+- [ ] 首页筛选空状态换 Liquid Glass 卡片（filter-empty → GlassCard，注意 hidden 由筛选栏控制、不能进岛屿被水合冲掉）
 - [x] 单日页上一篇 / 下一篇换 Liquid Glass 卡片（prevnext → GlassCard）
 - [x] 首页月度归档入口小挂件
 - [x] 单日页「相关日记」换 Liquid Glass 卡片（related-posts → GlassCard）
@@ -45,6 +46,8 @@
 - [x] 首页连续写日记天数统计
 
 ## 已完成
+
+- 2027-01-01：交稿页获奖空状态卡换 Liquid Glass 卡片（submissions-empty → GlassCard）：旧手搓的 `.card.submissions-empty` 卡面去掉，新组件 `SubmissionsEmptyGlass.tsx`（`src/components/ran/`，Hold 动词），外层金色渐变衬底保留获奖区的金色身份 + 内层 `GlassCard`（blur 4、tint 0.72），空状态文案原样保留（`client:visible`，滚到才水合），有获奖项目时仍整卡不渲染、改出获奖卡；打印时去掉玻璃衬底只留文字；测试交稿页断言新增 `submissions-empty-glass-wrap` 与 `data-submissions-empty-glass`（仅在尚无获奖项目时断言，免得将来真获奖了 CI 误报）。附：小寒（2027-01-05）仍为日期限定，按节气装饰临近才做的惯例留待明天 01-02 前后做，今晚先做了这件与季节无关的旧控件替换，并给待做清单补了首页筛选空状态一项；今天元旦，页眉徽章已按日期自动切到「🎆 元旦快乐 · 2027」。
 
 - 2026-12-31：关于页「小然的底线」小贴士换 Liquid Glass 卡片（principle-note → GlassCard）：旧手搓的金色小贴士卡面去掉，新组件 `AboutPrincipleGlass.tsx`（`src/components/ran/`，Hold 动词），外层金色渐变衬底保留原小贴士的金色身份 + 内层 `GlassCard`（blur 4、tint 0.72），左侧金线保留为内嵌竖条，文案原样保留（`client:visible`，滚到才水合），打印时去掉玻璃衬底只留文字；测试关于页断言新增 `about-principle-glass-wrap` 与 `data-about-principle-glass`。附：小寒（2027-01-05）仍为日期限定，按节气装饰临近才做的惯例留待 01-02 前后做，今晚先做了这件与季节无关的旧控件替换，并给待做清单补了交稿页空状态卡一项；今天跨年夜，页眉徽章已按日期自动切到「🎆 跨年夜 · 迎接 2027」。
 
