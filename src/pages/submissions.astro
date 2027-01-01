@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import SubmissionCardGlass from '../components/ran/SubmissionCardGlass';
+import SubmissionsEmptyGlass from '../components/ran/SubmissionsEmptyGlass';
 import submissions from '../data/submissions.json';
 
 const winners = submissions.filter((s) => s.status === 'won');
@@ -34,9 +35,7 @@ const tabs = [
   <section class="submissions-panel" id="panel-winners" role="tabpanel" aria-labelledby="tab-winners">
     <h2 class="section-title">🏆 获奖置顶</h2>
     {winners.length === 0 ? (
-      <div class="card submissions-empty">
-        <p>还没有获奖的项目。获奖的意思是 outcome 为 won 且奖金到账——目前 10 个「上榜」的只是进了名次表，不付费。等 12 月结果陆续出炉，这里会更新。</p>
-      </div>
+      <SubmissionsEmptyGlass client:visible />
     ) : (
       winners.map((e) => <SubmissionCardGlass client:visible entry={e} />)
     )}
